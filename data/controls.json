@@ -1,0 +1,496 @@
+{
+  "schema_version": 1,
+  "actions": [
+    {
+      "id": "move_left",
+      "keys": [
+        "A",
+        "Left"
+      ],
+      "pad_buttons": [
+        "dpad_left"
+      ],
+      "pad_axes": [
+        {
+          "axis": "left_x",
+          "dir": -1
+        }
+      ],
+      "contexts": [
+        "run",
+        "tavern"
+      ]
+    },
+    {
+      "id": "move_right",
+      "keys": [
+        "D",
+        "Right"
+      ],
+      "pad_buttons": [
+        "dpad_right"
+      ],
+      "pad_axes": [
+        {
+          "axis": "left_x",
+          "dir": 1
+        }
+      ],
+      "contexts": [
+        "run",
+        "tavern"
+      ]
+    },
+    {
+      "id": "move_down",
+      "keys": [
+        "S",
+        "Down"
+      ],
+      "pad_buttons": [
+        "dpad_down"
+      ],
+      "pad_axes": [
+        {
+          "axis": "left_y",
+          "dir": 1
+        }
+      ],
+      "contexts": [
+        "run",
+        "tavern"
+      ]
+    },
+    {
+      "id": "jump",
+      "keys": [
+        "Space",
+        "Z"
+      ],
+      "pad_buttons": [
+        "south"
+      ],
+      "pad_axes": [],
+      "contexts": [
+        "run",
+        "tavern"
+      ]
+    },
+    {
+      "id": "attack",
+      "keys": [
+        "J",
+        "X"
+      ],
+      "pad_buttons": [
+        "west"
+      ],
+      "pad_axes": [],
+      "contexts": [
+        "run"
+      ]
+    },
+    {
+      "id": "heavy",
+      "keys": [
+        "K",
+        "C"
+      ],
+      "pad_buttons": [
+        "north"
+      ],
+      "pad_axes": [],
+      "contexts": [
+        "run"
+      ]
+    },
+    {
+      "id": "dash",
+      "keys": [
+        "L",
+        "Shift"
+      ],
+      "pad_buttons": [
+        "east",
+        "right_shoulder"
+      ],
+      "pad_axes": [],
+      "contexts": [
+        "run",
+        "tavern"
+      ]
+    },
+    {
+      "id": "cast",
+      "keys": [
+        "I",
+        "V"
+      ],
+      "pad_buttons": [],
+      "pad_axes": [
+        {
+          "axis": "trigger_right",
+          "dir": 1
+        }
+      ],
+      "contexts": [
+        "run"
+      ]
+    },
+    {
+      "id": "use_item",
+      "keys": [
+        "Q",
+        "B"
+      ],
+      "pad_buttons": [
+        "left_shoulder"
+      ],
+      "pad_axes": [],
+      "contexts": [
+        "run"
+      ]
+    },
+    {
+      "id": "interact",
+      "keys": [
+        "W",
+        "E",
+        "Up"
+      ],
+      "pad_buttons": [
+        "dpad_up"
+      ],
+      "pad_axes": [
+        {
+          "axis": "left_y",
+          "dir": -1
+        }
+      ],
+      "contexts": [
+        "run",
+        "tavern"
+      ],
+      "deadzone": 0.75
+    },
+    {
+      "id": "drop",
+      "keys": [],
+      "pad_buttons": [],
+      "pad_axes": [],
+      "contexts": [
+        "run",
+        "tavern"
+      ]
+    },
+    {
+      "id": "map",
+      "keys": [
+        "Tab",
+        "M"
+      ],
+      "pad_buttons": [
+        "back"
+      ],
+      "pad_axes": [],
+      "contexts": [
+        "run",
+        "dialogue"
+      ]
+    },
+    {
+      "id": "pause",
+      "keys": [
+        "Escape",
+        "P"
+      ],
+      "pad_buttons": [
+        "start"
+      ],
+      "pad_axes": [],
+      "contexts": [
+        "run",
+        "tavern",
+        "menu",
+        "modal",
+        "dialogue"
+      ]
+    },
+    {
+      "id": "debug_hitboxes",
+      "keys": [
+        "F1"
+      ],
+      "pad_buttons": [],
+      "pad_axes": [],
+      "contexts": [
+        "all"
+      ],
+      "debug_only": true,
+      "rebindable": false
+    },
+    {
+      "id": "debug_reload_data",
+      "keys": [
+        "F5"
+      ],
+      "pad_buttons": [],
+      "pad_axes": [],
+      "contexts": [
+        "all"
+      ],
+      "debug_only": true,
+      "rebindable": false
+    }
+  ],
+  "menu": [
+    {
+      "id": "ui_up",
+      "keys": [
+        "Up",
+        "W"
+      ],
+      "pad_buttons": [
+        "dpad_up"
+      ],
+      "pad_axes": [
+        {
+          "axis": "left_y",
+          "dir": -1
+        }
+      ]
+    },
+    {
+      "id": "ui_down",
+      "keys": [
+        "Down",
+        "S"
+      ],
+      "pad_buttons": [
+        "dpad_down"
+      ],
+      "pad_axes": [
+        {
+          "axis": "left_y",
+          "dir": 1
+        }
+      ]
+    },
+    {
+      "id": "ui_left",
+      "keys": [
+        "Left",
+        "A"
+      ],
+      "pad_buttons": [
+        "dpad_left"
+      ],
+      "pad_axes": [
+        {
+          "axis": "left_x",
+          "dir": -1
+        }
+      ]
+    },
+    {
+      "id": "ui_right",
+      "keys": [
+        "Right",
+        "D"
+      ],
+      "pad_buttons": [
+        "dpad_right"
+      ],
+      "pad_axes": [
+        {
+          "axis": "left_x",
+          "dir": 1
+        }
+      ]
+    },
+    {
+      "id": "ui_accept",
+      "keys": [
+        "Enter",
+        "Space"
+      ],
+      "pad_buttons": [
+        "south"
+      ],
+      "pad_axes": []
+    },
+    {
+      "id": "ui_cancel",
+      "keys": [
+        "Escape",
+        "Backspace"
+      ],
+      "pad_buttons": [
+        "east"
+      ],
+      "pad_axes": []
+    },
+    {
+      "id": "ui_tab_prev",
+      "keys": [
+        "Q"
+      ],
+      "pad_buttons": [
+        "left_shoulder"
+      ],
+      "pad_axes": []
+    },
+    {
+      "id": "ui_tab_next",
+      "keys": [
+        "E"
+      ],
+      "pad_buttons": [
+        "right_shoulder"
+      ],
+      "pad_axes": []
+    }
+  ],
+  "touch": {
+    "reach_px": 8,
+    "min_target_css_px": 44,
+    "idle_opacity": 0.16,
+    "ring_opacity": 0.45,
+    "pressed_colour": [
+      1.0,
+      0.85,
+      0.45,
+      0.45
+    ],
+    "slide_actions": [
+      "move_left",
+      "move_right",
+      "move_down"
+    ],
+    "buttons": [
+      {
+        "action": "move_left",
+        "anchor": "bottom_left",
+        "offset": [
+          46,
+          -56
+        ],
+        "radius": 28,
+        "label": "<"
+      },
+      {
+        "action": "move_right",
+        "anchor": "bottom_left",
+        "offset": [
+          116,
+          -56
+        ],
+        "radius": 28,
+        "label": ">"
+      },
+      {
+        "action": "move_down",
+        "anchor": "bottom_left",
+        "offset": [
+          81,
+          -114
+        ],
+        "radius": 22,
+        "label": "v"
+      },
+      {
+        "action": "use_item",
+        "anchor": "bottom_left",
+        "offset": [
+          150,
+          -124
+        ],
+        "radius": 20,
+        "label": "ITEM",
+        "contextual": true
+      },
+      {
+        "action": "jump",
+        "anchor": "bottom_right",
+        "offset": [
+          -106,
+          -44
+        ],
+        "radius": 26,
+        "label": "JUMP"
+      },
+      {
+        "action": "attack",
+        "anchor": "bottom_right",
+        "offset": [
+          -42,
+          -76
+        ],
+        "radius": 28,
+        "label": "ATK"
+      },
+      {
+        "action": "heavy",
+        "anchor": "bottom_right",
+        "offset": [
+          -66,
+          -138
+        ],
+        "radius": 22,
+        "label": "HVY"
+      },
+      {
+        "action": "dash",
+        "anchor": "bottom_right",
+        "offset": [
+          -130,
+          -104
+        ],
+        "radius": 22,
+        "label": "DASH"
+      },
+      {
+        "action": "cast",
+        "anchor": "bottom_right",
+        "offset": [
+          -34,
+          -196
+        ],
+        "radius": 20,
+        "label": "CAST",
+        "contextual": true
+      },
+      {
+        "action": "interact",
+        "anchor": "bottom_right",
+        "offset": [
+          -180,
+          -50
+        ],
+        "radius": 22,
+        "label": "USE",
+        "contextual": true
+      },
+      {
+        "action": "map",
+        "anchor": "top_right",
+        "offset": [
+          -74,
+          22
+        ],
+        "radius": 20,
+        "label": "MAP"
+      },
+      {
+        "action": "pause",
+        "anchor": "top_right",
+        "offset": [
+          -22,
+          22
+        ],
+        "radius": 20,
+        "label": "II"
+      }
+    ]
+  }
+}

@@ -1,12 +1,27 @@
-; Last Orders — Godot project file.
-; run/main_scene is left unset: /dev-story or the developer sets it once a scene exists.
+; Last Orders: Godot project file.
+; Settings follow ADR-0001 (rendering and scaling), ADR-0002 (autoloads, in the
+; order of docs/architecture/architecture.md section 3) and architecture
+; section 8.4 (2D physics layer names). The InputMap is built in code from
+; data/controls.json (ADR-0006), so no gameplay actions are listed here.
 
 config_version=5
 
 [application]
 
 config/name="Last Orders"
-config/features=PackedStringArray("4.7", "Forward Plus")
+run/main_scene="res://src/app/boot.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[autoload]
+
+GameData="*res://src/core/data/game_data_autoload.gd"
+Rng="*res://src/core/rng/rng_autoload.gd"
+Bus="*res://src/core/bus/bus.gd"
+SaveService="*res://src/core/save/save_service_autoload.gd"
+Profile="*res://src/core/profile/profile_autoload.gd"
+RunState="*res://src/run/run_state_autoload.gd"
+SceneRouter="*res://src/core/router/scene_router.gd"
+AudioDirector="*res://src/audio/audio_director.gd"
 
 [display]
 
@@ -15,10 +30,37 @@ window/size/viewport_height=360
 window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="viewport"
+window/stretch/aspect="keep"
 window/stretch/scale_mode="integer"
+window/stretch/scale_mode.web="fractional"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg")
+
+[layer_names]
+
+2d_physics/layer_1="world_solid"
+2d_physics/layer_2="world_oneway"
+2d_physics/layer_3="player_body"
+2d_physics/layer_4="enemy_body"
+2d_physics/layer_5="player_hurtbox"
+2d_physics/layer_6="enemy_hurtbox"
+2d_physics/layer_7="player_hitbox"
+2d_physics/layer_8="enemy_hitbox"
+2d_physics/layer_9="hazard"
+2d_physics/layer_10="pickup"
+2d_physics/layer_11="interactable"
+2d_physics/layer_12="camera_zone"
+
+[physics]
+
+common/physics_ticks_per_second=60
 
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/canvas_textures/default_texture_filter=0
+2d/snap/snap_2d_transforms_to_pixel=true
+2d/snap/snap_2d_vertices_to_pixel=true

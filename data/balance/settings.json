@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "settings": {
+    "defaults": {
+      "volume_master": 80,
+      "volume_music": 70,
+      "volume_sfx": 80,
+      "volume_ambience": 70,
+      "screen_shake_pct": 100,
+      "hit_stop": "full",
+      "text_scale_pct": 100,
+      "colourblind_palette": false,
+      "touch_button_scale_pct": 100,
+      "touch_button_opacity_pct": 60,
+      "touch_mirror": false,
+      "display_mode": "windowed",
+      "pause_on_focus_loss": true,
+      "bindings": {}
+    },
+    "hit_stop_reduced_factor": 0.5,
+    "corrupt_files_kept": 3,
+    "write_retries": 1,
+    "touch_base_px": 40
+  }
+}

@@ -1,7 +1,7 @@
 # ADR-0010: Test Framework (gdUnit4) and CI
 
 ## Status
-Proposed (ready for acceptance; the ADR template reserves `Accepted` for the user, or technical-director on the user's explicit confirmation)
+Accepted (by Christian, 2026-12-05)
 
 ## Date
 2026-12-05
@@ -82,5 +82,7 @@ Foundational. Enables the Testing Standards in `.claude/docs/coding-standards.md
 A deliberately failing test fails the job with exit 100; a parse error fails with 105.
 
 ## Engine Verification Notes
+
+- Confirmed on Linux, 2026-12-05 (foundation layer): gdUnit4 6.2.2 (`plugin.cfg` version 6.2.2, taken from the `v6.2.2` git tag's `addons/gdUnit4` with its own `test/` folder removed, because the release zip URL was not reachable from the build session) runs on Godot 4.7.2 stable with the command above: exit 0 with every suite passing, exit 100 with a failing assertion. No version change was needed. Suite files follow `.claude/rules/test-standards.md` (`<subject>_test.gd`), which supersedes the `test_<subject>.gd` form in the Decision above.
 - Confirmed in `current-best-practices.md`: the CI command, flags, gdUnit4 compatibility (6.2.x lists 4.5 to 4.7.1; 6.2.2 runs on 4.7.2), exit codes, orphan behaviour, import crash rate and the need to import first.
 - Unverified: the exact Linux release asset name in the download URL; the default Ubuntu runner's OpenGL libraries are not needed headless (expected, untested).

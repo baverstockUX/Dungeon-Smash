@@ -110,7 +110,7 @@ module's own signals; `Bus` signals it emits are marked `Bus.`.
 | # | System | Folder | Public API classes | Signals | Data it owns |
 |---|--------|--------|--------------------|---------|--------------|
 | 1 | Input and Controls | `src/input/` | `InputService` (applies bindings to `InputMap`, tracks active scheme), `InputFrame` (per physics tick snapshot: move axis, buffered presses), `BindingTable`, `TouchControls` (Control view), `PromptGlyphs` | `Bus.input_scheme_changed` | `data/controls.json`, `balance.input` |
-| 2 | Game Data Loader | `src/core/data/` | `GameDb` (`load_from_dir`, `load_from_dicts`, typed getters), `DataValidator` (five passes), `SchemaTable`, `DataError` | `GameDb.reloaded`, `Bus.data_reloaded` | The envelope and validation rules for every file; `balance.json` structure |
+| 2 | Game Data Loader | `src/core/data/` | `GameDb` (`load_from_dir`, `load_from_dicts`, typed getters), `DataValidator` (five passes), `SchemaTable`, `DataError` | `GameDb.reloaded`, `Bus.data_reloaded` | The envelope and validation rules for every file; the `data/balance/<section>.json` layout (section 4.1) |
 | 2a | Rules vocabulary (shared) | `src/core/rules/` | `ConditionEvaluator`, `EffectRegistry`, `EffectContext` | none | Condition and effect schemas (handlers registered by owners) |
 | 3 | Player Controller | `src/gameplay/player/` | `PlayerMotor` (pure kinematics: run, jump, coyote, buffer, dash, drop through), `PlayerParams`, `PlayerBody` (CharacterBody2D view), `PlayerAnimator` | `PlayerBody.landed`, `.jumped`, `.dashed` | `balance.player` |
 | 4 | d20 Resolution | `src/gameplay/dice/` | `D20` (`roll_attack`, `roll_check`, `roll_save`, `roll_fortune`), `RollResult`, `LuckPool`, `RollModifiers` (crit range, advantage sources), `FortunePity` | `D20.roll_resolved`, `Bus.roll_presented` | `balance.d20`, `balance.luck`, `data/fortune.json` (shared with Tavern) |
@@ -138,6 +138,46 @@ Run orchestration (not a GDD system, but needed): `src/run/flow/` holds
 moves `RunData.phase`) and `RunFactory` (new run from Profile plus Tale plus
 Fortune result).
 
+
+### 4.1 As built by the foundation layer (2026-12-05)
+
+The foundation layer is implemented; `docs/architecture/foundation-api.md` is the
+exact reference. Where it differs from the text above or from an ADR:
+
+- **Balance is one file per section, not one `balance.json`.** Each section
+  lives in `data/balance/<section>.json` with the envelope
+  `{"schema_version": 1, "<section>": {...}}`, so programmers working in
+  parallel never edit the same file. Sections: `player`, `combat`, `d20`,
+  `luck`, `progression`, `economy`, `meta`, `ui`, `input`, `enemies`, plus
+  `debug` (hot reload and overlay knobs from `game-data.md`) and `settings`
+  (settings defaults and save knobs from `save-and-settings.md`).
+  `GameDb.balance(section)` and the typed helpers (`balance_int`,
+  `balance_float`, ...) read them. Every mention of `balance.json` elsewhere
+  means this folder.
+- **Envelope** follows `game-data.md` (`{"schema_version": 1, "<type>": [...]}`),
+  not ADR-0003's `{"schema": ..., "entries": ...}`. `controls.json` and
+  `fortune.json` are single-object documents. Dialogue is
+  `data/dialogue/<speaker_id>.json` with the list key `dialogue`.
+  `data/audio.json` (list key `cues`) now exists.
+- **Schemas** live one per type in `src/core/data/schemas/<type>_schema.gd`
+  (a `schema()` dictionary and an optional `check()` rules pass), registered in
+  `SchemaTable.SCRIPTS`.
+- **`InputService` is not an autoload.** The live instance is
+  `SceneRouter.input_service`; the router feeds it every input event and
+  re-emits its scheme changes as `Bus.input_scheme_changed`. The router also
+  owns the persistent overlay shell (fader, debug data error overlay).
+- **Names**: ADR-0005's `FileStore` is `FilePort`; the module map's
+  `Migrations` is `SaveMigrations`. Save files are `<name>.json`,
+  `<name>.json.tmp` and `<name>.json.bak` under `user://`.
+- **RNG streams** are the nine from d20 R12 (`map`, `rooms`, `loot`, `perks`,
+  `attack`, `checks`, `fortune`, `events`, `ai`) plus an unsaved, clock-seeded
+  `cosmetic` stream; ADR-0004's older list is superseded by the GDD. Stream
+  seeds are the full 64-bit FNV-1a value.
+- **Not built yet** (left to their feature owners): `InputFrame`,
+  `BindingTable`, `PromptGlyphs`, `FlagStore`, `RunFlow`, `CombatClock`
+  (hit-stop), `ToastLayer`, the settings screen, release-build fatal data
+  screen, and the per-type rules passes that need design numbers (Fortune
+  band coverage, act room coverage).
 ---
 
 ## 5. `src/` folder tree

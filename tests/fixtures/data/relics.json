@@ -1,0 +1,3 @@
+{"schema_version": 1, "relics": [
+  {"id": "lucky_coin", "name": "Lucky Coin", "rarity": "common", "description": "A coin.", "effects": [], "tags": [], "pool_weight": 10}
+]}

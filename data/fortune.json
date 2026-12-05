@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "bands": [],
+  "pity": {
+    "after_bad_rolls": 2,
+    "bonus": 5
+  }
+}

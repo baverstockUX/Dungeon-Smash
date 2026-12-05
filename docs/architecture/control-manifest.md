@@ -36,7 +36,7 @@ with the lead-programmer first, who escalates to the technical director.
 **Must**
 
 13. Implement every GDD rule in a `RefCounted` class whose dependencies (`GameDb`, `RngStreams`, models, other systems) arrive through `_init()` or a `setup()` call. Systems must be constructible in a unit test with no scene tree.
-14. Read every gameplay number from `GameDb` (`balance.json` sections or content files). The only literals allowed in rules code are 0, 1, -1 and array indices.
+14. Read every gameplay number from `GameDb` (balance sections in `data/balance/<section>.json`, or content files). The only literals allowed in rules code are 0, 1, -1 and array indices.
 15. Apply data effects through `EffectRegistry` and evaluate data conditions through `ConditionEvaluator`. Each owning system registers its effect handlers at boot with a parameter schema the validator can check.
 16. Route every damage event through `Hurtbox.hurt(hit)` to `Health.apply(hit)`; roll exactly one `RollResult` per swing and apply it to every target that swing hits (d20 R4).
 17. Change `RunData.phase` only in `RunFlow`; views report intent (`node_chosen`, `room_cleared`, `player_died`) and `RunFlow` decides.

@@ -30,7 +30,7 @@ Every run starts at level 1 with 100 max HP. Killing enemies, clearing rooms and
 
 | Source | XP | Notes |
 | - | - | - |
-| Enemy kill | `base_xp x act_mult` (F2) | base_xp per enemy in `data/enemies.json` (`design/gdd/enemies.md`); guide values: swarm fodder 3, standard 6, caster 8, elite 40, boss 120 |
+| Enemy kill | `base_xp x act_mult` (F2) | base_xp per enemy in `data/enemies.json` (`design/gdd/enemies.md`); guide values: swarm fodder 3 (per rat), standard 6, tank or area denial 8 (Mould Caster, Drowned Thrall, Card Knight), elite 40, boss 120 |
 | Fight room cleared | `10 x act_mult` | Awarded when the last wave dies |
 | Elite room cleared | `20 x act_mult` | In addition to the elite's kill XP |
 | Successful event skill check | `5 x act_mult` | Unless the event authors its own XP (`design/gdd/events.md`) |
@@ -156,6 +156,8 @@ The pity rule raises the floor: the chance of 3 shortlists in a row without a Ra
 | x_e | float | 6 | Average standard enemy base XP |
 
 Typical route (n_F 3, n_E 0.7, e 6): 322.8 per act at mult 1.0. Cumulative: Act 1 323 (level 4), Act 2 888 (level 7), Act 3 1695 (level 9). Aggressive route (n_F 5, n_E 2): 524 per act at mult 1.0, cumulative 524, 1441, 2751: level 10 is reached mid-Act 3. Picks per run: 8 (typical) to 9 (cap).
+
+**Cross-check with `run-map.md` (2026-12-05).** A uniformly random path through the run-map type weights (`run-map.md` F1, F2) has n_F 3.34 / 3.17 / 3.11 and n_E 0.37 / 0.49 / 0.60 in Acts 1 to 3. With e 6 and the `base_xp` values of `enemies.md` (average x_e 6) this gives 311, 547 and 799 XP per act: cumulative 311 (level 4), 858 (level 6, 1 XP short of 7) and 1657 (level 8, 25 XP short of 9). The typical route above (n_F 3, n_E 0.7) is a player who takes roughly one Elite every act and a half; a player who avoids Elites ends Acts 2 and 3 one level under target, inside the one-level tolerance, so `act_xp_mult` and the `base_xp` references are unchanged. Elites are the pacing lever: each Elite room is worth 84, 147 and 210 XP in Acts 1 to 3.
 
 ### F5. Max HP
 

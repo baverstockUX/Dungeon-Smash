@@ -131,9 +131,20 @@ Flags live flat in `save.json` under `"flags"` with dotted keys. A missing flag 
 | `brenna_brother_found`, `ysolde_truth`, `mara_truth`, `pip_ally` | bool | Tales / Dialogue | Patron threads resolved |
 | `pity_triggered_total` | int | Fortune Roll | Times the +5 pity bonus applied |
 | `pip_talks` | int | Dialogue | Times the player has talked to Pip |
-| `background` | string | Tavern Hub | `dockhand`, `cutpurse`, `hedge_scholar` or `travelling_player` |
-| `last_run.result`, `.killer`, `.act`, `.tale`, `.tale_completed`, `.weapon`, `.gold_lost`, `.pity_applied` | mixed | Run end, Fortune Roll | Overwritten at every run end (`pity_applied` at the Fortune Roll) |
+| `mara_wager_told` | bool | Dialogue (Mara's beat M4, `sets`) | Mara has named Edric's wager; unlocks The Founder's Stake (`tales.md`) |
+| `background` | string | Tavern Hub | One of the 8 background ids in `meta-progression.md`: `brawler`, `cutpurse`, `hedge_scholar`, `silver_tongue`, `deserter`, `card_sharp`, `lapsed_acolyte`, `debtor` |
+| `last_run.result`, `.killer`, `.act`, `.tale`, `.tale_completed`, `.weapon`, `.gold_lost`, `.pity_applied`, `.debt_outcome` | mixed | Run end, Fortune Roll, Tales | Overwritten at every run end (`pity_applied` at the Fortune Roll; `debt_outcome` is `settled` or `fought`, written only after A Debt Called In) |
+| `ratcatcher_freed`, `ratcatcher_left` | bool | Events (E4) | The rat-catcher's fate; Pip reacts |
+| `brenna_brother_seen` | bool | Events (E12, T7) | The Newcomer has seen Hal's mark; Brenna reacts (clue only, never resolves her thread) |
+| `ysolde_token` | bool | Events (E13) | The Newcomer carries Ysolde's sigil token |
+| `ysolde_truth_clues` | int | Events (E13) | Clues to Ysolde's past (flavour lines; `ysolde_truth` itself comes only from The Dealer's Shadow) |
+| `tobin_verses` | int | Events (E14) | Scraps of Tobin's lost verse found below (flavour; his voice returns through `hands_won`) |
+| `lore.<key>` | bool | Events | Lore found: `lore.house_ledger` (E9), `lore.edric_journal` (T9) |
+| `event_seen.<event_id>` | int | Events | Times each event has resolved; drives the unseen-event weight |
+| `stats.<key>` | int | Save and Settings (lifetime stats) | Read as conditions: `stats.crits_total`, `stats.spells_cast`, `stats.luck_spent` (`meta-progression.md`) |
 | `ending_seen` | bool | Ending | An ending has played |
+
+Run-scoped keys (`run.tale_progress.*`, `run.tale_completed`) live in the run save, not here, and never trigger lines directly.
 
 ### Dialogue system rules
 

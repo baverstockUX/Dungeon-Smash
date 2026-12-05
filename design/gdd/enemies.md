@@ -36,33 +36,33 @@ Fights feel like reading an opponent across a gaming table: every enemy announce
 
 ### Enemy Roster
 
-Stats final at home act. Cost feeds `rooms-and-floors.md`; `g` is the gold tier (`run-economy.md`); XP shown at home act. Defaults: poise 0, knock mult 1.0, damage-taken mult 1.0.
+Stats final at home act. Cost feeds `rooms-and-floors.md`; `g` is the gold tier (`run-economy.md`); XP shown at home act. Speeds and every distance below are at the 48 px scale (`player-controller.md` R15: prototype values doubled; times unchanged). The full per-id field list (poise, knock and damage-taken multipliers, `no_xp`) is the **Data fields** table after the Bosses section.
 
-| Enemy (id) | Act | Role | HP | Damage | Speed | Tell (s) | Cost | base_xp (XP) | g |
+| Enemy (id) | Act | Role | HP | Damage | Speed (px/s) | Tell (s) | Cost | base_xp (XP) | g |
 | - | - | - | - | - | - | - | - | - | - |
-| Cellar Grunt (`cellar_grunt`) | 1 | Melee bruiser | 40 | 15 | 62 | 0.45 | 2 | 6 (6) | 3 |
-| Rat Swarm (`rat_swarm`, 3 rats) | 1 | Fast swarmer | 12 each | 5 | 120 | 0.40 | 3 per pack | 3 each (3) | 1 each |
-| Cellar Archer (`cellar_archer`) | 1 | Ranged | 25 | 10 | 58 | 0.75 | 2 | 6 (6) | 4 |
-| Mould Caster (`mould_caster`) | 1 | Area denial | 30 | 12 + mould | 45 | 1.00 | 3 | 8 (8) | 4 |
-| Drowned Thrall (`drowned_thrall`) | 2 | Slow tank; knock 0.6 | 88 | 19 | 45 | 0.55 | 3 | 8 (14) | 3 |
-| Eel Lurker (`eel_lurker`) | 2 | Ambusher | 48 | 24 | 100 swim | 0.60 | 2 | 6 (11) | 4 |
-| Choir Wisp (`choir_wisp`) | 2 | Flying caster | 32 | 12 | 70 | 0.70 | 2 | 6 (11) | 4 |
-| Card Knight (`card_knight`) | 3 | Shielded melee; knock 0.7 | 132 | 27 | 55 | 0.50 | 3 | 8 (20) | 4 |
-| Dice Imp (`dice_imp`) | 3 | Teleporting bomber | 48 | 12 + 2 × face | 90 | 0.40 blink, 0.60 face | 2 | 6 (15) | 3 |
-| Cinder Guest (`cinder_guest`, Tale) | 1 | Grunt variant | 40 | 15 | 62 | 0.45 | 2 | 6 (6) | 3 |
+| Cellar Grunt (`cellar_grunt`) | 1 | Melee bruiser | 40 | 15 | 124 | 0.45 | 2 | 6 (6) | 3 |
+| Rat Swarm (`rat_swarm`, 3 rats) | 1 | Fast swarmer | 12 each | 5 | 240 | 0.40 | 3 per pack | 3 each (3) | 1 each |
+| Cellar Archer (`cellar_archer`) | 1 | Ranged | 25 | 10 | 116 | 0.75 | 2 | 6 (6) | 4 |
+| Mould Caster (`mould_caster`) | 1 | Area denial | 30 | 12 + mould | 90 | 1.00 | 3 | 8 (8) | 4 |
+| Drowned Thrall (`drowned_thrall`) | 2 | Slow tank; knock 0.6 | 88 | 19 | 90 | 0.55 | 3 | 8 (14) | 3 |
+| Eel Lurker (`eel_lurker`) | 2 | Ambusher | 48 | 24 | 200 swim | 0.60 | 2 | 6 (11) | 4 |
+| Choir Wisp (`choir_wisp`) | 2 | Flying caster | 32 | 12 | 140 | 0.70 | 2 | 6 (11) | 4 |
+| Card Knight (`card_knight`) | 3 | Shielded melee; knock 0.7 | 132 | 27 | 110 | 0.50 | 3 | 8 (20) | 4 |
+| Dice Imp (`dice_imp`) | 3 | Teleporting bomber | 48 | 12 + 2 × face | 180 | 0.40 blink, 0.60 face | 2 | 6 (15) | 3 |
+| Cinder Guest (`cinder_guest`, Tale) | 1 | Grunt variant | 40 | 15 | 124 | 0.45 | 2 | 6 (6) | 3 |
 
 **Behaviour and counterplay**
 
-- **Cellar Grunt**: prototype grunt. Walks in, hops walls and onto platforms up to 64 px above it; at 30 px raises its club (red pip, 0.45 s), lunges 170 px/s for 0.14 s, recovers 0.7 s. Counterplay: interrupt the windup with any non-fumble hit, roll through the lunge, punish the recovery. A full Shortsword combo (40) kills it.
-- **Rat Swarm**: three rats. Scurry at 120 px/s (below the player's 150, so the player can outrun them); at 40 px they bunch, eyes flash, squeak (0.40 s), then leap 200 px/s. Counterplay: the heavy's 44 px box clears a pack; jump the leap; Frost Nova.
-- **Cellar Archer**: prototype archer. Keeps 120 to 230 px away; aim line brightens over 0.75 s; fires a `cuttable` 240 px/s arrow; recovers 1.1 s; within 40 px of a wall it stands and shoots. Counterplay: cut the arrow, close in during recovery, hide behind solid blocks.
-- **Mould Caster**: keeps 160 to 260 px away. A green ring (radius 40 px) appears under the player's position at tell start and does not track. After 1.00 s spores burst: 12 damage, `save` Wits D 12, `half`; leaves a 6 s poison mould patch (`rooms-and-floors.md`). Cooldown 4 s. Not cuttable. Counterplay: step out of the ring; Firebolt burns patches; lowest HP per cost, so dive it.
-- **Drowned Thrall**: two-handed swipe (0.55 s tell, 48 px reach). On death it collapses for 2.0 s (glowing puddle) and rises once at 40% HP, unless it took a heavy, a crit or fire damage while down. Counterplay: finish downed Thralls with a heavy.
-- **Eel Lurker**: only in rooms tagged `water`. Untargetable while submerged; ripples and bubbles mark an emerge point within 64 px of the player for 0.60 s, then it lunges up 80 px for 24; stays exposed 1.5 s; submerges. Counterplay: move off the ripple; punish the exposure; fight from platforms.
-- **Choir Wisp**: floats at 70 px/s, 100 to 200 px away. Glow brightens with a rising tone (0.70 s), then a homing orb: 110 px/s, turn 90°/s, 3 s life, 12 damage, `cuttable`. Counterplay: cut it; outturn it with a dash; double jump to reach the wisp.
-- **Card Knight**: shield on its facing side: frontal light attacks deal 0 and push the player back 40 px; a heavy or a crit breaks guard (stagger 1.0 s); attacks from behind or above deal full damage. Suit-thrust: 0.50 s tell (suit glyph flashes), 60 px reach. Counterplay: heavy to break guard, jump over and strike its back, bait the thrust and roll.
-- **Dice Imp**: blinks every 3 s to a point 80 to 200 px from the player (pips flicker at the destination for 0.40 s first). Throws a die that lands showing its face (d6, `ai` stream) for 0.60 s, then bursts: damage 12 + 2 × face (14 to 24), radius 24 + 8 × face px (32 to 72). Counterplay: read the face, leave the radius; kill it in the blink tell.
-- **Cinder Guest** (replaces the Cellar Grunt under "The Ember Wedding", `tales.md`): grunt moveset; on death leaves a 48 px fire patch for 2 s (4 damage per 0.5 s while inside; `save` Finesse D 12, `half`).
+- **Cellar Grunt**: prototype grunt. Walks in, hops walls and onto platforms up to 128 px above it (hop launch 780 px/s, 160 px apex); at 60 px raises its club (red pip, 0.45 s), lunges 340 px/s for 0.14 s, recovers 0.7 s. Counterplay: interrupt the windup with any non-fumble hit, roll through the lunge, punish the recovery. A full Shortsword combo (40) kills it.
+- **Rat Swarm**: three rats. Scurry at 240 px/s (below the player's 300, so the player can outrun them); at 80 px they bunch, eyes flash, squeak (0.40 s), then leap 400 px/s. Counterplay: the heavy's 88 px box clears a pack; jump the leap; Frost Nova.
+- **Cellar Archer**: prototype archer. Keeps 240 to 460 px away; aim line brightens over 0.75 s; fires a `cuttable` 480 px/s arrow; recovers 1.1 s; within 80 px of a wall it stands and shoots. Counterplay: cut the arrow, close in during recovery, hide behind solid blocks.
+- **Mould Caster**: keeps 320 to 520 px away. A green ring (radius 80 px) appears under the player's position at tell start and does not track. After 1.00 s spores burst: 12 damage, `save` Wits D 12, `half`; leaves a 6 s poison mould patch (`rooms-and-floors.md`). Cooldown 4 s. Not cuttable. Counterplay: step out of the ring; Firebolt burns patches; lowest HP per cost, so dive it.
+- **Drowned Thrall**: two-handed swipe (0.55 s tell, 96 px reach). On death it collapses for 2.0 s (glowing puddle) and rises once at 40% HP, unless it took a heavy, a crit or fire damage (Firebolt, fire patches) while down. Counterplay: finish downed Thralls with a heavy.
+- **Eel Lurker**: only in rooms tagged `water`. Untargetable while submerged; ripples and bubbles mark an emerge point within 128 px of the player for 0.60 s, then it lunges up 160 px for 24; stays exposed 1.5 s; submerges. Counterplay: move off the ripple; punish the exposure; fight from platforms.
+- **Choir Wisp**: floats at 140 px/s, 200 to 400 px away. Glow brightens with a rising tone (0.70 s), then a homing orb: 220 px/s, turn 90°/s, 3 s life, 12 damage, `cuttable`. Counterplay: cut it; outturn it with a dash; double jump to reach the wisp.
+- **Card Knight**: shield on its facing side: frontal light attacks deal 0 and push the player back 80 px; a heavy or a crit breaks guard (stagger 1.0 s); attacks from behind or above deal full damage. Suit-thrust: 0.50 s tell (suit glyph flashes), 120 px reach. Counterplay: heavy to break guard, jump over and strike its back, bait the thrust and roll.
+- **Dice Imp**: blinks every 3 s to a point 160 to 400 px from the player (pips flicker at the destination for 0.40 s first). Throws a die that lands showing its face (d6, `ai` stream) for 0.60 s, then bursts: damage 12 + 2 × face (14 to 24), radius 48 + 16 × face px (64 to 144). Counterplay: read the face, leave the radius; kill it in the blink tell.
+- **Cinder Guest** (replaces the Cellar Grunt under "The Ember Wedding", `tales.md`; also replaces the extra grunt of Fortune row 6, Bad Company, on that Tale): grunt moveset; on death leaves a 96 px fire patch for 2 s (4 damage per 0.5 s while inside; `save` Finesse D 12, `half`).
 
 **Holdovers.** Act 3's own roster has two normal enemies, too thin for variety, so Act 3 waves also draw the Cellar Archer and Choir Wisp at Act 3 scaling (F1): Archer 55 HP, 17 damage; Wisp 44 HP, 15 damage; 15 XP each.
 
@@ -70,21 +70,21 @@ Stats final at home act. Cost feeds `rooms-and-floors.md`; `g` is the gold tier 
 
 Elites spawn with a support wave (`rooms-and-floors.md`), award a relic (`weapons-and-relics.md`), choose attacks by weight and never use the same attack three times in a row. Poise per `combat.md` F6 (accumulator resets after 2.0 s without a hit; stagger 1.0 s).
 
-| Elite (id) | Act | HP | Poise | Speed | base_xp (XP) | g |
+| Elite (id) | Act | HP | Poise | Speed (px/s) | base_xp (XP) | g |
 | - | - | - | - | - | - | - |
-| Barrel Brute (`barrel_brute`) | 1 | 530 | 60 | 50 | 40 (40) | 20 |
-| Siren Matron (`siren_matron`) | 2 | 770 | 80 | 60 hover | 40 (70) | 20 |
-| Hollow Cantor (`hollow_cantor`, Tale) | 2 | 700 | 80 | 55 | 40 (70) | 20 |
-| Debt Collector (`debt_collector`) | 3 | 1330 | 110 | 80 | 40 (100) | 20 |
+| Barrel Brute (`barrel_brute`) | 1 | 530 | 60 | 100 | 40 (40) | 20 |
+| Siren Matron (`siren_matron`) | 2 | 770 | 80 | 120 hover | 40 (70) | 20 |
+| Hollow Cantor (`hollow_cantor`, Tale) | 2 | 700 | 80 | 110 | 40 (70) | 20 |
+| Debt Collector (`debt_collector`) | 3 | 1330 | 110 | 160 | 40 (100) | 20 |
 
-- **Barrel Brute**: Barrel Slam (0.70 s tell, lifts barrel overhead; 25 in front plus a 60 px ground shockwave each side, jump it). Barrel Roll (0.60 s, hoists barrel back; rolls 180 px/s along the floor, 18, jumpable, breaks on walls). Charge (0.80 s, stamps twice; body attack 220 px/s, 20; stunned 1.2 s if it hits a wall). Weights 40/35/25.
-- **Siren Matron**: Tidal Slap (0.60 s, 32, 56 px reach). Wave (0.70 s, 22, ground wave 150 px/s, jump it). Lure Song (`save` Wits D 12, `negate`, 1.0 s tell, 200 px cone; caught = pulled 60 px towards her over 1.0 s, no damage; leaving the cone or breaking line of sight behind solid tiles avoids it). At 50% HP summons 2 Choir Wisps once (`no_xp`).
-- **Hollow Cantor** (first Act 2 Elite under "The Drowned Choir"; sings Tobin's stolen verse): Toll (0.65 s, 30, 64 px). Hollow Note (0.70 s, a ring expands to 96 px radius, 22; jump or roll through its edge). Echo (`save` Wits D 12, `half`, 1.0 s tell: marks the player's position with a ringing glyph; burst there for 24 after the tell). At 50% HP summons 2 Choir Wisps once.
-- **Debt Collector**: Ledger Slam (0.65 s, 37). Chain Hook (0.70 s, chain line shown; 26 and pulls the player 80 px). Collect (`save` Charm D 12, `negate`, 1.0 s tell, 160 px cone; caught = he takes 15% of held gold, minimum 10 if held; on a save he is Dazed 1.5 s). Killing him returns all collected gold. **Ambush scaling** ("A Debt Called In", `tales.md`): Act 1 at 50% of his Act 3 HP and damage (665 HP, Slam 19, Hook 13), Act 2 at 75% (998 HP, Slam 28, Hook 20); Collect DC follows the current act.
+- **Barrel Brute**: Barrel Slam (0.70 s tell, lifts barrel overhead; 25 in front plus a 120 px ground shockwave each side, jump it). Barrel Roll (0.60 s, hoists barrel back; rolls 360 px/s along the floor, 18, jumpable, breaks on walls). Charge (0.80 s, stamps twice; body attack 440 px/s, 20; stunned 1.2 s if it hits a wall). Weights 40/35/25.
+- **Siren Matron**: Tidal Slap (0.60 s, 32, 112 px reach). Wave (0.70 s, 22, ground wave 300 px/s, jump it). Lure Song (`save` Wits D 12, `negate`, 1.0 s tell, 400 px cone; caught = pulled 120 px towards her over 1.0 s, no damage; leaving the cone or breaking line of sight behind solid tiles avoids it). At 50% HP summons 2 Choir Wisps once (`no_xp`).
+- **Hollow Cantor** (first Act 2 Elite under "The Drowned Choir"; sings Tobin's stolen verse): Toll (0.65 s, 30, 128 px). Hollow Note (0.70 s, a ring expands to 192 px radius, 22; jump or roll through its edge). Echo (`save` Wits D 12, `half`, 1.0 s tell: marks the player's position with a ringing glyph; burst there for 24 after the tell, 12 on a save). At 50% HP summons 2 Choir Wisps once (`no_xp`).
+- **Debt Collector**: Ledger Slam (0.65 s, 37). Chain Hook (0.70 s, chain line shown; 26 and pulls the player 160 px). Collect (`save` Charm D 12, `negate`, 1.0 s tell, 320 px cone; caught = he takes 15% of held gold, minimum 10 if held; on a save he is Dazed 1.5 s). Killing him returns all collected gold. **Ambush scaling** ("A Debt Called In", `tales.md`, knobs `collector_scale_act1` / `_act2` in `data/tales.json`): Act 1 at 50% of his Act 3 HP and damage (665 HP, Slam 19, Hook 13), Act 2 at 75% (998 HP, Slam 28, Hook 20); poise scales the same way (55, 83); Collect DC follows the current act. An ambush Collector gives elite XP and gold at the current act's multipliers (Act 1: 40 XP, 20 gold; Act 2: 70 XP, 30 gold) and counts as an Elite kill for Embers (`meta-progression.md`).
 
 ### Bosses
 
-Bosses have knock multiplier 0, phase thresholds, a 1.5 s invulnerable PHASE_SHIFT that clears projectiles, and at least one `save` special. XP = 120 × `act_mult`; gold tier 50. Summons are `no_xp`.
+Bosses have knock multiplier 0, phase thresholds, a 1.5 s invulnerable PHASE_SHIFT that clears projectiles, and at least one `save` special. XP = 120 × `act_mult`; gold tier 50 (every boss including the Rat King and the Lantern-Keeper; the Croupier 0). Summons are `no_xp`.
 
 | Boss (id) | Act | HP | Phases (HP) | XP |
 | - | - | - | - | - |
@@ -95,21 +95,70 @@ Bosses have knock multiplier 0, phase thresholds, a 1.5 s invulnerable PHASE_SHI
 | The Croupier's Champion (`croupiers_champion`) | 3 | 3900 | P1 100 to 60%, P2 60 to 25%, P3 below 25% | 300 |
 | The Croupier (`croupier`, Final Hand) | Final | 4700 | Dice, Cards, Wheel (thirds) | none, g 0 |
 
-**The Cellar Warden.** A gaoler in rusted keys. Key Ring Sweep (0.60 s tell, keys rattle; 18, 70 px arc). Keg Toss (0.70 s; 2 kegs, landing circles shown 1.0 s; 16 each). Shoulder Charge (0.80 s; 22). Special **Lockdown** (`save` Wits D 12, `half`, 1.0 s tell: 3 of 5 floor lanes glow): bars spring from the glowing lanes; standing on a platform or in a dark lane avoids it; caught = 30, saved = 15. P2: Keg Toss throws 3; every 20 s summons 2 Cellar Grunts (max 2 alive).
+**The Cellar Warden.** A gaoler in rusted keys. Key Ring Sweep (0.60 s tell, keys rattle; 18, 140 px arc). Keg Toss (0.70 s; 2 kegs, landing circles shown 1.0 s; 16 each). Shoulder Charge (0.80 s; 22). Special **Lockdown** (`save` Wits D 12, `half`, 1.0 s tell: 3 of 5 floor lanes glow): bars spring from the glowing lanes; standing on a platform or in a dark lane avoids it; caught = 30, saved = 15. P2: Keg Toss throws 3; every 20 s summons 2 Cellar Grunts (max 2 alive).
 Tale variants: *The Ember Wedding*: kegs leave 3 s fire patches (Cinder Guest rules). *Missing Brewer*, *A Debt Called In*: opening line only (`data/dialogue/bosses.json`).
 
-**The Rat King** (replaces the Warden under "The Rat Court's Wager"). Tail Lash (0.60 s, 18). Crown Toss (0.70 s; boomerang crown out and back, 16, `cuttable`). Rat Tide (1.0 s, rumble and squeaks from one wall; a floor-hugging rat wave crosses the arena, 14, jump it). Special **Plague Cough** (`save` Might D 12, `half`, 1.0 s tell: cheeks swell, green glow; the cloud's half of the arena is outlined): caught = 20 plus poison 4/s for 3 s; saved = 10 and no poison. P1 summons a Rat Swarm every 15 s; P2 he dismounts, speed 110, tells unchanged.
+**The Rat King** (replaces the Warden under "The Rat Court's Wager"). Tail Lash (0.60 s, 18). Crown Toss (0.70 s; boomerang crown out and back, 16, `cuttable`). Rat Tide (1.0 s, rumble and squeaks from one wall; a floor-hugging rat wave crosses the arena, 14, jump it). Special **Plague Cough** (`save` Might D 12, `half`, 1.0 s tell: cheeks swell, green glow; the cloud's half of the arena is outlined): caught = 20 plus poison 4/s for 3 s; saved = 10 and no poison. P1 summons a Rat Swarm every 15 s (`no_xp`); P2 he dismounts, speed 220 px/s, tells unchanged.
 
 **The Drowned Choirmaster.** P1 conducts from a pulpit: Baton Wave (0.70 s, slow wave 22), summons Choir Wisps (max 3 alive), Undertow (1.0 s tell, water rises in floor channels for 4 s; 6 per 0.5 s while in water; stand on platforms). P2 descends: Crescendo Slam (0.80 s, 34). P3 special **Final Verse** (`save` Wits D 12, `half`, 1.2 s tell: runes circle the arena) on entering P3 and every 20 s: standing in either lit "silent bell" alcove avoids it; caught = 40, saved = 20.
 Tale variant: *The Drowned Choir*: P1 keeps up to 4 Wisps alive and Final Verse also fires on entering P2.
 
-**The Lantern-Keeper** (Hal Coalhand, bound; replaces the Choirmaster under "The Coalhand Lantern"; never killed). The player breaks 3 chains on the lantern he carries; only the glowing chain takes damage, and the lantern swings low (reachable from the floor) for 1.2 s after each of his attacks. Hammer Fall (0.70 s, 28, 48 px shockwave each side). Chain Lash (0.65 s, 24, 120 px reach). From the second chain: special **Banked Fire** (`save` Finesse D 12, `half`, 1.1 s tell: lantern flares, two floor bands glow): caught = 40, saved = 20. Success at the Tale event `smiths_mark` gives +2 to these saves (`events.md`). Breaking the third chain ends the fight; `tales.md` sets `brenna_brother_found`.
+**The Lantern-Keeper** (Hal Coalhand, bound; replaces the Choirmaster under "The Coalhand Lantern"; never killed). The player breaks 3 chains on the lantern he carries; only the glowing chain takes damage, and the lantern swings low (reachable from the floor) for 1.2 s after each of his attacks. Hammer Fall (0.70 s, 28, 96 px shockwave each side). Chain Lash (0.65 s, 24, 240 px reach). From the second chain: special **Banked Fire** (`save` Finesse D 12, `half`, 1.1 s tell: lantern flares, two floor bands glow): caught = 40, saved = 20. Success at the Tale event `smiths_mark` gives the condition `smiths_insight`: +2 to these saves (`events.md`). Breaking the third chain ends the fight, counts as beating the boss (`bosses_beaten.lantern_keeper`, XP 210, gold tier 50, boss Embers); `tales.md` sets `brenna_brother_found`.
 
 **The Croupier's Champion.** P1: Deal (0.60 s, fans 3 `cuttable` cards, 24 each). Cut (0.80 s, a line flashes across the arena, then a dash slash for 34). P2 adds special **Roulette Floor** (`save` Finesse D 12, `half`, 1.2 s tell): the floor splits into 8 equal segments; the Champion rolls a visible d20 (`ai` stream); red segments = 2 + floor(roll / 5) (2 to 6) and erupt after the tell for 45, saved = 22. At least 2 segments are always safe. P3 "All In": tells × 0.85, never below the Core Rule 2 floors.
 Tale variants: *A Debt Called In*: +1 red segment (still at least 2 safe). *The Ember Wedding*: Deal cards ignite on landing (2 s fire patch). Opening lines for other Tales in `data/dialogue/bosses.json`.
 
 **The Croupier** (Final Hand: on a run that starts with `hands_won` = 3, after the Champion; `dialogue-and-story.md`). Three hands, one per HP third: Dice (Dice Imp bursts, 26), Cards (Card Knight guard plus Deal, 30), Wheel (Roulette Floor plus Wheel Sweep, 40). Special **Last Wager** (once per hand, 1.2 s tell: a spectral d20 rises; `save` Charm D 12, final DC 16). The player chooses by position: inside the marked Fold circle at the tell's end, no roll, no damage, and the Croupier heals 3% max HP; outside (Call), the game pauses for a roll panel (`d20-resolution.md` R10, so Luck may be spent): success = the Croupier staggers 3 s and takes +50% damage; failure = 50 damage. House Rule 1 in fiction: the House must give odds.
 **Assists** (`dialogue-and-story.md`): `pip_ally`: Pip's chime plays 0.3 s before each Croupier special, on top of its tell. `ysolde_truth`: the duel starts with +1 Luck token (cap 3).
+
+### Data fields (every id, `data/enemies.json`)
+
+The single list of per-enemy fields other docs read. `poise` 0 means every non-fumble hit staggers (`combat.md` F6); `knock_mult` is k_E in `combat.md` F5; `damage_taken_mult` is T in `combat.md` F1 (no enemy differs from 1.0 at launch; the field exists for Tale or relic modifiers); `no_xp` true gives no XP and no gold (`progression.md`, `run-economy.md`).
+
+| id | Tier | Act | HP | poise | knock_mult | damage_taken_mult | base_xp | no_xp | g | cost |
+| - | - | - | - | - | - | - | - | - | - | - |
+| `cellar_grunt` | normal | 1 | 40 | 0 | 1.0 | 1.0 | 6 | false | 3 | 2 |
+| `rat_swarm` (per rat) | normal | 1 | 12 | 0 | 1.0 | 1.0 | 3 | false | 1 | 3 per pack |
+| `cellar_archer` | normal | 1 | 25 | 0 | 1.0 | 1.0 | 6 | false | 4 | 2 |
+| `mould_caster` | normal | 1 | 30 | 0 | 1.0 | 1.0 | 8 | false | 4 | 3 |
+| `cinder_guest` | normal | 1 | 40 | 0 | 1.0 | 1.0 | 6 | false | 3 | 2 |
+| `drowned_thrall` | normal | 2 | 88 | 0 | 0.6 | 1.0 | 8 | false | 3 | 3 |
+| `eel_lurker` | normal | 2 | 48 | 0 | 1.0 | 1.0 | 6 | false | 4 | 2 |
+| `choir_wisp` | normal | 2 | 32 | 0 | 1.0 | 1.0 | 6 | false | 4 | 2 |
+| `card_knight` | normal | 3 | 132 | 0 | 0.7 | 1.0 | 8 | false | 4 | 3 |
+| `dice_imp` | normal | 3 | 48 | 0 | 1.0 | 1.0 | 6 | false | 3 | 2 |
+| `barrel_brute` | elite | 1 | 530 | 60 | 1.0 | 1.0 | 40 | false | 20 | n/a |
+| `siren_matron` | elite | 2 | 770 | 80 | 1.0 | 1.0 | 40 | false | 20 | n/a |
+| `hollow_cantor` | elite | 2 | 700 | 80 | 1.0 | 1.0 | 40 | false | 20 | n/a |
+| `debt_collector` | elite | 3 | 1330 | 110 | 1.0 | 1.0 | 40 | false | 20 | n/a |
+| `cellar_warden` | boss | 1 | 1230 | n/a | 0 | 1.0 | 120 | false | 50 | n/a |
+| `rat_king` | boss | 1 | 1030 | n/a | 0 | 1.0 | 120 | false | 50 | n/a |
+| `drowned_choirmaster` | boss | 2 | 2300 | n/a | 0 | 1.0 | 120 | false | 50 | n/a |
+| `lantern_keeper` | boss | 2 | 3 × 750 | n/a | 0 | 1.0 | 120 | false | 50 | n/a |
+| `croupiers_champion` | boss | 3 | 3900 | n/a | 0 | 1.0 | 120 | false | 50 | n/a |
+| `croupier` | boss | Final | 4700 | n/a | 0 | 1.0 | 0 | true | 0 | n/a |
+
+Summons (Wisps from the Matron, Cantor and Choirmaster; Grunts from the Warden; Rat Swarms from the Rat King) use their normal row with `no_xp` set to true at spawn. Bosses use Daze (F6) instead of poise.
+
+### Save attacks (`save`, `save_stat`, `save_dc`, `on_save`)
+
+`save_dc` is the base D; the final DC is `D + 2 × (act - 1)` (`d20-resolution.md` F5). Damage is at home act; F1 scales it elsewhere.
+
+| Owner | Attack | save_stat | save_dc (D) | on_save | Fail | Success |
+| - | - | - | - | - | - | - |
+| `mould_caster` | Spore burst | wits | 12 | half | 12 + poison patch | 6 |
+| `cinder_guest` | Fire patch | finesse | 12 | half | 4 per 0.5 s | 2 per 0.5 s |
+| `siren_matron` | Lure Song | wits | 12 | negate | pulled 120 px, no damage | nothing |
+| `hollow_cantor` | Echo | wits | 12 | half | 24 | 12 |
+| `debt_collector` | Collect | charm | 12 | negate | 15% of held gold (min 10) | Collector Dazed 1.5 s |
+| `cellar_warden` | Lockdown | wits | 12 | half | 30 | 15 |
+| `rat_king` | Plague Cough | might | 12 | half | 20 + poison 4/s for 3 s | 10, no poison |
+| `drowned_choirmaster` | Final Verse | wits | 12 | half | 40 | 20 |
+| `lantern_keeper` | Banked Fire | finesse | 12 | half | 40 | 20 |
+| `croupiers_champion` | Roulette Floor | finesse | 12 | half | 45 | 22 |
+| `croupier` | Last Wager | charm | 12 (final DC fixed at 16) | special (Call or Fold, above) | 50 | Croupier staggers 3 s, +50% damage taken |
+
+Room hazards use the same four fields (`rooms-and-floors.md` Hazards).
 
 ### States and Transitions
 
@@ -162,12 +211,12 @@ XP and gold scale by `act_mult` (`progression.md`) and `M_act` (`run-economy.md`
 
 ## Edge Cases
 
-- **Dice Imp face 6 (72 px) on a narrow platform**: 0.60 s warning; dropping through or rolling (76 px) clears it. A die landing off-floor bursts on first contact.
+- **Dice Imp face 6 (144 px) on a narrow platform**: 0.60 s warning; dropping through or rolling (151 px) clears it. A die landing off-floor bursts on first contact.
 - **Eel Lurker in a room without water**: composition forbids it (`requires_tag: water`); if a Tale forces one, a Drowned Thrall replaces it.
 - **Thrall downed as the last enemy of a wave**: the wave clears only when it is DEAD or 2.0 s pass without rising.
 - **Collect with 0 gold**: the save still rolls; nothing is taken; a save still Dazes him.
 - **Player at low HP and a failed save**: full damage applies; the 30% cap protects a healthy player, so no single roll ends a run from full HP.
-- **Roulette Floor while airborne**: segments test the player's x at eruption; more than 64 px above the floor is safe.
+- **Roulette Floor while airborne**: segments test the player's x at eruption; feet more than 128 px above the floor are safe.
 - **Damage during PHASE_SHIFT**: discarded (invulnerable).
 - **Summons alive at boss death**: collapse instantly, no XP or gold.
 - **Lantern-Keeper's chain at 0 while he is mid-attack**: the attack completes, then the next chain glows after a 1.5 s PHASE_SHIFT.

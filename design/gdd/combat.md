@@ -14,7 +14,7 @@ The player's offence and the damage rules in both directions: per-weapon light c
 
 ## Overview
 
-Combat is real-time melee with one spell slot. Each weapon has a light combo (2 to 5 hits) and one heavy attack, every move split into startup, active and recovery. A hit lands whenever the active hitbox overlaps an enemy hurtbox; a d20 rolled on the first active frame (`design/gdd/d20-resolution.md`) decides whether it is a crit, a normal hit or a fumble. Damage scales with the weapon's stat weights. Enemies stagger and fly back on hit unless their poise holds. The Shortsword's numbers are the feel prototype's, unchanged; the other four weapons are tuned against it by damage per second (F4).
+Combat is real-time melee with one spell slot. Each weapon has a light combo (2 to 5 hits) and one heavy attack, every move split into startup, active and recovery. A hit lands whenever the active hitbox overlaps an enemy hurtbox; a d20 rolled on the first active frame (`design/gdd/d20-resolution.md`) decides whether it is a crit, a normal hit or a fumble. Damage scales with the weapon's stat weights. Enemies stagger and fly back on hit unless their poise holds. The Shortsword's numbers are the feel prototype's: times and damage unchanged, distances, speeds and knockback doubled for the 48 px Newcomer (`player-controller.md` R15); the other four weapons are tuned against it by damage per second (F4). This doc is the single owner of every weapon's move data (R6) and every spell's numbers (R7); `weapons-and-relics.md` owns weapon identity, traits, tiers, unlocks and acquisition and quotes this doc for numbers.
 
 ## Player Fantasy
 
@@ -34,36 +34,39 @@ Combat is real-time melee with one spell slot. Each weapon has a light combo (2 
 
 **R5. The roll.** One d20 per swing (d20-resolution.md R4). Crit: damage x2, knockback x1.5, hit-stop x2.5, shake +4 px. Fumble: damage x0.5, knockback 0, no stagger, no hit-stop, no shake. The roll is consumed even if the swing hits nothing.
 
-**R6. Weapon move table** (all at world_scale 1; times in s; knock in px/s as (x away from player, y); hitbox w x h px; offset from feet (x forward, y up negative); stop = hit-stop s; shake px; lunge px/s).
+**R6. Weapon move table** (canonical for all five weapons; times in s; knock in px/s as (x away from player, y); hitbox w x h px; offset from feet (x forward, y up negative); stop = hit-stop s; shake in screen px (not doubled); lunge px/s). Distances, knockback and lunges are the prototype-scale values doubled for the 48 px Newcomer.
 
 | Weapon | Move | Start | Active | Recov | Dmg | Knock | Hitbox | Offset | Stop | Shake | Lunge |
 | - | - | - | - | - | - | - | - | - | - | - | - |
-| Shortsword | L1, L2 | 0.05 | 0.08 | 0.16 | 10 | 110, -60 | 32 x 22 | 16, -14 | 0.045 | 1.5 | 60 |
-| Shortsword | L3 | 0.08 | 0.10 | 0.26 | 20 | 240, -150 | 36 x 26 | 18, -15 | 0.08 | 3.0 | 110 |
-| Shortsword | Heavy | 0.26 | 0.12 | 0.34 | 35 | 320, -190 | 44 x 30 | 20, -16 | 0.11 | 5.0 | 150 |
-| Warhammer | L1 | 0.14 | 0.10 | 0.26 | 18 | 170, -90 | 38 x 26 | 19, -15 | 0.07 | 2.5 | 50 |
-| Warhammer | L2 | 0.18 | 0.12 | 0.40 | 30 | 300, -180 | 44 x 30 | 21, -16 | 0.11 | 4.5 | 90 |
-| Warhammer | Heavy | 0.40 | 0.14 | 0.42 | 60 | 420, -240 | 52 x 34 | 22, -17 | 0.14 | 7.0 | 120 |
-| Twin Daggers | L1 to L4 | 0.04 | 0.06 | 0.12 | 6 | 60, -30 | 26 x 20 | 13, -14 | 0.03 | 1.0 | 50 |
-| Twin Daggers | L5 | 0.06 | 0.08 | 0.24 | 16 | 200, -130 | 30 x 24 | 15, -14 | 0.07 | 2.5 | 100 |
-| Twin Daggers | Heavy | 0.18 | 0.10 | 0.28 | 26 | 260, -120 | 34 x 22 | 17, -13 | 0.09 | 3.5 | 180 |
-| Spear | L1, L2 | 0.07 | 0.08 | 0.18 | 11 | 130, -40 | 48 x 14 | 26, -14 | 0.045 | 1.5 | 40 |
-| Spear | L3 | 0.10 | 0.10 | 0.30 | 20 | 260, -100 | 54 x 16 | 29, -14 | 0.08 | 3.0 | 90 |
-| Spear | Heavy | 0.30 | 0.14 | 0.36 | 34 | 340, -120 | 64 x 16 | 34, -14 | 0.11 | 5.0 | 130 |
-| Oak Staff | L1, L2 | 0.06 | 0.08 | 0.18 | 7 | 100, -50 | 30 x 22 | 15, -14 | 0.04 | 1.2 | 40 |
-| Oak Staff | L3 | 0.09 | 0.10 | 0.28 | 14 | 220, -140 | 34 x 26 | 17, -15 | 0.07 | 2.5 | 80 |
-| Oak Staff | Heavy | 0.28 | 0.12 | 0.36 | 26 | 300, -200 | 46 x 30 | 21, -16 | 0.10 | 4.5 | 110 |
+| Shortsword | L1, L2 | 0.05 | 0.08 | 0.16 | 10 | 220, -120 | 64 x 44 | 32, -28 | 0.045 | 1.5 | 120 |
+| Shortsword | L3 | 0.08 | 0.10 | 0.26 | 20 | 480, -300 | 72 x 52 | 36, -30 | 0.08 | 3.0 | 220 |
+| Shortsword | Heavy | 0.26 | 0.12 | 0.34 | 35 | 640, -380 | 88 x 60 | 40, -32 | 0.11 | 5.0 | 300 |
+| Warhammer | L1 | 0.14 | 0.10 | 0.26 | 18 | 340, -180 | 76 x 52 | 38, -30 | 0.07 | 2.5 | 100 |
+| Warhammer | L2 | 0.18 | 0.12 | 0.40 | 30 | 600, -360 | 88 x 60 | 42, -32 | 0.11 | 4.5 | 180 |
+| Warhammer | Heavy | 0.40 | 0.14 | 0.42 | 60 | 840, -480 | 104 x 68 | 44, -34 | 0.14 | 7.0 | 240 |
+| Twin Daggers | L1 to L4 | 0.04 | 0.06 | 0.12 | 6 | 120, -60 | 52 x 40 | 26, -28 | 0.03 | 1.0 | 100 |
+| Twin Daggers | L5 | 0.06 | 0.08 | 0.24 | 16 | 400, -260 | 60 x 48 | 30, -28 | 0.07 | 2.5 | 200 |
+| Twin Daggers | Heavy | 0.18 | 0.10 | 0.28 | 26 | 520, -240 | 68 x 44 | 34, -26 | 0.09 | 3.5 | 360 |
+| Spear | L1, L2 | 0.07 | 0.08 | 0.18 | 11 | 260, -80 | 96 x 28 | 52, -28 | 0.045 | 1.5 | 80 |
+| Spear | L3 | 0.10 | 0.10 | 0.30 | 20 | 520, -200 | 108 x 32 | 58, -28 | 0.08 | 3.0 | 180 |
+| Spear | Heavy | 0.30 | 0.14 | 0.36 | 34 | 680, -240 | 128 x 32 | 68, -28 | 0.11 | 5.0 | 260 |
+| Spear | Pogo (air, `move_down` + attack) | 0.04 | 0.15 | 0.10 | 12 | 0, 240 | 40 x 32 | 0, 16 | 0.045 | 1.5 | none; on hit vertical velocity set to -600 |
+| Oak Staff | L1, L2 | 0.06 | 0.08 | 0.18 | 7 | 200, -100 | 60 x 44 | 30, -28 | 0.04 | 1.2 | 80 |
+| Oak Staff | L3 | 0.09 | 0.10 | 0.28 | 14 | 440, -280 | 68 x 52 | 34, -30 | 0.07 | 2.5 | 160 |
+| Oak Staff | Heavy (Staff Sweep) | 0.28 | 0.12 | 0.36 | 26 | 600, -400 | 92 x 60, mirrored behind as well | 42, -32 | 0.10 | 4.5 | 220 |
 
-Weapon identity (rationale for each row is the DPS table in F4): Shortsword is the prototype baseline. Warhammer trades speed for the biggest single hits, knockback and stagger, and scales on Might only. Twin Daggers hit five times (five crit chances per combo) with short reach and light knockback, scale on Finesse, and widen crit range by 1. Spear reaches 50% further (48 px against 32 px) for about 8% less DPS. Oak Staff is weak in melee (65% of baseline DPS) but grants spell power +50%. Stat weights per weapon (F1): Shortsword Might 0.5 / Finesse 0.5; Warhammer Might 1.0; Twin Daggers Finesse 1.0; Spear Finesse 0.6 / Might 0.4; Oak Staff Wits 1.0. Weapon acquisition, forge upgrades and swap rules are in `design/gdd/weapons-and-relics.md`.
+Weapon identity (rationale for each row is the DPS table in F4; traits are owned by `weapons-and-relics.md`): Shortsword is the prototype baseline with no specialty. Warhammer trades speed for the biggest single hits, knockback and stagger, scales on Might only, and slows the run to 270 px/s while equipped. Twin Daggers hit five times (five crit chances per combo) with short reach and light knockback, scale on Finesse, and widen crit range by 1. Spear reaches 50% further (96 px against 64 px) for about 8% less DPS; its Pogo (new row, to be confirmed in a feel pass) bounces the player and refreshes the double jump on hit. Oak Staff is weak in melee (65% of baseline DPS) but grants spell power +50% (Q 0.5 in F2) and restores 2 mana per melee hit. Stat weights per weapon (F1): Shortsword Might 0.5 / Finesse 0.5; Warhammer Might 1.0; Twin Daggers Finesse 1.0; Spear Finesse 0.6 / Might 0.4; Oak Staff Wits 1.0. Weapon acquisition, tiers, forge upgrades and swap rules are in `design/gdd/weapons-and-relics.md`.
 
 **R7. Spells.** One slot. Mana max per F3, regenerates 5 per second at all times, including during casts. Cast input with enough mana enters Cast (player-controller.md); mana is spent when the cast completes; a dash during cast cancels it with no mana spent. Damaging spells roll one d20 at the moment damage is created (Firebolt at launch, Frost Nova at release).
 
 | Spell | Cost | Cast time | Effect |
 | - | - | - | - |
-| Firebolt | 25 | 0.20 s | Projectile 300 px/s, 8 px radius, 1.5 s life (450 px), base damage 22, knock (150, -60), stops on first enemy or wall |
-| Frost Nova | 40 | 0.30 s | Circle radius 56 px on the player, base damage 14, freezes enemies 1.2 s (no knockback); bosses are slowed 50% for 1.2 s instead |
+| Firebolt | 25 | 0.20 s | Projectile 600 px/s, 16 px radius, 1.5 s life (900 px), base damage 22, knock (300, -120), stops on first enemy or wall; counts as fire damage |
+| Frost Nova | 40 | 0.30 s | Circle radius 112 px on the player, base damage 14, freezes enemies 1.2 s (no knockback); bosses are slowed 50% for 1.2 s instead |
 | Ward | 35 | 0.15 s | Shield absorbing 20 x SP damage, lasts 5 s or until used up |
-| Blink | 20 | instant | Teleport 80 px in input direction (facing if none), stopping at the first solid tile; 0.15 s invulnerable |
+| Blink | 20 | instant | Teleport 160 px in input direction (facing if none), stopping at the first solid tile; 0.15 s invulnerable |
+
+This table is the only spell table; spells have no cooldown beyond their cast time and mana cost. `weapons-and-relics.md` owns where scrolls come from.
 
 **R8. Enemy hit reactions.** On a non-fumble hit: enemy flashes white 0.12 s; velocity set to the final knockback (F5); stagger points added (F6). If the enemy's poise breaks (or it has poise 0) it enters stagger for F5's time: its current wind-up or attack is cancelled and its attack cooldown is set to at least 0.35 s (prototype). Poise, knock multiplier and damage-taken multiplier per enemy are in `design/gdd/enemies.md`. Fumbles still deal damage and flash, nothing else.
 
@@ -89,7 +92,7 @@ Overlapping sources do not add; the longest remaining time applies.
 - **Shake**: amplitude in px added per hit, capped at 8 px, halving every 0.06 s. Scaled by the Screen Shake setting (0 to 100%) in `design/gdd/hud-and-menus.md`.
 - **Flash**: enemy sprite pure white for 0.12 s.
 - **Sparks**: normal hit pale yellow; hit while a temporary damage buff is active pale blue; crit gold spark plus a 12-particle gold puff plus the crit text; fumble shows no spark, only grey "Fumble..." text.
-- **Text**: crit and fumble text per d20-resolution.md R10, rising 14 px over 0.6 s.
+- **Text**: crit and fumble text per d20-resolution.md R10, shown for 0.8 s (`hud-and-menus.md` rule 4) and rising 12 px (art bible section 7).
 
 ### States and Transitions
 
@@ -116,7 +119,7 @@ Enemy reaction states (owned by enemies.md, triggered here): Normal, Staggered, 
 
 ### F1. Outgoing damage
 
-`D = clamp(round(B x S x (1 + P) x R x T), 1, 999)`; `S = 1 + 0.10 x (w_M x M + w_F x F + w_W x W) + h x 0.05 x M`
+`D = clamp(round(B x S x (1 + P) x G x R x T), 1, 999)`; `S = 1 + 0.10 x (w_M x M + w_F x F + w_W x W) + h x 0.05 x M`; `G = 1 + 0.15 x tier`
 
 | Symbol | Type | Range | Description |
 | - | - | - | - |
@@ -125,14 +128,15 @@ Enemy reaction states (owned by enemies.md, triggered here): Normal, Staggered, 
 | M, F, W | int | -1 to +5 | Might, Finesse, Wits modifiers |
 | h | int | 0 or 1 | 1 for heavy attacks (shared brief: Might boosts heavies) |
 | S | float | 0.85 to 1.75 | Stat scale |
-| P | float | -0.25 to +1.00 (clamped) | Sum of percentage bonuses: perks, relics, forge, Fortune boons and banes |
+| P | float | -0.25 to +1.00 (clamped) | Sum of percentage bonuses: perks, relics, event conditions, Fortune boons and banes |
+| G | float | 1.00 to 1.45 | Weapon tier factor, tier 0 to 3 (`weapons-and-relics.md`; Hearth, Whet, Brenna's Masterwork). Outside the P cap on purpose |
 | R | float | 0.5, 1.0, 2.0 (2.5 with Brutal Critical; fumble 1.0 with Graceful Recovery) | d20 result multiplier |
 | T | float | 0.5 to 1.5 | Enemy damage-taken multiplier (enemies.md) |
 | D | int | 1 to 999 | Damage dealt |
 
-Output range: minimum 1 (clamped: Dagger hit 6 x 0.9 x 0.75 x 0.5 x 0.5 = 1.0); unclamped maximum 60 x 1.75 x 2.0 x 2.5 x 1.5 = 787 (Warhammer heavy, Might +5, all bonuses, Brutal crit, weak enemy), under the 999 display cap.
+Output range: minimum 1 (clamped: Dagger hit 6 x 0.9 x 0.75 x 0.5 x 0.5 = 1.0); unclamped maximum 60 x 1.75 x 2.0 x 1.45 x 2.5 x 1.5 = 1142 (Warhammer heavy, Might +5, all bonuses, tier 3, Brutal crit, weak enemy), clamped to 999. No enemy authors T above 1.0 at launch (`enemies.md`), so the practical maximum is 761.
 
-Example: Shortsword L3, Might +2, Finesse +1, one Keen Edge (+8%), crit, T 1.0. S = 1 + 0.10 x (0.5 x 2 + 0.5 x 1) = 1.15. D = round(20 x 1.15 x 1.08 x 2.0) = round(49.68) = 50.
+Example: Shortsword L3, tier 0, Might +2, Finesse +1, one Keen Edge (+8%), crit, T 1.0. S = 1 + 0.10 x (0.5 x 2 + 0.5 x 1) = 1.15. D = round(20 x 1.15 x 1.08 x 1.0 x 2.0) = round(49.68) = 50. Second example: Warhammer heavy, Might +3, tier 1, no bonuses, normal roll: S = 1 + 0.30 + 0.15 = 1.45; D = round(60 x 1.45 x 1.15) = round(100.05) = 100; a crit gives 200.
 
 ### F2. Spell damage and power
 
@@ -149,14 +153,16 @@ Example: Oak Staff, Wits +3, Firebolt, normal roll: SP = 1.3 x 1.5 = 1.95; D = r
 
 ### F3. Mana
 
-`mana_max = 100 + 10 x W + 20 x s_DR`; `cost = ceil(base_cost x max(0.5, 1 - 0.2 x s_AE))`; regen 5 per second
+`mana_max = 100 + 10 x W + 20 x s_DR + m_relic`; `cost = ceil(base_cost x max(0.5, 1 - 0.2 x s_AE - c_relic))`; regen 5 per second
 
 | Symbol | Type | Range | Description |
 | - | - | - | - |
 | W | int | -1 to +5 | Wits modifier |
 | s_DR | int | 0 to 2 | Deep Reserves stacks |
 | s_AE | int | 0 to 2 | Arcane Echo stacks |
-| mana_max | int | 90 to 190 | Bar size |
+| m_relic | int | 0 or 15 | Scholar's Spectacles (`weapons-and-relics.md`) |
+| c_relic | float | 0 or 0.25 | Bottomless Flask |
+| mana_max | int | 90 to 205 | Bar size |
 
 Example: Wits +2, one Deep Reserves: 140 mana. Firebolt with one Arcane Echo costs ceil(25 x 0.8) = 20; sustained rate one every 4 s.
 
@@ -176,16 +182,16 @@ Rule: at stats +0, every melee weapon except the Staff stays within 85% to 100% 
 
 ### F5. Knockback and stagger time
 
-`K = K_move x k_R x k_E`; `t_stagger = 0.22 + |K| / 1400`
+`K = K_move x k_R x k_E`; `t_stagger = 0.22 + |K| / 2800`
 
 | Symbol | Type | Range | Description |
 | - | - | - | - |
-| K_move | vector | (60, -30) to (420, -240) | Move knockback |
+| K_move | vector | (120, -60) to (840, -480) | Move knockback |
 | k_R | float | 0, 1.0, 1.5 | Fumble, normal, crit |
 | k_E | float | 0 to 1.0 | Enemy knock multiplier (bosses 0) |
 | t_stagger | float | 0.22 to 0.74 s | Stagger duration when poise breaks |
 
-Output range: 0.22 s (k_E 0) to 0.22 + 726/1400 = 0.74 s (Warhammer heavy crit, k_E 1). Example: Shortsword L3 normal on a grunt: |(240, -150)| = 283; t = 0.22 + 0.20 = 0.42 s.
+The divisor doubled with the knockback values (48 px scale), so stagger times are the prototype's. Output range: 0.22 s (k_E 0) to 0.22 + 1451/2800 = 0.74 s (Warhammer heavy crit, k_E 1). Example: Shortsword L3 normal on a grunt: |(480, -300)| = 566; t = 0.22 + 0.20 = 0.42 s.
 
 ### F6. Poise
 
@@ -246,7 +252,8 @@ Example: Cellar Grunt club 15, one Shrug It Off: round(15 x 0.9) = round(13.5) =
 | `dr_cap` | same | 0.5 | 0.3 to 0.6 | Tankiness ceiling |
 | `crit_stop_mult` / `stop_cap` | same | 2.5 / 0.30 | 1.5 to 3 / 0.2 to 0.4 | Crit punch |
 | `shake_cap` / `shake_half_life` | same | 8 px / 0.06 s | 4 to 12 / 0.04 to 0.1 | Screen motion |
-| `stagger_base` / `stagger_per_knock` | same | 0.22 / 1400 | 0.15 to 0.3 / 1000 to 2000 | Lock-down |
+| `stagger_base` / `stagger_per_knock` | same | 0.22 / 2800 | 0.15 to 0.3 / 2000 to 4000 | Lock-down |
+| `tier_damage_step` | same | 0.15 | 0.10 to 0.20 | Value of weapon tiers (G in F1) |
 | `poise_reset_s` | same | 2.0 | 1.0 to 3.0 | Elite pressure |
 | Spell rows (R7) | `data/spells.json` | table | cost 15 to 50 | Spell economy |
 | `mana_base` / `mana_per_wits` / `mana_regen` | `data/balance.json` combat | 100 / 10 / 5 | shared brief values | Cast rate |
@@ -269,10 +276,10 @@ Mana bar under HP; spell icon greyed when mana is short. Optional damage numbers
 
 ## Acceptance Criteria
 
-1. Shortsword L1, L3 and Heavy reproduce the prototype's startup, active, recovery, damage, knockback and hit-stop exactly (data test).
+1. Shortsword L1, L3 and Heavy reproduce the prototype's startup, active, recovery, damage and hit-stop exactly, and exactly twice its knockback, hitbox, offset and lunge values (data test).
 2. Pressing attack during L1 active starts L2 on the first recovery frame; pressing during L1 startup does nothing.
 3. A full Shortsword combo at stats +0, no perks, no crits or fumbles deals 40 to a target with T 1.0 in 0.70 s plus or minus 1 frame.
-4. F1 unit tests: the worked example returns 50; minimum case returns 1; P above 1.0 is clamped.
+4. F1 unit tests: the worked examples return 50 and 100; minimum case returns 1; P above 1.0 is clamped; tier 3 multiplies by exactly 1.45.
 5. A crit swing deals exactly double the normal damage (before rounding), 1.5x knockback and 2.5x hit-stop, and shows gold crit text.
 6. A fumble deals half damage, applies no knockback, does not interrupt an enemy wind-up and triggers no hit-stop.
 7. Each light DPS in F4 at stats +0 matches the table within 1 DPS (data test).

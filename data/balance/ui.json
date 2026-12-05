@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "ui": {
+    "scene_fade_s": 0.25,
+    "toast_s": 2.5
+  }
+}

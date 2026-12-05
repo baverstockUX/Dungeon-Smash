@@ -1,7 +1,7 @@
 # ADR-0003: Data-Driven Content in JSON
 
 ## Status
-Proposed (ready for acceptance; the ADR template reserves `Accepted` for the user, or technical-director on the user's explicit confirmation)
+Accepted (by Christian, 2026-12-05)
 
 ## Date
 2026-12-05

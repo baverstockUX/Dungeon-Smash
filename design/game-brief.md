@@ -11,6 +11,8 @@ It's a high definition pixel art rogue-like, side on scroller, part platformer p
 
 Last Orders it is.
 
+Can you add creative elements that are D&D esque in nature, obviously without ingriging copyright. But D20 situations.would be good to weave into it.
+
 **Pitch:** Walk out of the tavern a level 1 nobody and fight, jump and loot your way down through ever-changing levels until you are a walking arsenal, or until last orders are called on your run. *(guessed)*
 
 **Genre:** Side-scrolling action roguelite: platformer meets action RPG.
@@ -19,7 +21,7 @@ Last Orders it is.
 
 **Question:** Is moving and fighting in a single room fun for 60 seconds with placeholder art? *(provisional)*
 
-**Hooks:** Every run starts at the tavern bar at level 1; experience, gear and magic grow within the run so each descent tells a rags to riches story. *(inferred (strong))*
+**Hooks:** Every run starts at the tavern bar at level 1; experience, gear and magic grow within the run so each descent tells a rags to riches story. *(inferred (strong))* Tabletop dice drive the drama: every swing rolls a d20 (20 crits, 1 fumbles), and a Fortune Roll between rooms can bless or curse the next fight. Generic tabletop ideas only (d20, skill checks, saving throws, crits and fumbles, classic fantasy archetypes); no names, monsters, settings, spells or rules text from any published game.
 
 **Intent:** payoff builds *(from the pitch: "keep going through levels gaining in experience, gear, magic and more")*
 
@@ -52,6 +54,7 @@ Real trouble starts within the first two or three rooms: mixed enemy types that 
 - [ ] Gear: weapon, armour and trinket slots with random bonuses
 - [ ] Generated levels from hand-made room chunks, ending in a boss
 - [ ] Tavern hub: start point, shop and permanent unlocks
+- [ ] d20 moments: crits and fumbles on every swing, a Fortune Roll between rooms (built in the feel prototype)
 
 ## Your systems
 - experience · thin stand-in
@@ -59,6 +62,7 @@ Real trouble starts within the first two or three rooms: mixed enemy types that 
 - magic · thin stand-in
 - levels · thin stand-in
 - tavern · thin stand-in
+- d20 rolls · in the slice
 
 ## Keep
 -

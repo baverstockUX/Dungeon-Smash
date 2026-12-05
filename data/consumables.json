@@ -1,4 +1,41 @@
 {
   "schema_version": 1,
-  "consumables": []
+  "_comment": "Belt consumables (run-economy.md Consumables). price.gold is the Act 1 base price before M_price and discounts. Effects use the shared vocabulary registered by EventEffects (src/run/events/event_effects.gd). heal_pct is percent of max HP. The Cask of Healing Ale is a Tale reward, never sold (balance economy.merchant.excluded_consumables).",
+  "consumables": [
+    {
+      "id": "healing_draught",
+      "name": "Healing Draught",
+      "description": "A stoppered flask of hot spiced cordial. Heals 35% of your max HP.",
+      "price": {"gold": 40},
+      "effects": [{"type": "heal_pct", "pct": 35}]
+    },
+    {
+      "id": "mana_tonic",
+      "name": "Mana Tonic",
+      "description": "Bitter blue tonic. Restores 100 mana and quickens mana regeneration by 50% for 10 seconds.",
+      "price": {"gold": 30},
+      "effects": [{"type": "mana", "amount": 100}, {"type": "buff", "id": "mana_regen", "value": 50, "seconds": 10}]
+    },
+    {
+      "id": "flagon_ale",
+      "name": "Flagon Ale",
+      "description": "Heals 15% of your max HP and grants +1 to skill checks and saves until the end of the next node. Slightly tipsy: 10% slower for 20 seconds.",
+      "price": {"gold": 25},
+      "effects": [{"type": "heal_pct", "pct": 15}, {"type": "condition", "id": "ale_courage"}, {"type": "buff", "id": "tipsy", "value": -10, "seconds": 20}]
+    },
+    {
+      "id": "firepot",
+      "name": "Firepot",
+      "description": "A clay pot of lamp oil and a lit rag. Thrown in an arc, it bursts for 40 damage (plus 10 per act after the first) in a wide radius.",
+      "price": {"gold": 35},
+      "effects": [{"type": "throw", "id": "firepot", "damage": 40, "damage_per_act": 10, "radius": 96, "range": 320}]
+    },
+    {
+      "id": "cask_of_healing_ale",
+      "name": "Cask of Healing Ale",
+      "description": "Wendel's own brew, three draughts in one cask. Each heals 20 HP; a hit while drinking spills nothing but interrupts the sip.",
+      "price": {},
+      "effects": [{"type": "heal", "amount": 20}, {"type": "charges", "count": 3, "use_s": 1.0}]
+    }
+  ]
 }

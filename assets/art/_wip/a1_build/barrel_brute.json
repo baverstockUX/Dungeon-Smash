@@ -1,0 +1,101 @@
+{
+ "id": "barrel_brute",
+ "prefix": "enemy_barrel-brute",
+ "cell": [
+  160,
+  112
+ ],
+ "anchor": [
+  80,
+  111
+ ],
+ "args": [
+  "--ramp",
+  "M",
+  "--keep-ink",
+  "--lab",
+  "1",
+  "--island",
+  "14",
+  "--cluster",
+  "--emissive",
+  "B3322F",
+  "--rim",
+  "F7A13B",
+  "--remap",
+  "CBBFB8:8A8638,F4EDE1:CBBFB8",
+  "--smooth",
+  "1"
+ ],
+ "anims": {
+  "idle": {
+   "raw": "/tmp/a1/raw/barrel_brute_a.jpg",
+   "scale": 0.364,
+   "frames": "0,1",
+   "n": 2,
+   "ms": [
+    300,
+    300
+   ],
+   "loop": true
+  },
+  "move": {
+   "raw": "/tmp/a1/raw/barrel_brute_a.jpg",
+   "scale": 0.364,
+   "frames": "2,3,4,5",
+   "n": 4,
+   "ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "loop": true
+  },
+  "windup": {
+   "raw": "/tmp/a1/raw/barrel_brute_b.jpg",
+   "scale": 0.281,
+   "frames": "0,1",
+   "n": 2,
+   "ms": [
+    300,
+    400
+   ],
+   "loop": false
+  },
+  "attack": {
+   "raw": "/tmp/a1/raw/barrel_brute_b.jpg",
+   "scale": 0.281,
+   "frames": "2,3",
+   "n": 2,
+   "ms": [
+    70,
+    150
+   ],
+   "loop": false
+  },
+  "hurt": {
+   "raw": "/tmp/a1/raw/barrel_brute_c.jpg",
+   "scale": 0.369,
+   "frames": "0,1",
+   "n": 2,
+   "ms": [
+    80,
+    80
+   ],
+   "loop": false
+  },
+  "death": {
+   "raw": "/tmp/a1/raw/barrel_brute_c.jpg",
+   "scale": 0.369,
+   "frames": "2,3,4",
+   "n": 3,
+   "ms": [
+    100,
+    150,
+    400
+   ],
+   "loop": false
+  }
+ }
+}

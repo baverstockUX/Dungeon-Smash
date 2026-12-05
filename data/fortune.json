@@ -1,6 +1,303 @@
 {
   "schema_version": 1,
-  "bands": [],
+  "bands": [
+    {
+      "min": 1,
+      "max": 1,
+      "label": "The House's Mark",
+      "_id": "the_houses_mark",
+      "_desc": "-15 max HP and start with 0 Luck tokens",
+      "effects": [
+        {
+          "type": "start_max_hp",
+          "amount": -15
+        },
+        {
+          "type": "set_luck",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "min": 2,
+      "max": 2,
+      "label": "Sour Ale",
+      "_id": "sour_ale",
+      "_desc": "-1 to your first 3 skill checks",
+      "effects": [
+        {
+          "type": "run_modifier",
+          "key": "check_bonus",
+          "value": -1,
+          "uses": 3
+        }
+      ]
+    },
+    {
+      "min": 3,
+      "max": 3,
+      "label": "Light Purse",
+      "_id": "light_purse",
+      "_desc": "Merchant prices +15% in Act 1",
+      "effects": [
+        {
+          "type": "run_modifier",
+          "key": "merchant_price_pct",
+          "value": 15,
+          "act": 1
+        }
+      ]
+    },
+    {
+      "min": 4,
+      "max": 4,
+      "label": "Cold Hearth",
+      "_id": "cold_hearth",
+      "_desc": "Your first Hearth heals 20% instead of 30%",
+      "effects": [
+        {
+          "type": "run_modifier",
+          "key": "hearth_heal_pct",
+          "value": 20,
+          "uses": 1
+        }
+      ]
+    },
+    {
+      "min": 5,
+      "max": 5,
+      "label": "Loose Tongue",
+      "_id": "loose_tongue",
+      "_desc": "DCs +2 in the first Event of the run",
+      "effects": [
+        {
+          "type": "run_modifier",
+          "key": "event_dc_bonus",
+          "value": 2,
+          "uses": 1
+        }
+      ]
+    },
+    {
+      "min": 6,
+      "max": 6,
+      "label": "Bad Company",
+      "_id": "bad_company",
+      "_desc": "One extra Cellar Grunt in the first Fight's first wave",
+      "effects": [
+        {
+          "type": "run_modifier",
+          "key": "extra_grunt",
+          "value": 1,
+          "uses": 1
+        }
+      ]
+    },
+    {
+      "min": 7,
+      "max": 7,
+      "label": "Thin Soup",
+      "_id": "thin_soup",
+      "_desc": "Start the run at 85% HP",
+      "effects": [
+        {
+          "type": "start_hp_pct",
+          "pct": 85
+        }
+      ]
+    },
+    {
+      "min": 8,
+      "max": 8,
+      "label": "Lucky Penny",
+      "_id": "lucky_penny",
+      "_desc": "+1 Luck token",
+      "effects": [
+        {
+          "type": "start_luck",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "min": 9,
+      "max": 9,
+      "label": "Full Purse",
+      "_id": "full_purse",
+      "_desc": "+30 gold",
+      "effects": [
+        {
+          "type": "start_gold",
+          "amount": 30
+        }
+      ]
+    },
+    {
+      "min": 10,
+      "max": 10,
+      "label": "Steady Hand",
+      "_id": "steady_hand",
+      "_desc": "+1 to your first 3 skill checks",
+      "effects": [
+        {
+          "type": "run_modifier",
+          "key": "check_bonus",
+          "value": 1,
+          "uses": 3
+        }
+      ]
+    },
+    {
+      "min": 11,
+      "max": 11,
+      "label": "Warm Meal",
+      "_id": "warm_meal",
+      "_desc": "+10 max HP for Act 1",
+      "effects": [
+        {
+          "type": "run_modifier",
+          "key": "max_hp_bonus",
+          "value": 10,
+          "act": 1
+        }
+      ]
+    },
+    {
+      "min": 12,
+      "max": 12,
+      "label": "Friendly Face",
+      "_id": "friendly_face",
+      "_desc": "Merchant prices -10% in Act 1",
+      "effects": [
+        {
+          "type": "run_modifier",
+          "key": "merchant_price_pct",
+          "value": -10,
+          "act": 1
+        }
+      ]
+    },
+    {
+      "min": 13,
+      "max": 13,
+      "label": "Second Wind",
+      "_id": "second_wind",
+      "_desc": "Your first Hearth heals 45% instead of 30%",
+      "effects": [
+        {
+          "type": "run_modifier",
+          "key": "hearth_heal_pct",
+          "value": 45,
+          "uses": 1
+        }
+      ]
+    },
+    {
+      "min": 14,
+      "max": 14,
+      "label": "Trinket",
+      "_id": "trinket",
+      "_desc": "A random Common relic",
+      "effects": [
+        {
+          "type": "start_relic",
+          "rarity": "common",
+          "choice": 1
+        }
+      ]
+    },
+    {
+      "min": 15,
+      "max": 15,
+      "label": "Pick of the Pair",
+      "_id": "pick_of_the_pair",
+      "_desc": "Choose 1 of 2 random Common relics",
+      "effects": [
+        {
+          "type": "start_relic",
+          "rarity": "common",
+          "choice": 2
+        }
+      ]
+    },
+    {
+      "min": 16,
+      "max": 16,
+      "label": "Scroll Under the Table",
+      "_id": "scroll_under_the_table",
+      "_desc": "A random spell scroll",
+      "effects": [
+        {
+          "type": "start_spell_scroll"
+        }
+      ]
+    },
+    {
+      "min": 17,
+      "max": 17,
+      "label": "Coin and Charm",
+      "_id": "coin_and_charm",
+      "_desc": "+1 Luck token and +30 gold",
+      "effects": [
+        {
+          "type": "start_luck",
+          "amount": 1
+        },
+        {
+          "type": "start_gold",
+          "amount": 30
+        }
+      ]
+    },
+    {
+      "min": 18,
+      "max": 18,
+      "label": "Keen Eye",
+      "_id": "keen_eye",
+      "_desc": "Crit range +1 for Act 1",
+      "effects": [
+        {
+          "type": "run_modifier",
+          "key": "crit_range",
+          "value": 1,
+          "act": 1
+        }
+      ]
+    },
+    {
+      "min": 19,
+      "max": 19,
+      "label": "Patron's Gift",
+      "_id": "patrons_gift",
+      "_desc": "Choose a Common relic or a random spell scroll",
+      "effects": [
+        {
+          "type": "run_modifier",
+          "key": "patrons_gift",
+          "value": 1,
+          "uses": 1
+        }
+      ]
+    },
+    {
+      "min": 20,
+      "max": 20,
+      "label": "The House Blinks",
+      "_id": "the_house_blinks",
+      "_desc": "A random Uncommon relic and +1 Luck token",
+      "effects": [
+        {
+          "type": "start_relic",
+          "rarity": "uncommon",
+          "choice": 1
+        },
+        {
+          "type": "start_luck",
+          "amount": 1
+        }
+      ]
+    }
+  ],
   "pity": {
     "after_bad_rolls": 2,
     "bonus": 5

@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/ui/roll_panel/roll_panel.gd" id="1_roll"]
+
+[node name="RollPanel" type="CanvasLayer"]
+process_mode = 3
+layer = 20
+script = ExtResource("1_roll")

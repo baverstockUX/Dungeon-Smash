@@ -24,3 +24,7 @@ static func register_effects(registry: EffectRegistry) -> void:
 	# registered yet, so any effect in data fails validation until its owner
 	# registers it (the intended strictness).
 	assert(registry != null)
+	BuildEffects.register(registry)   # run build: build_modifier, build_hook, map_pin, map_swap_treasure (P4a)
+	EventEffects.register(registry)   # P4b events and economy vocabulary
+	NarrativeEffects.register(registry)   # P5 story flags, run-start meta effects, Tale progress
+	CombatEffects.register(registry)   # P1 spell effects: spell_projectile, spell_nova, spell_ward, spell_blink

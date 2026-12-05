@@ -1,0 +1,74 @@
+{
+  "cell": [
+    320,
+    224
+  ],
+  "anchor": [
+    160,
+    223
+  ],
+  "anims": {
+    "idle": {
+      "file": "boss_cellar-warden_idle_strip02.png",
+      "frames": 2,
+      "fps": 3.33,
+      "loop": true,
+      "frame_ms": [
+        300,
+        300
+      ]
+    },
+    "move": {
+      "file": "boss_cellar-warden_move_strip03.png",
+      "frames": 3,
+      "fps": 10.0,
+      "loop": true,
+      "frame_ms": [
+        100,
+        100,
+        100
+      ]
+    },
+    "windup": {
+      "file": "boss_cellar-warden_windup_strip02.png",
+      "frames": 2,
+      "fps": 3.33,
+      "loop": false,
+      "frame_ms": [
+        250,
+        350
+      ]
+    },
+    "attack": {
+      "file": "boss_cellar-warden_attack_strip02.png",
+      "frames": 2,
+      "fps": 9.09,
+      "loop": false,
+      "frame_ms": [
+        70,
+        150
+      ]
+    },
+    "hurt": {
+      "file": "boss_cellar-warden_hurt_strip02.png",
+      "frames": 2,
+      "fps": 12.5,
+      "loop": false,
+      "frame_ms": [
+        80,
+        80
+      ]
+    },
+    "death": {
+      "file": "boss_cellar-warden_death_strip03.png",
+      "frames": 3,
+      "fps": 4.62,
+      "loop": false,
+      "frame_ms": [
+        100,
+        150,
+        400
+      ]
+    }
+  }
+}

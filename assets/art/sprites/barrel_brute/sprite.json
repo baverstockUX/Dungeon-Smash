@@ -1,0 +1,75 @@
+{
+  "cell": [
+    160,
+    112
+  ],
+  "anchor": [
+    80,
+    111
+  ],
+  "anims": {
+    "idle": {
+      "file": "enemy_barrel-brute_idle_strip02.png",
+      "frames": 2,
+      "fps": 3.33,
+      "loop": true,
+      "frame_ms": [
+        300,
+        300
+      ]
+    },
+    "move": {
+      "file": "enemy_barrel-brute_move_strip04.png",
+      "frames": 4,
+      "fps": 10.0,
+      "loop": true,
+      "frame_ms": [
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    "windup": {
+      "file": "enemy_barrel-brute_windup_strip02.png",
+      "frames": 2,
+      "fps": 2.86,
+      "loop": false,
+      "frame_ms": [
+        300,
+        400
+      ]
+    },
+    "attack": {
+      "file": "enemy_barrel-brute_attack_strip02.png",
+      "frames": 2,
+      "fps": 9.09,
+      "loop": false,
+      "frame_ms": [
+        70,
+        150
+      ]
+    },
+    "hurt": {
+      "file": "enemy_barrel-brute_hurt_strip02.png",
+      "frames": 2,
+      "fps": 12.5,
+      "loop": false,
+      "frame_ms": [
+        80,
+        80
+      ]
+    },
+    "death": {
+      "file": "enemy_barrel-brute_death_strip03.png",
+      "frames": 3,
+      "fps": 4.62,
+      "loop": false,
+      "frame_ms": [
+        100,
+        150,
+        400
+      ]
+    }
+  }
+}

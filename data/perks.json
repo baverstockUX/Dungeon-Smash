@@ -1,4 +1,317 @@
 {
   "schema_version": 1,
-  "perks": []
+  "_comment": "progression.md R7. Rarity lives in balance/progression.json perk_rarity; effects use build_modifier and build_hook (src/run/build/build_effects.gd).",
+  "perks": [
+    {
+      "id": "iron_constitution",
+      "name": "Iron Constitution",
+      "description": "+15 max HP and heal 15.",
+      "weight": 10,
+      "max_stacks": 3,
+      "min_level": 1,
+      "requires": [],
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "max_hp",
+          "value": 15
+        }
+      ]
+    },
+    {
+      "id": "keen_edge",
+      "name": "Keen Edge",
+      "description": "+8% damage.",
+      "weight": 10,
+      "max_stacks": 3,
+      "min_level": 1,
+      "requires": [],
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "damage_pct",
+          "value": 0.08
+        }
+      ]
+    },
+    {
+      "id": "light_feet",
+      "name": "Light Feet",
+      "description": "+12% roll and air dash speed.",
+      "weight": 10,
+      "max_stacks": 2,
+      "min_level": 1,
+      "requires": [],
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "dash_speed_pct",
+          "value": 0.12
+        }
+      ]
+    },
+    {
+      "id": "deep_reserves",
+      "name": "Deep Reserves",
+      "description": "+20 max mana.",
+      "weight": 10,
+      "max_stacks": 2,
+      "min_level": 1,
+      "requires": [],
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "max_mana",
+          "value": 20
+        }
+      ]
+    },
+    {
+      "id": "hearty_meal",
+      "name": "Hearty Meal",
+      "description": "Heal 8% of max HP when a Fight or Elite room is cleared.",
+      "weight": 10,
+      "max_stacks": 2,
+      "min_level": 1,
+      "requires": [],
+      "effects": [
+        {
+          "type": "build_hook",
+          "on": "on_room_cleared",
+          "action": "heal_pct",
+          "amount": 0.08,
+          "node_types": [
+            "fight",
+            "elite"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick_study",
+      "name": "Quick Study",
+      "description": "+15% XP from all sources. Offered up to level 5.",
+      "weight": 10,
+      "max_stacks": 1,
+      "min_level": 1,
+      "requires": [],
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "xp_pct",
+          "value": 0.15
+        }
+      ]
+    },
+    {
+      "id": "light_fingers",
+      "name": "Light Fingers",
+      "description": "+15% gold from all sources.",
+      "weight": 10,
+      "max_stacks": 2,
+      "min_level": 1,
+      "requires": [],
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "gold_pct",
+          "value": 0.15
+        }
+      ]
+    },
+    {
+      "id": "old_hand",
+      "name": "Old Hand",
+      "description": "+1 on all skill checks (not saves).",
+      "weight": 10,
+      "max_stacks": 2,
+      "min_level": 1,
+      "requires": [],
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "check_bonus",
+          "value": 1,
+          "stat": "all"
+        }
+      ]
+    },
+    {
+      "id": "lucky_charm",
+      "name": "Lucky Charm",
+      "description": "Gain 1 Luck now and 1 at the start of each later act (max 3 held).",
+      "weight": 10,
+      "max_stacks": 1,
+      "min_level": 1,
+      "requires": [],
+      "effects": [
+        {
+          "type": "build_hook",
+          "on": "on_pickup",
+          "action": "luck",
+          "amount": 1
+        },
+        {
+          "type": "build_hook",
+          "on": "on_act_started",
+          "action": "luck",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "graceful_recovery",
+      "name": "Graceful Recovery",
+      "description": "Fumbles deal full damage (still no knockback or stagger).",
+      "weight": 10,
+      "max_stacks": 1,
+      "min_level": 1,
+      "requires": [],
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "fumble_full_damage",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "deflection",
+      "name": "Deflection",
+      "description": "Cut arrows fly back at 2x speed and deal 1.5x their damage.",
+      "weight": 10,
+      "max_stacks": 1,
+      "min_level": 1,
+      "requires": [],
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "deflect_damage_mult",
+          "value": 1.5
+        },
+        {
+          "type": "build_modifier",
+          "key": "deflect_speed_mult",
+          "value": 2.0
+        }
+      ]
+    },
+    {
+      "id": "shrug_it_off",
+      "name": "Shrug It Off",
+      "description": "Take 10% less damage (cap 50%).",
+      "weight": 10,
+      "max_stacks": 2,
+      "min_level": 1,
+      "requires": [],
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "damage_reduction",
+          "value": 0.1
+        }
+      ]
+    },
+    {
+      "id": "arcane_echo",
+      "name": "Arcane Echo",
+      "description": "Spells cost 20% less mana (minimum 50%). Needs a spell.",
+      "weight": 10,
+      "max_stacks": 2,
+      "min_level": 1,
+      "requires": [],
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "spell_cost_pct",
+          "value": 0.2
+        }
+      ]
+    },
+    {
+      "id": "silver_tongue",
+      "name": "Silver Tongue",
+      "description": "Advantage on Charm checks.",
+      "weight": 10,
+      "max_stacks": 1,
+      "min_level": 1,
+      "requires": [],
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "check_advantage",
+          "value": 1,
+          "stat": "charm"
+        }
+      ]
+    },
+    {
+      "id": "eagle_eye",
+      "name": "Eagle Eye",
+      "description": "Crit range +1 (cap 17 to 20).",
+      "weight": 10,
+      "max_stacks": 1,
+      "min_level": 1,
+      "requires": [],
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "crit_range",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "fates_favour",
+      "name": "Fate's Favour",
+      "description": "Advantage on all saving throws.",
+      "weight": 10,
+      "max_stacks": 1,
+      "min_level": 1,
+      "requires": [],
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "save_advantage",
+          "value": 1,
+          "stat": "all"
+        }
+      ]
+    },
+    {
+      "id": "last_stand",
+      "name": "Last Stand",
+      "description": "Once per act, a killing hit leaves you at 1 HP with 1 s of invulnerability.",
+      "weight": 10,
+      "max_stacks": 1,
+      "min_level": 1,
+      "requires": [],
+      "effects": [
+        {
+          "type": "build_hook",
+          "on": "on_lethal",
+          "action": "survive",
+          "amount": 1,
+          "invuln_s": 1.0,
+          "limit": "act"
+        }
+      ]
+    },
+    {
+      "id": "brutal_critical",
+      "name": "Brutal Critical",
+      "description": "Crits deal x2.5 damage instead of x2.",
+      "weight": 10,
+      "max_stacks": 1,
+      "min_level": 1,
+      "requires": [],
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "crit_damage_bonus",
+          "value": 0.5
+        }
+      ]
+    }
+  ]
 }

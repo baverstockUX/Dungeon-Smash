@@ -1,0 +1,107 @@
+{
+ "id": "mould_caster",
+ "prefix": "enemy_mould-caster",
+ "cell": [
+  96,
+  80
+ ],
+ "anchor": [
+  48,
+  79
+ ],
+ "args": [
+  "--ramp",
+  "M",
+  "--keep-ink",
+  "--lab",
+  "1",
+  "--island",
+  "14",
+  "--cluster",
+  "--emissive",
+  "B3322F",
+  "--rim",
+  "CBBFB8",
+  "--emissive",
+  "B3322F,DCD98E,B8B254"
+ ],
+ "anims": {
+  "idle": {
+   "raw": "/tmp/a1/raw/mould_caster_a.jpg",
+   "scale": 0.192,
+   "frames": "0,1",
+   "n": 2,
+   "ms": [
+    300,
+    300
+   ],
+   "loop": true
+  },
+  "move": {
+   "raw": "/tmp/a1/raw/mould_caster_a.jpg",
+   "scale": 0.192,
+   "frames": "2,3,4,5",
+   "n": 4,
+   "ms": [
+    100,
+    100,
+    100,
+    100
+   ],
+   "loop": true
+  },
+  "windup": {
+   "raw": "/tmp/a1/raw/mould_caster_b.jpg",
+   "scale": 0.157,
+   "frames": "0,1",
+   "n": 2,
+   "ms": [
+    400,
+    600
+   ],
+   "loop": false
+  },
+  "attack": {
+   "raw": "/tmp/a1/raw/mould_caster_b.jpg",
+   "scale": 0.157,
+   "frames": "2,3",
+   "n": 2,
+   "ms": [
+    70,
+    150
+   ],
+   "loop": false
+  },
+  "hurt": {
+   "raw": "/tmp/a1/raw/mould_caster_c.jpg",
+   "scale": 0.177,
+   "frames": "0,1",
+   "n": 2,
+   "ms": [
+    80,
+    80
+   ],
+   "loop": false,
+   "args": [
+    "--expect",
+    "5"
+   ]
+  },
+  "death": {
+   "raw": "/tmp/a1/raw/mould_caster_c.jpg",
+   "scale": 0.177,
+   "frames": "2,3,4",
+   "n": 3,
+   "ms": [
+    100,
+    150,
+    400
+   ],
+   "loop": false,
+   "args": [
+    "--expect",
+    "5"
+   ]
+  }
+ }
+}

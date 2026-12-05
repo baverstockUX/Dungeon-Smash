@@ -1,0 +1,74 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://src/gameplay/player/player_body.gd" id="1"]
+[ext_resource type="Script" path="res://src/gameplay/player/player_animator.gd" id="2"]
+[ext_resource type="Script" path="res://src/gameplay/combat/hurtbox.gd" id="3"]
+[ext_resource type="Script" path="res://src/gameplay/combat/hitbox.gd" id="4"]
+[ext_resource type="Script" path="res://src/gameplay/combat/combat_fx.gd" id="5"]
+
+[sub_resource type="CapsuleShape2D" id="body"]
+radius = 12.0
+height = 48.0
+
+[sub_resource type="RectangleShape2D" id="hurt"]
+size = Vector2(24, 48)
+
+[sub_resource type="RectangleShape2D" id="swing"]
+size = Vector2(64, 44)
+
+[sub_resource type="CircleShape2D" id="nova"]
+radius = 112.0
+
+[sub_resource type="RectangleShape2D" id="sensor"]
+size = Vector2(40, 48)
+
+[node name="Player" type="CharacterBody2D"]
+script = ExtResource("1")
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("2")
+
+[node name="Body" type="CollisionShape2D" parent="."]
+position = Vector2(0, -24)
+shape = SubResource("body")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+script = ExtResource("3")
+team = &"player"
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -24)
+shape = SubResource("hurt")
+
+[node name="AttackPivot" type="Node2D" parent="."]
+
+[node name="Hitbox" type="Area2D" parent="AttackPivot"]
+script = ExtResource("4")
+
+[node name="Front" type="CollisionShape2D" parent="AttackPivot/Hitbox"]
+position = Vector2(32, -28)
+shape = SubResource("swing")
+
+[node name="Back" type="CollisionShape2D" parent="AttackPivot/Hitbox"]
+position = Vector2(-32, -28)
+shape = SubResource("swing")
+disabled = true
+
+[node name="Nova" type="Area2D" parent="."]
+script = ExtResource("4")
+
+[node name="Shape" type="CollisionShape2D" parent="Nova"]
+position = Vector2(0, -24)
+shape = SubResource("nova")
+
+[node name="InteractSensor" type="Area2D" parent="."]
+
+[node name="Shape" type="CollisionShape2D" parent="InteractSensor"]
+position = Vector2(0, -24)
+shape = SubResource("sensor")
+
+[node name="LightAnchor" type="Node2D" parent="."]
+position = Vector2(0, -32)
+
+[node name="Fx" type="Node2D" parent="."]
+script = ExtResource("5")

@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "dialogue": [
+    {
+      "speaker_id": "tobin_tales",
+      "name": "Old Tobin",
+      "portrait": "res://assets/art/portraits/tobin.png",
+      "lines": [
+        {
+          "id": "open_default",
+          "text": "On a night like any other, the Newcomer went down the cellar stairs carrying the {weapon_name},",
+          "priority": 1,
+          "conditions": [],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "open_background",
+          "text": "On a wet and endless night, a {background_name} went below carrying the {weapon_name},",
+          "priority": 1,
+          "conditions": [
+            {
+              "flag": "background",
+              "op": "!=",
+              "value": ""
+            }
+          ],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "open_brewer",
+          "text": "On the night the brewer went missing, a {background_name} took the {weapon_name} below,",
+          "priority": 1,
+          "conditions": [
+            {
+              "flag": "background",
+              "op": "!=",
+              "value": ""
+            },
+            {
+              "flag": "last_run.tale",
+              "op": "==",
+              "value": "missing_brewer"
+            }
+          ],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "open_rats",
+          "text": "On the night of the Rat Court's Wager, a {background_name} took the {weapon_name} below,",
+          "priority": 1,
+          "conditions": [
+            {
+              "flag": "background",
+              "op": "!=",
+              "value": ""
+            },
+            {
+              "flag": "last_run.tale",
+              "op": "==",
+              "value": "rat_court"
+            }
+          ],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "open_choir",
+          "text": "On the night the drowned began to sing, a {background_name} took the {weapon_name} below,",
+          "priority": 1,
+          "conditions": [
+            {
+              "flag": "background",
+              "op": "!=",
+              "value": ""
+            },
+            {
+              "flag": "last_run.tale",
+              "op": "==",
+              "value": "drowned_choir"
+            }
+          ],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "open_debt",
+          "text": "On the night the House called in a debt, a {background_name} took the {weapon_name} below,",
+          "priority": 1,
+          "conditions": [
+            {
+              "flag": "background",
+              "op": "!=",
+              "value": ""
+            },
+            {
+              "flag": "last_run.tale",
+              "op": "==",
+              "value": "debt_called_in"
+            }
+          ],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "open_wedding",
+          "text": "On the night of the Ember Wedding, a {background_name} went down to find the guests,",
+          "priority": 1,
+          "conditions": [
+            {
+              "flag": "background",
+              "op": "!=",
+              "value": ""
+            },
+            {
+              "flag": "last_run.tale",
+              "op": "==",
+              "value": "ember_wedding"
+            }
+          ],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "open_lantern",
+          "text": "On the night of the Coalhand Lantern, a {background_name} went down to bring a brother home,",
+          "priority": 1,
+          "conditions": [
+            {
+              "flag": "background",
+              "op": "!=",
+              "value": ""
+            },
+            {
+              "flag": "last_run.tale",
+              "op": "==",
+              "value": "coalhand_lantern"
+            }
+          ],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "open_shadow",
+          "text": "On the night a dealer's shadow walked the stairs, a {background_name} followed it below,",
+          "priority": 1,
+          "conditions": [
+            {
+              "flag": "background",
+              "op": "!=",
+              "value": ""
+            },
+            {
+              "flag": "last_run.tale",
+              "op": "==",
+              "value": "dealers_shadow"
+            }
+          ],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "open_founder",
+          "text": "On the night they went looking for Edric's deed, a {background_name} took the {weapon_name} below,",
+          "priority": 1,
+          "conditions": [
+            {
+              "flag": "background",
+              "op": "!=",
+              "value": ""
+            },
+            {
+              "flag": "last_run.tale",
+              "op": "==",
+              "value": "founders_stake"
+            }
+          ],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "close_default",
+          "text": "and came back up the stairs, as everyone does.",
+          "priority": 1,
+          "conditions": [],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "close_death",
+          "text": "and fell to {killer_a} in {act_name}, still swinging.",
+          "priority": 1,
+          "conditions": [
+            {
+              "flag": "last_run.result",
+              "op": "==",
+              "value": "death"
+            }
+          ],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "close_death_act1",
+          "text": "and fell to {killer_a} before the Cellars were done with them.",
+          "priority": 1,
+          "conditions": [
+            {
+              "flag": "last_run.result",
+              "op": "==",
+              "value": "death"
+            },
+            {
+              "flag": "last_run.act",
+              "op": "==",
+              "value": 1
+            }
+          ],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "close_death_act2",
+          "text": "and fell to {killer_a} in the cold of the cistern, still swinging.",
+          "priority": 1,
+          "conditions": [
+            {
+              "flag": "last_run.result",
+              "op": "==",
+              "value": "death"
+            },
+            {
+              "flag": "last_run.act",
+              "op": "==",
+              "value": 2
+            }
+          ],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "close_death_act3",
+          "text": "and fell to {killer_a} within sight of the House's own table.",
+          "priority": 1,
+          "conditions": [
+            {
+              "flag": "last_run.result",
+              "op": "==",
+              "value": "death"
+            },
+            {
+              "flag": "last_run.act",
+              "op": "==",
+              "value": 3
+            }
+          ],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "close_tale_done",
+          "text": "and finished the tale before {killer_a} finished them.",
+          "priority": 1,
+          "conditions": [
+            {
+              "flag": "last_run.result",
+              "op": "==",
+              "value": "death"
+            },
+            {
+              "flag": "last_run.tale_completed",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "close_victory",
+          "text": "and came back up with a hand won, and the House a little poorer.",
+          "priority": 1,
+          "conditions": [
+            {
+              "flag": "last_run.result",
+              "op": "==",
+              "value": "victory"
+            }
+          ],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "close_abandon",
+          "text": "and turned back on the stairs, which is its own kind of courage.",
+          "priority": 1,
+          "conditions": [
+            {
+              "flag": "last_run.result",
+              "op": "==",
+              "value": "abandon"
+            }
+          ],
+          "once": false,
+          "effects": []
+        }
+      ]
+    }
+  ]
+}

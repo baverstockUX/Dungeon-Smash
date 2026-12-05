@@ -1,4 +1,276 @@
 {
   "schema_version": 1,
-  "flags": []
+  "flags": [
+    {
+      "id": "runs_started",
+      "type": "int",
+      "default": 0,
+      "description": "Runs begun; written by the tavern at the cellar door."
+    },
+    {
+      "id": "deaths_total",
+      "type": "int",
+      "default": 0,
+      "description": "Deaths across all nights; written at run end."
+    },
+    {
+      "id": "deaths_by_enemy.*",
+      "type": "int",
+      "default": 0,
+      "description": "Deaths to each enemy id (enemies.json); written at run end."
+    },
+    {
+      "id": "bosses_beaten.*",
+      "type": "int",
+      "default": 0,
+      "description": "Kills of each boss id; written at run end from the run's boss log."
+    },
+    {
+      "id": "act_reached_max",
+      "type": "int",
+      "default": 0,
+      "description": "Deepest act entered, 1 to 3; written by the run."
+    },
+    {
+      "id": "hands_won",
+      "type": "int",
+      "default": 0,
+      "description": "Hands won back from the Croupier, 0 to 3; written at run end on victory."
+    },
+    {
+      "id": "final_hand_won",
+      "type": "bool",
+      "default": false,
+      "description": "The Croupier itself was beaten; triggers the ending."
+    },
+    {
+      "id": "tale_completed.*",
+      "type": "int",
+      "default": 0,
+      "description": "Times each Tale was completed.",
+      "key_type": "tale"
+    },
+    {
+      "id": "tales_completed_total",
+      "type": "int",
+      "default": 0,
+      "description": "Sum of every tale_completed value; gates The Ember Wedding."
+    },
+    {
+      "id": "brenna_clues",
+      "type": "int",
+      "default": 0,
+      "description": "Clues to Hal's whereabouts, 0 to 2; written by Tales."
+    },
+    {
+      "id": "brenna_brother_found",
+      "type": "bool",
+      "default": false,
+      "description": "Hal Coalhand freed (The Coalhand Lantern)."
+    },
+    {
+      "id": "brenna_brother_seen",
+      "type": "bool",
+      "default": false,
+      "description": "The Newcomer has seen Hal's mark below (events)."
+    },
+    {
+      "id": "ysolde_truth",
+      "type": "bool",
+      "default": false,
+      "description": "Ysolde's past revealed (The Dealer's Shadow)."
+    },
+    {
+      "id": "ysolde_truth_clues",
+      "type": "int",
+      "default": 0,
+      "description": "Clues to Ysolde's past found in events."
+    },
+    {
+      "id": "ysolde_token",
+      "type": "bool",
+      "default": false,
+      "description": "The Newcomer carries Ysolde's sigil token (events)."
+    },
+    {
+      "id": "mara_truth",
+      "type": "bool",
+      "default": false,
+      "description": "Mara confessed Edric's second stake (Mara beat M5)."
+    },
+    {
+      "id": "mara_wager_told",
+      "type": "bool",
+      "default": false,
+      "description": "Mara has named Edric's wager (Mara beat M4); unlocks The Founder's Stake."
+    },
+    {
+      "id": "pip_ally",
+      "type": "bool",
+      "default": false,
+      "description": "Pip asked to be counted in (Pip beat P3); Final Hand assist."
+    },
+    {
+      "id": "pip_talks",
+      "type": "int",
+      "default": 0,
+      "description": "Times the player has talked to Pip."
+    },
+    {
+      "id": "pity_triggered_total",
+      "type": "int",
+      "default": 0,
+      "description": "Times the Fortune pity bonus applied."
+    },
+    {
+      "id": "background",
+      "type": "string",
+      "default": "",
+      "description": "Chosen background id (balance meta backgrounds)."
+    },
+    {
+      "id": "front_door_tries",
+      "type": "int",
+      "default": 0,
+      "description": "Times the Newcomer tried to leave through the front door."
+    },
+    {
+      "id": "talks.*",
+      "type": "int",
+      "default": 0,
+      "description": "Times the player has talked to each patron (speaker id)."
+    },
+    {
+      "id": "last_run.result",
+      "type": "string",
+      "default": "",
+      "description": "Outcome of the last run: death, victory, abandon or empty before the first."
+    },
+    {
+      "id": "last_run.killer",
+      "type": "string",
+      "default": "",
+      "description": "Enemy id that ended the last run; empty on victory."
+    },
+    {
+      "id": "last_run.act",
+      "type": "int",
+      "default": 0,
+      "description": "Act the last run ended in."
+    },
+    {
+      "id": "last_run.tale",
+      "type": "string",
+      "default": "",
+      "description": "Tale id of the last run."
+    },
+    {
+      "id": "last_run.tale_completed",
+      "type": "bool",
+      "default": false,
+      "description": "The last run completed its Tale."
+    },
+    {
+      "id": "last_run.tale_first",
+      "type": "bool",
+      "default": false,
+      "description": "The last run completed its Tale for the first time ever."
+    },
+    {
+      "id": "last_run.weapon",
+      "type": "string",
+      "default": "",
+      "description": "Weapon id carried at the end of the last run."
+    },
+    {
+      "id": "last_run.gold_lost",
+      "type": "int",
+      "default": 0,
+      "description": "Unspent gold at the end of the last run."
+    },
+    {
+      "id": "last_run.pity_applied",
+      "type": "bool",
+      "default": false,
+      "description": "The Fortune pity bonus applied to the last roll."
+    },
+    {
+      "id": "last_run.debt_outcome",
+      "type": "string",
+      "default": "",
+      "description": "settled or fought, written after A Debt Called In."
+    },
+    {
+      "id": "last_run.hand_won",
+      "type": "bool",
+      "default": false,
+      "description": "The last run won a hand."
+    },
+    {
+      "id": "last_run.boss",
+      "type": "string",
+      "default": "",
+      "description": "Last boss id beaten in the last run, empty if none."
+    },
+    {
+      "id": "last_run.fortune_row",
+      "type": "int",
+      "default": 0,
+      "description": "Fortune row that stood for the last run."
+    },
+    {
+      "id": "ratcatcher_freed",
+      "type": "bool",
+      "default": false,
+      "description": "The rat-catcher was freed (event E4)."
+    },
+    {
+      "id": "ratcatcher_left",
+      "type": "bool",
+      "default": false,
+      "description": "The rat-catcher was left behind (event E4)."
+    },
+    {
+      "id": "tobin_verses",
+      "type": "int",
+      "default": 0,
+      "description": "Scraps of Tobin's lost verse found below (event E14)."
+    },
+    {
+      "id": "lore.*",
+      "type": "bool",
+      "default": false,
+      "description": "Lore found below, for example lore.house_ledger and lore.edric_journal."
+    },
+    {
+      "id": "event_seen.*",
+      "type": "int",
+      "default": 0,
+      "description": "Times each event has resolved; drives the unseen-event weight."
+    },
+    {
+      "id": "stats.*",
+      "type": "int",
+      "default": 0,
+      "description": "Lifetime stats read as conditions (stats.crits_total, stats.spells_cast, stats.luck_spent); FlagStore reads Profile.stats."
+    },
+    {
+      "id": "tale_progress.*",
+      "type": "int",
+      "default": 0,
+      "description": "Run-scoped Tale progress keys; TaleTracker reads them from RunData.tale_progress, never the profile."
+    },
+    {
+      "id": "ending_seen",
+      "type": "bool",
+      "default": false,
+      "description": "An ending has played."
+    },
+    {
+      "id": "ending_full_house",
+      "type": "bool",
+      "default": false,
+      "description": "The Full House ending has played."
+    }
+  ]
 }

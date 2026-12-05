@@ -1,4 +1,2552 @@
 {
-  "schema_version": 1,
-  "events": []
+ "schema_version": 1,
+ "_comment": "Events (events.md). Option effects use the EventEffects vocabulary: narrate carries outcome text; great and fumble wrap extra effects for the tier (great min_total overrides DC + great_margin; replace swaps the success list). Keys starting with _ are read by EventCatalogue: _tags, _tale_only, _placement, _text_by_tale, _motif (procedural vignette), _round (multi-round events). damage_pct and heal_pct are percent of max HP. Gold is final for the act unless act_scaled.",
+ "events": [
+  {
+   "id": "a1_leaking_cask",
+   "title": "The Leaking Cask",
+   "acts": [
+    1
+   ],
+   "text": "A cask weeps something dark through its staves. It smells of honey and smoke, and the floor beneath it is sticky with years of patience.",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 10,
+   "once_per_run": true,
+   "requires": [],
+   "options": [
+    {
+     "id": "drink",
+     "text": "Drink deep",
+     "check": {
+      "stat": "might",
+      "dc": 8
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "It burns going down, then warms you to the boots."
+      },
+      {
+       "type": "heal_pct",
+       "pct": 30
+      },
+      {
+       "type": "condition",
+       "id": "brave"
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "Strong stuff. The room tilts, and so do you."
+      },
+      {
+       "type": "damage_pct",
+       "pct": 8
+      },
+      {
+       "type": "condition",
+       "id": "hangover"
+      }
+     ]
+    },
+    {
+     "id": "bottle",
+     "text": "Bottle some",
+     "check": {
+      "stat": "wits",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You fill two flasks without spilling a drop."
+      },
+      {
+       "type": "consumable",
+       "id": "healing_draught",
+       "count": 2
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "The staves give way and the cask bursts over you."
+      },
+      {
+       "type": "damage_pct",
+       "pct": 5
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": "Leave",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You step around the puddle."
+      },
+      {
+       "type": "nothing"
+      }
+     ]
+    }
+   ],
+   "_tags": [],
+   "_motif": "cask"
+  },
+  {
+   "id": "a1_rat_dice",
+   "title": "Bones and Bets",
+   "acts": [
+    1
+   ],
+   "text": "Rats in thimble hats roll knucklebones on an upturned crate. One of them pushes the pot your way and squeaks something that sounds like a dare.",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 10,
+   "once_per_run": true,
+   "requires": [],
+   "options": [
+    {
+     "id": "wager",
+     "text": "Wager 15 gold",
+     "cost": {
+      "gold": 15
+     },
+     "check": {
+      "stat": "charm",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "Your bones land true. The rats pay up with sour grace."
+      },
+      {
+       "type": "gold",
+       "amount": 60
+      },
+      {
+       "type": "luck",
+       "amount": 1
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "Snake eyes. The pot vanishes into a dozen little pockets."
+      }
+     ]
+    },
+    {
+     "id": "cheat",
+     "text": "Palm a bone and cheat",
+     "check": {
+      "stat": "finesse",
+      "dc": 16
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "Nobody sees the swap. You scoop the pot."
+      },
+      {
+       "type": "gold",
+       "amount": 45
+      },
+      {
+       "type": "luck",
+       "amount": 1
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "A rat spots the bone up your sleeve. The table erupts."
+      },
+      {
+       "type": "start_fight",
+       "tag": "rats",
+       "budget": 6
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": "Leave",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You decline the game. The rats look relieved."
+      },
+      {
+       "type": "nothing"
+      }
+     ]
+    }
+   ],
+   "_tags": [],
+   "_motif": "dice"
+  },
+  {
+   "id": "a1_strongbox",
+   "title": "The Locked Strongbox",
+   "acts": [
+    1
+   ],
+   "text": "An iron box bolted to the floor, its lock clogged with cobwebs. Someone wanted this kept safe, and then forgot about it.",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 10,
+   "once_per_run": true,
+   "requires": [],
+   "options": [
+    {
+     "id": "force",
+     "text": "Force it open",
+     "check": {
+      "stat": "might",
+      "dc": 8
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "The hinges shriek and give."
+      },
+      {
+       "type": "gold",
+       "amount": 45
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "The lid jams on your fingers."
+      },
+      {
+       "type": "damage_pct",
+       "pct": 8
+      }
+     ]
+    },
+    {
+     "id": "pick",
+     "text": "Pick the lock",
+     "check": {
+      "stat": "finesse",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "The tumblers fall one by one."
+      },
+      {
+       "type": "gold",
+       "amount": 35
+      },
+      {
+       "type": "great",
+       "effects": [
+        {
+         "type": "narrate",
+         "text": "Beneath the coins, something wrapped in oilcloth."
+        },
+        {
+         "type": "relic",
+         "rarity": "common"
+        }
+       ]
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "A needle bites your thumb."
+      },
+      {
+       "type": "damage_pct",
+       "pct": 10
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": "Leave",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You leave it be."
+      },
+      {
+       "type": "nothing"
+      }
+     ]
+    }
+   ],
+   "_tags": [],
+   "_motif": "chest"
+  },
+  {
+   "id": "a1_ratcatcher",
+   "title": "The Rat-Catcher in the Pantry",
+   "acts": [
+    1
+   ],
+   "text": "A rat-catcher hangs trussed from a meat hook, deeply embarrassed. \"Don't ask,\" he says. \"Just, please, don't ask.\"",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 10,
+   "once_per_run": true,
+   "requires": [],
+   "options": [
+    {
+     "id": "cut",
+     "text": "Cut him down",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "He lands in a heap and presses a lucky charm into your hand."
+      },
+      {
+       "type": "luck",
+       "amount": 1
+      },
+      {
+       "type": "set_flag",
+       "flag": "ratcatcher_freed",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": "haggle",
+     "text": "Haggle first",
+     "check": {
+      "stat": "charm",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "\"Thirty! Fine! Thirty and the charm!\""
+      },
+      {
+       "type": "gold",
+       "amount": 30
+      },
+      {
+       "type": "luck",
+       "amount": 1
+      },
+      {
+       "type": "set_flag",
+       "flag": "ratcatcher_freed",
+       "value": true
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "He wriggles free mid-sentence and bolts for the stairs."
+      }
+     ]
+    },
+    {
+     "id": "leave_him",
+     "text": "Leave him hanging",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "His complaints follow you down the corridor."
+      },
+      {
+       "type": "set_flag",
+       "flag": "ratcatcher_left",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "_tags": [],
+   "_motif": "figure"
+  },
+  {
+   "id": "a1_candle_shrine",
+   "title": "The Candle Shrine",
+   "acts": [
+    1
+   ],
+   "text": "An altar drowned in centuries of wax. Three candles still burn, and the wax has been carved into lines of tiny, crowded script.",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 10,
+   "once_per_run": true,
+   "requires": [],
+   "options": [
+    {
+     "id": "blood",
+     "text": "Offer blood",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "The flames lean toward you and drink. Something in you hardens."
+      },
+      {
+       "type": "max_hp",
+       "amount": -20
+      },
+      {
+       "type": "stat_run",
+       "stat": "choice",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "coin",
+     "text": "Offer 30 gold",
+     "cost": {
+      "gold": 30
+     },
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "The coins sink into the wax. Warmth spreads through your chest."
+      },
+      {
+       "type": "heal_pct",
+       "pct": 30
+      },
+      {
+       "type": "luck",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "read",
+     "text": "Read the wax-script",
+     "check": {
+      "stat": "wits",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "The words rearrange into a spell you can carry."
+      },
+      {
+       "type": "spell_scroll",
+       "mode": "random"
+      },
+      {
+       "type": "great",
+       "effects": [
+        {
+         "type": "narrate",
+         "text": "Two spells rise from the wax. Choose one."
+        },
+        {
+         "type": "spell_scroll",
+         "mode": "choice_of_2"
+        }
+       ],
+       "min_total": 21,
+       "replace": true
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "You read until the candles gutter. Time slips away."
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": "Leave",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You leave it be."
+      },
+      {
+       "type": "nothing"
+      }
+     ]
+    }
+   ],
+   "_tags": [],
+   "_motif": "candles"
+  },
+  {
+   "id": "a2_reliquary",
+   "title": "The Sunken Reliquary",
+   "acts": [
+    2
+   ],
+   "text": "A chest lies under three feet of black water, chained to a drowned statue's wrist. Bubbles rise from its lid in slow, patient beads.",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 10,
+   "once_per_run": true,
+   "requires": [],
+   "options": [
+    {
+     "id": "dive",
+     "text": "Dive for it",
+     "check": {
+      "stat": "might",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "Lungs burning, you wrench it free."
+      },
+      {
+       "type": "relic",
+       "rarity": "uncommon"
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "The cold closes over you. You surface half drowned."
+      },
+      {
+       "type": "damage_pct",
+       "pct": 15
+      }
+     ]
+    },
+    {
+     "id": "fish",
+     "text": "Fish with a hook",
+     "check": {
+      "stat": "finesse",
+      "dc": 16
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "The hook catches the hasp, and the chest rises dripping."
+      },
+      {
+       "type": "relic",
+       "rarity": "uncommon"
+      },
+      {
+       "type": "gold",
+       "amount": 45
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "The hook snaps. The chest settles deeper."
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": "Leave",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You leave it be."
+      },
+      {
+       "type": "nothing"
+      }
+     ]
+    }
+   ],
+   "_tags": [],
+   "_motif": "water"
+  },
+  {
+   "id": "a2_audition",
+   "title": "The Choir's Audition",
+   "acts": [
+    2
+   ],
+   "text": "Pale singers stop mid-hymn and turn to you, expectant. The silence they leave has a shape, and it is waiting for your voice.",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 10,
+   "once_per_run": true,
+   "requires": [],
+   "options": [
+    {
+     "id": "sing",
+     "text": "Sing",
+     "check": {
+      "stat": "charm",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "Your voice rings true and the choir sighs with you."
+      },
+      {
+       "type": "luck",
+       "amount": 1
+      },
+      {
+       "type": "heal_pct",
+       "pct": 15
+      },
+      {
+       "type": "great",
+       "effects": [
+        {
+         "type": "narrate",
+         "text": "They take up your melody. You feel inspired."
+        },
+        {
+         "type": "condition",
+         "id": "inspired"
+        }
+       ]
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "Off-key. The choir's faces twist, and they come for you."
+      },
+      {
+       "type": "start_fight",
+       "tag": "choir",
+       "budget": 6
+      }
+     ]
+    },
+    {
+     "id": "hum",
+     "text": "Hum along softly",
+     "check": {
+      "stat": "wits",
+      "dc": 8
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "The harmony settles over you like a blanket."
+      },
+      {
+       "type": "luck",
+       "amount": 1
+      },
+      {
+       "type": "heal_pct",
+       "pct": 10
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "They do not notice you. The hymn moves on."
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": "Leave",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You leave it be."
+      },
+      {
+       "type": "nothing"
+      }
+     ]
+    }
+   ],
+   "_tags": [
+    "song_eligible"
+   ],
+   "_motif": "figure",
+   "_text_by_tale": {
+    "drowned_choir": "The choir parts its ranks for you. Every throat is open and silent, every eye on the gap in the hymn where your line belongs."
+   }
+  },
+  {
+   "id": "a2_drain_voice",
+   "title": "A Voice in the Drain",
+   "acts": [
+    2
+   ],
+   "text": "Something in the drain offers trades in a wet whisper. \"Little things,\" it promises. \"Little things for shiny things.\"",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 10,
+   "once_per_run": true,
+   "requires": [],
+   "options": [
+    {
+     "id": "blood",
+     "text": "Trade blood",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "A cold tongue of water tastes your wrist. Coins spill from the grate."
+      },
+      {
+       "type": "max_hp",
+       "amount": -10
+      },
+      {
+       "type": "gold",
+       "amount": 100
+      }
+     ]
+    },
+    {
+     "id": "trinket",
+     "text": "Trade a common trinket",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "It takes your trinket and returns something finer."
+      },
+      {
+       "type": "lose_relic",
+       "rarity": "common"
+      },
+      {
+       "type": "relic",
+       "rarity": "uncommon"
+      }
+     ]
+    },
+    {
+     "id": "bargain",
+     "text": "Bargain harder",
+     "check": {
+      "stat": "charm",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "\"Clever,\" it gurgles, and pays in full."
+      },
+      {
+       "type": "gold",
+       "amount": 135
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "It takes offence, and takes its price anyway."
+      },
+      {
+       "type": "max_hp",
+       "amount": -10
+      },
+      {
+       "type": "gold",
+       "amount": 45
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": "Leave",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You leave it be."
+      },
+      {
+       "type": "nothing"
+      }
+     ]
+    }
+   ],
+   "_tags": [],
+   "_motif": "water"
+  },
+  {
+   "id": "a2_ledger",
+   "title": "The Waterlogged Ledger",
+   "acts": [
+    2
+   ],
+   "text": "A drowned clerk's ledger lies open on a step, listing debts owed to \"the House\". Its gilt edging still catches the light.",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 10,
+   "once_per_run": true,
+   "requires": [],
+   "options": [
+    {
+     "id": "read",
+     "text": "Read it",
+     "check": {
+      "stat": "wits",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "Names, sums, and one signature you will not forget."
+      },
+      {
+       "type": "xp",
+       "amount": 40
+      },
+      {
+       "type": "luck",
+       "amount": 1
+      },
+      {
+       "type": "set_flag",
+       "flag": "lore.house_ledger",
+       "value": true
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "The ink runs before you finish, but you learn a little."
+      },
+      {
+       "type": "xp",
+       "amount": 10
+      }
+     ]
+    },
+    {
+     "id": "peel",
+     "text": "Peel the gilt edging",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "Thin gold, but gold."
+      },
+      {
+       "type": "gold",
+       "amount": 30
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": "Leave",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You leave it be."
+      },
+      {
+       "type": "nothing"
+      }
+     ]
+    }
+   ],
+   "_tags": [
+    "song_eligible"
+   ],
+   "_motif": "desk",
+   "_text_by_tale": {
+    "drowned_choir": "A drowned clerk's ledger, but the columns are staves and the debts are notes. The House's hymn, written as a bill."
+   }
+  },
+  {
+   "id": "a2_bell_chamber",
+   "title": "The Bell Chamber",
+   "acts": [
+    2
+   ],
+   "text": "Drowned bells hang over black water, each one a note of a broken tune. A striker rests on a ledge, worn smooth by someone's hands.",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 10,
+   "once_per_run": true,
+   "requires": [],
+   "options": [
+    {
+     "id": "ring",
+     "text": "Ring them in order",
+     "check": {
+      "stat": "wits",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "The tune completes. A niche grinds open behind the bells."
+      },
+      {
+       "type": "relic",
+       "rarity": "uncommon"
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "A bell cracks and its shard finds you."
+      },
+      {
+       "type": "damage_pct",
+       "pct": 10
+      }
+     ]
+    },
+    {
+     "id": "hum",
+     "text": "Hum to the bells",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "They answer softly, and the ache leaves your bones."
+      },
+      {
+       "type": "heal_pct",
+       "pct": 25
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": "Leave",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You leave it be."
+      },
+      {
+       "type": "nothing"
+      }
+     ]
+    }
+   ],
+   "_tags": [
+    "song_eligible"
+   ],
+   "_motif": "bells",
+   "_text_by_tale": {
+    "drowned_choir": "The bells hang silent, waiting. The choir's missing line is here, in iron, if you can hear which bell comes first."
+   }
+  },
+  {
+   "id": "a3_faceless_dealer",
+   "title": "The Faceless Dealer",
+   "acts": [
+    3
+   ],
+   "text": "A dealer with no face lays three cards down and folds its hands. \"Hold,\" it says, without a mouth, \"or draw?\"",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 10,
+   "once_per_run": true,
+   "requires": [],
+   "options": [
+    {
+     "id": "hold",
+     "text": "Hold",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "The dealer slides a stack of chips your way."
+      },
+      {
+       "type": "gold",
+       "amount": 60
+      }
+     ]
+    },
+    {
+     "id": "draw",
+     "text": "Draw",
+     "check": {
+      "stat": "charm",
+      "dc": 16
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "The card is yours, and so is what it hides."
+      },
+      {
+       "type": "relic",
+       "rarity": "rare"
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "The House wins. It always does."
+      },
+      {
+       "type": "lose_gold",
+       "amount": 40,
+       "or_damage_pct": 15
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": "Leave",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You leave it be."
+      },
+      {
+       "type": "nothing"
+      }
+     ]
+    }
+   ],
+   "_tags": [],
+   "_motif": "table"
+  },
+  {
+   "id": "a3_forged_chit",
+   "title": "The Forged Chit",
+   "acts": [
+    3
+   ],
+   "text": "A clerk's desk, a stack of blank vault passes and a seal. A ghostly clerk dozes over the ink, quill still in hand.",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 10,
+   "once_per_run": true,
+   "requires": [],
+   "options": [
+    {
+     "id": "forge",
+     "text": "Forge a pass",
+     "check": {
+      "stat": "finesse",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "A perfect pass. The next door will open for you."
+      },
+      {
+       "type": "map_effect",
+       "effect": "free_next_row"
+      },
+      {
+       "type": "gold",
+       "amount": 40
+      },
+      {
+       "type": "great",
+       "effects": [
+        {
+         "type": "narrate",
+         "text": "You forge a second one and sell it to a passing ghost."
+        },
+        {
+         "type": "gold",
+         "amount": 40
+        }
+       ]
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "The seal slips. Alarms ring through the vault."
+      },
+      {
+       "type": "start_fight",
+       "tag": "vault",
+       "budget": 6
+      }
+     ]
+    },
+    {
+     "id": "bluff",
+     "text": "Bluff the clerk's ghost",
+     "check": {
+      "stat": "charm",
+      "dc": 8
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "\"Of course, of course,\" it mumbles, and stamps your pass."
+      },
+      {
+       "type": "map_effect",
+       "effect": "free_next_row"
+      },
+      {
+       "type": "gold",
+       "amount": 40
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "The ghost sees straight through you, and goes back to sleep."
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": "Leave",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You leave it be."
+      },
+      {
+       "type": "nothing"
+      }
+     ]
+    }
+   ],
+   "_tags": [],
+   "_motif": "desk"
+  },
+  {
+   "id": "a3_smiths_mark",
+   "title": "The Smith's Mark",
+   "acts": [
+    3
+   ],
+   "text": "A vault chain as thick as an arm, every link stamped with the Coalhand mark. Someone forged the House's chains, and signed them.",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 10,
+   "once_per_run": true,
+   "requires": [
+    {
+     "flag": "brenna_brother_found",
+     "op": "==",
+     "value": false
+    }
+   ],
+   "options": [
+    {
+     "id": "break",
+     "text": "Break a link",
+     "check": {
+      "stat": "might",
+      "dc": 16
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "The link parts. Coalhand steel, and it remembers your hand."
+      },
+      {
+       "type": "weapon_upgrade"
+      },
+      {
+       "type": "set_flag",
+       "flag": "brenna_brother_seen",
+       "value": true
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "The chain bites back."
+      },
+      {
+       "type": "damage_pct",
+       "pct": 15
+      },
+      {
+       "type": "set_flag",
+       "flag": "brenna_brother_seen",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": "read",
+     "text": "Read the stamps",
+     "check": {
+      "stat": "wits",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "Two beats and a rest, stamped into every link. A brother's rhythm."
+      },
+      {
+       "type": "luck",
+       "amount": 1
+      },
+      {
+       "type": "set_flag",
+       "flag": "brenna_brother_seen",
+       "value": true
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "The marks tell you only that he was here."
+      },
+      {
+       "type": "set_flag",
+       "flag": "brenna_brother_seen",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": "Leave",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You remember the mark, and walk on."
+      },
+      {
+       "type": "set_flag",
+       "flag": "brenna_brother_seen",
+       "value": true
+      }
+     ]
+    }
+   ],
+   "_tags": [
+    "story"
+   ],
+   "_motif": "chain"
+  },
+  {
+   "id": "a3_ysolde_token",
+   "title": "The Dice-Reader's Token",
+   "acts": [
+    3
+   ],
+   "text": "Among spilled chips lies a carved token bearing Sister Ysolde's sigil. It is warm, as if someone set it down a moment ago.",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 10,
+   "once_per_run": true,
+   "requires": [],
+   "options": [
+    {
+     "id": "pocket",
+     "text": "Pocket it",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You tuck it away. Ysolde will notice."
+      },
+      {
+       "type": "set_flag",
+       "flag": "ysolde_token",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": "study",
+     "text": "Study it",
+     "check": {
+      "stat": "wits",
+      "dc": 16
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "The carving is a ledger mark. She dealt here, once."
+      },
+      {
+       "type": "xp",
+       "amount": 50
+      },
+      {
+       "type": "set_flag",
+       "flag": "ysolde_truth_clues",
+       "inc": 1
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "It keeps its secrets. You pocket it anyway."
+      },
+      {
+       "type": "set_flag",
+       "flag": "ysolde_token",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": "Leave it",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "Some things are better left on the table."
+      },
+      {
+       "type": "nothing"
+      }
+     ]
+    }
+   ],
+   "_tags": [
+    "story"
+   ],
+   "_motif": "token"
+  },
+  {
+   "id": "any_lost_verse",
+   "title": "The Lost Verse",
+   "acts": [
+    1,
+    2,
+    3
+   ],
+   "text": "A scrap of song is pinned under a candle stub, in Old Tobin's hand, folded round a few coins.",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 6,
+   "once_per_run": true,
+   "requires": [],
+   "options": [
+    {
+     "id": "take",
+     "text": "Take it",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You fold it carefully. Tobin will want this."
+      },
+      {
+       "type": "set_flag",
+       "flag": "tobin_verses",
+       "inc": 1
+      },
+      {
+       "type": "heal_pct",
+       "pct": 10
+      },
+      {
+       "type": "gold",
+       "amount": 15,
+       "act_scaled": true
+      }
+     ]
+    },
+    {
+     "id": "sing",
+     "text": "Sing it now",
+     "check": {
+      "stat": "charm",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "The verse fits your voice like it was waiting for it."
+      },
+      {
+       "type": "set_flag",
+       "flag": "tobin_verses",
+       "inc": 1
+      },
+      {
+       "type": "heal_pct",
+       "pct": 20
+      },
+      {
+       "type": "condition",
+       "id": "inspired"
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "You stumble over the tune, but keep the words."
+      },
+      {
+       "type": "set_flag",
+       "flag": "tobin_verses",
+       "inc": 1
+      },
+      {
+       "type": "heal_pct",
+       "pct": 5
+      }
+     ]
+    }
+   ],
+   "_tags": [
+    "story"
+   ],
+   "_motif": "candles"
+  },
+  {
+   "id": "brewer_barrels",
+   "title": "The Brewer in the Barrels",
+   "acts": [
+    1
+   ],
+   "text": "Wendel Brack is wedged behind a toppled stack of barrels, and the rats are gathering. \"Ah,\" he says. \"A customer.\"",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 10,
+   "once_per_run": true,
+   "requires": [],
+   "options": [
+    {
+     "id": "shift",
+     "text": "Shift the barrels",
+     "check": {
+      "stat": "might",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "The stack rolls aside and Wendel squeezes free."
+      },
+      {
+       "type": "tale_progress",
+       "key": "wendel_rescued",
+       "amount": 1
+      },
+      {
+       "type": "xp",
+       "amount": 15
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "The stack collapses, and the rats pour through the gap."
+      },
+      {
+       "type": "tale_progress",
+       "key": "wendel_rescued",
+       "amount": 1
+      },
+      {
+       "type": "start_fight",
+       "tag": "brewer_collapse",
+       "budget": 8
+      }
+     ]
+    },
+    {
+     "id": "coax",
+     "text": "Coax him out",
+     "check": {
+      "stat": "charm",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "\"Breathe out, Wendel.\" He does, and pops free."
+      },
+      {
+       "type": "tale_progress",
+       "key": "wendel_rescued",
+       "amount": 1
+      },
+      {
+       "type": "xp",
+       "amount": 15
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "He panics and kicks the stack. The rats pour in."
+      },
+      {
+       "type": "tale_progress",
+       "key": "wendel_rescued",
+       "amount": 1
+      },
+      {
+       "type": "start_fight",
+       "tag": "brewer_collapse",
+       "budget": 8
+      }
+     ]
+    },
+    {
+     "id": "tap",
+     "text": "Find the drain tap",
+     "check": {
+      "stat": "wits",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "Ale floods out, the barrels float, and Wendel paddles free."
+      },
+      {
+       "type": "tale_progress",
+       "key": "wendel_rescued",
+       "amount": 1
+      },
+      {
+       "type": "xp",
+       "amount": 15
+      },
+      {
+       "type": "heal_pct",
+       "pct": 10
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "Wrong tap. The stack collapses, and the rats pour in."
+      },
+      {
+       "type": "tale_progress",
+       "key": "wendel_rescued",
+       "amount": 1
+      },
+      {
+       "type": "start_fight",
+       "tag": "brewer_collapse",
+       "budget": 8
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": "Leave",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You leave Wendel to his barrels. The tale will not end well."
+      },
+      {
+       "type": "nothing"
+      }
+     ]
+    }
+   ],
+   "_tags": [],
+   "_motif": "cask",
+   "_tale_only": "missing_brewer",
+   "_placement": {
+    "act": 1,
+    "rows": [
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "id": "rat_court_audience",
+   "title": "The Rat Court",
+   "acts": [
+    1
+   ],
+   "text": "A rat in a bottle-cap crown holds court on an upturned keg. Its courtiers part to let you approach the throne.",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 10,
+   "once_per_run": true,
+   "requires": [],
+   "options": [
+    {
+     "id": "parley",
+     "text": "Bow and parley",
+     "check": {
+      "stat": "charm",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "The king accepts your bow. The swarms will hold their bite, for now."
+      },
+      {
+       "type": "condition",
+       "id": "rat_parley"
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "Your bow is too shallow. The court is outraged."
+      },
+      {
+       "type": "start_fight",
+       "tag": "rats",
+       "budget": 6
+      }
+     ]
+    },
+    {
+     "id": "threaten",
+     "text": "Threaten the court",
+     "check": {
+      "stat": "might",
+      "dc": 16
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "The court pays tribute to be rid of you."
+      },
+      {
+       "type": "gold",
+       "amount": 40
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "The king squeaks a war cry."
+      },
+      {
+       "type": "start_fight",
+       "tag": "rats",
+       "budget": 6
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": "Leave",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You leave it be."
+      },
+      {
+       "type": "nothing"
+      }
+     ]
+    }
+   ],
+   "_tags": [],
+   "_motif": "crown",
+   "_tale_only": "rat_court",
+   "_placement": {
+    "act": 1,
+    "rows": [
+     3,
+     5
+    ]
+   }
+  },
+  {
+   "id": "song_drowned_hymn",
+   "title": "The Drowned Hymn",
+   "acts": [
+    2
+   ],
+   "text": "The choir parts and leaves one gap in its ranks, the shape of a person. The hymn circles, waiting for its missing line.",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 10,
+   "once_per_run": true,
+   "requires": [],
+   "options": [
+    {
+     "id": "sing",
+     "text": "Sing the missing line",
+     "check": {
+      "stat": "wits",
+      "dc": 16
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "The line leaves you and the hymn is whole."
+      },
+      {
+       "type": "luck",
+       "amount": 1
+      },
+      {
+       "type": "heal_pct",
+       "pct": 20
+      },
+      {
+       "type": "great",
+       "effects": [
+        {
+         "type": "narrate",
+         "text": "The choir sings you on. You feel inspired."
+        },
+        {
+         "type": "condition",
+         "id": "inspired"
+        }
+       ]
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "Off-key. The choir turns, and the hymn becomes a scream."
+      },
+      {
+       "type": "start_fight",
+       "tag": "choir",
+       "budget": 6
+      }
+     ]
+    },
+    {
+     "id": "hum",
+     "text": "Hum the harmony",
+     "check": {
+      "stat": "wits",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You hold the harmony and the choir holds you."
+      },
+      {
+       "type": "luck",
+       "amount": 1
+      },
+      {
+       "type": "heal_pct",
+       "pct": 10
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "The note slips and cuts your throat raw."
+      },
+      {
+       "type": "damage_pct",
+       "pct": 5
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": "Leave",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You leave it be."
+      },
+      {
+       "type": "nothing"
+      }
+     ]
+    }
+   ],
+   "_tags": [
+    "song_eligible"
+   ],
+   "_motif": "figure",
+   "_tale_only": "drowned_choir",
+   "_placement": {
+    "act": 2,
+    "rows": [
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "id": "collectors_notice",
+   "title": "The Bailiff's Notice",
+   "acts": [
+    1
+   ],
+   "text": "A notice is nailed to a beam: your name, a sum, and the House's seal. Someone has underlined the sum twice.",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 10,
+   "once_per_run": true,
+   "requires": [],
+   "options": [
+    {
+     "id": "pay",
+     "text": "Pay 30 on account",
+     "cost": {
+      "gold": 30
+     },
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You nail thirty coins under the notice. The House will remember."
+      },
+      {
+       "type": "tale_progress",
+       "key": "debt_paid_30",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "study",
+     "text": "Study the handwriting",
+     "check": {
+      "stat": "wits",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You learn the Collector's hand, and how it hesitates."
+      },
+      {
+       "type": "condition",
+       "id": "collectors_tell"
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "Just ink. You learn nothing."
+      }
+     ]
+    },
+    {
+     "id": "tear",
+     "text": "Tear it down",
+     "check": {
+      "stat": "might",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "Coins were nailed behind it."
+      },
+      {
+       "type": "gold",
+       "amount": 20
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "Splinters."
+      },
+      {
+       "type": "damage_pct",
+       "pct": 5
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": "Leave",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You leave it be."
+      },
+      {
+       "type": "nothing"
+      }
+     ]
+    }
+   ],
+   "_tags": [],
+   "_motif": "notice",
+   "_tale_only": "debt_called_in",
+   "_placement": {
+    "act": 1,
+    "rows": [
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "id": "brides_ring",
+   "title": "The Bride's Ring",
+   "acts": [
+    1
+   ],
+   "text": "Tamsin Ashby kneels at a card table, veil smouldering. Her ring still sits in the middle of the felt as the stake.",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 10,
+   "once_per_run": true,
+   "requires": [],
+   "options": [
+    {
+     "id": "plead",
+     "text": "Plead for the ring",
+     "check": {
+      "stat": "charm",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "The table relents. Tamsin slips the ring back on."
+      },
+      {
+       "type": "tale_progress",
+       "key": "bride_rescued",
+       "amount": 1
+      },
+      {
+       "type": "luck",
+       "amount": 1
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "The table bursts into flame."
+      },
+      {
+       "type": "tale_progress",
+       "key": "bride_rescued",
+       "amount": 1
+      },
+      {
+       "type": "start_fight",
+       "tag": "ember",
+       "budget": 6
+      }
+     ]
+    },
+    {
+     "id": "buy",
+     "text": "Buy back the stake",
+     "cost": {
+      "gold": 40
+     },
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "Forty coins on the felt. The ring is hers again."
+      },
+      {
+       "type": "tale_progress",
+       "key": "bride_rescued",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": "Leave",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You leave Tamsin at the table. The tale will not end well."
+      },
+      {
+       "type": "nothing"
+      }
+     ]
+    }
+   ],
+   "_tags": [],
+   "_motif": "table",
+   "_tale_only": "ember_wedding",
+   "_placement": {
+    "act": 1,
+    "rows": [
+     3,
+     6
+    ]
+   }
+  },
+  {
+   "id": "grooms_toast",
+   "title": "The Groom's Toast",
+   "acts": [
+    2
+   ],
+   "text": "Rook Fenner raises a glass of fire and waits for someone, anyone, to answer his toast.",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 10,
+   "once_per_run": true,
+   "requires": [],
+   "options": [
+    {
+     "id": "answer",
+     "text": "Answer the toast",
+     "check": {
+      "stat": "wits",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "Your words cool the glass. Rook drinks, and remembers his bride."
+      },
+      {
+       "type": "tale_progress",
+       "key": "groom_rescued",
+       "amount": 1
+      },
+      {
+       "type": "heal_pct",
+       "pct": 15
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "Wrong words. The fire leaps from his glass."
+      },
+      {
+       "type": "tale_progress",
+       "key": "groom_rescued",
+       "amount": 1
+      },
+      {
+       "type": "start_fight",
+       "tag": "ember",
+       "budget": 6
+      }
+     ]
+    },
+    {
+     "id": "buy",
+     "text": "Buy back the stake",
+     "cost": {
+      "gold": 60
+     },
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "Sixty coins buy his name back from the House."
+      },
+      {
+       "type": "tale_progress",
+       "key": "groom_rescued",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": "Leave",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You leave Rook with his glass raised. The tale will not end well."
+      },
+      {
+       "type": "nothing"
+      }
+     ]
+    }
+   ],
+   "_tags": [],
+   "_motif": "glass",
+   "_tale_only": "ember_wedding",
+   "_placement": {
+    "act": 2,
+    "rows": [
+     2,
+     5
+    ]
+   }
+  },
+  {
+   "id": "smiths_mark",
+   "title": "The Smith's Mark",
+   "acts": [
+    2
+   ],
+   "text": "Hammer marks cut into a drowned pillar, in a rhythm Brenna would know: two beats and a rest.",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 10,
+   "once_per_run": true,
+   "requires": [],
+   "options": [
+    {
+     "id": "read",
+     "text": "Read the marks",
+     "check": {
+      "stat": "wits",
+      "dc": 16
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You read his hammer like a letter. You know how the Keeper moves."
+      },
+      {
+       "type": "condition",
+       "id": "smiths_insight"
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "The marks blur under the water."
+      }
+     ]
+    },
+    {
+     "id": "copy",
+     "text": "Copy them for Brenna",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You copy every stroke. Brenna will know them."
+      },
+      {
+       "type": "set_flag",
+       "flag": "brenna_brother_seen",
+       "value": true
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": "Leave",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You leave it be."
+      },
+      {
+       "type": "nothing"
+      }
+     ]
+    }
+   ],
+   "_tags": [],
+   "_motif": "pillar",
+   "_tale_only": "coalhand_lantern",
+   "_placement": {
+    "act": 2,
+    "rows": [
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "id": "dealers_table",
+   "title": "The Dealer's Table",
+   "acts": [
+    3
+   ],
+   "text": "Ysolde's shadow shuffles a deck with no cards in it and deals three hands. \"Play them all,\" it says, \"and I'll show you who I was.\"",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 10,
+   "once_per_run": true,
+   "requires": [],
+   "options": [
+    {
+     "id": "read",
+     "text": "Read the cards",
+     "check": {
+      "stat": "wits",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You read the empty cards. The shadow nods."
+      },
+      {
+       "type": "luck",
+       "amount": 1
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "The cards stay blank."
+      }
+     ],
+     "_round": 1
+    },
+    {
+     "id": "fold_1",
+     "text": "Fold",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You fold the first hand."
+      }
+     ],
+     "_round": 1
+    },
+    {
+     "id": "leave",
+     "text": "Leave",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You leave the shadow to its game."
+      },
+      {
+       "type": "nothing"
+      }
+     ],
+     "_round": 1
+    },
+    {
+     "id": "call",
+     "text": "Call the bluff",
+     "check": {
+      "stat": "charm",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "The shadow flinches. You were right."
+      },
+      {
+       "type": "luck",
+       "amount": 1
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "It was no bluff."
+      }
+     ],
+     "_round": 2
+    },
+    {
+     "id": "fold_2",
+     "text": "Fold",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You fold the second hand."
+      }
+     ],
+     "_round": 2
+    },
+    {
+     "id": "palm",
+     "text": "Palm the last card",
+     "check": {
+      "stat": "finesse",
+      "dc": 16
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "The card is in your sleeve before it lands."
+      },
+      {
+       "type": "luck",
+       "amount": 1
+      },
+      {
+       "type": "tale_progress",
+       "key": "dealers_table_resolved",
+       "amount": 1
+      },
+      {
+       "type": "narrate",
+       "text": "The shadow lays down its last card: Ysolde's own face, younger, dealing for the House. Then it is gone, and a shaved die rolls to a stop by your hand."
+      },
+      {
+       "type": "relic",
+       "id": "ysoldes_shaved_die"
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "The card's edge is a blade."
+      },
+      {
+       "type": "damage_pct",
+       "pct": 10
+      },
+      {
+       "type": "tale_progress",
+       "key": "dealers_table_resolved",
+       "amount": 1
+      },
+      {
+       "type": "narrate",
+       "text": "The shadow lays down its last card: Ysolde's own face, younger, dealing for the House. Then it is gone, and a shaved die rolls to a stop by your hand."
+      },
+      {
+       "type": "relic",
+       "id": "ysoldes_shaved_die"
+      }
+     ],
+     "_round": 3
+    },
+    {
+     "id": "fold_3",
+     "text": "Fold",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You fold the last hand."
+      },
+      {
+       "type": "tale_progress",
+       "key": "dealers_table_resolved",
+       "amount": 1
+      },
+      {
+       "type": "narrate",
+       "text": "The shadow lays down its last card: Ysolde's own face, younger, dealing for the House. Then it is gone, and a shaved die rolls to a stop by your hand."
+      },
+      {
+       "type": "relic",
+       "id": "ysoldes_shaved_die"
+      }
+     ],
+     "_round": 3
+    }
+   ],
+   "_tags": [],
+   "_motif": "table",
+   "_tale_only": "dealers_shadow",
+   "_placement": {
+    "act": 3,
+    "rows": [
+     3,
+     5
+    ]
+   }
+  },
+  {
+   "id": "edrics_cellar",
+   "title": "Edric's Cellar",
+   "acts": [
+    1
+   ],
+   "text": "A locked wine bay with \"E.V.\" burned into the lintel. The dust inside has not been disturbed in sixty years.",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 10,
+   "once_per_run": true,
+   "requires": [],
+   "options": [
+    {
+     "id": "search",
+     "text": "Search for the journal",
+     "check": {
+      "stat": "wits",
+      "dc": 12
+     },
+     "success": [
+      {
+       "type": "narrate",
+       "text": "Behind the racks, a journal in Edric Vell's hand."
+      },
+      {
+       "type": "luck",
+       "amount": 1
+      },
+      {
+       "type": "set_flag",
+       "flag": "lore.edric_journal",
+       "value": true
+      }
+     ],
+     "failure": [
+      {
+       "type": "narrate",
+       "text": "Only bottles and dust, but you learn the cellar's shape."
+      },
+      {
+       "type": "xp",
+       "amount": 10
+      }
+     ]
+    },
+    {
+     "id": "bottle",
+     "text": "Take a dusty bottle",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "A vintage worth something to someone."
+      },
+      {
+       "type": "gold",
+       "amount": 20
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": "Leave",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You leave it be."
+      },
+      {
+       "type": "nothing"
+      }
+     ]
+    }
+   ],
+   "_tags": [],
+   "_motif": "cask",
+   "_tale_only": "founders_stake",
+   "_placement": {
+    "act": 1,
+    "rows": [
+     2,
+     4
+    ]
+   }
+  },
+  {
+   "id": "deed_room",
+   "title": "The Deed Room",
+   "acts": [
+    3
+   ],
+   "text": "Edric Vell's deed lies open under glass. It is signed twice.",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 10,
+   "once_per_run": true,
+   "requires": [],
+   "options": [
+    {
+     "id": "read",
+     "text": "Read the second signature",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "The second hand is the Croupier's. Edric's signet lies beside the deed."
+      },
+      {
+       "type": "tale_progress",
+       "key": "deed_read",
+       "amount": 1
+      },
+      {
+       "type": "relic",
+       "id": "edrics_signet"
+      }
+     ]
+    },
+    {
+     "id": "leave",
+     "text": "Leave",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You leave the deed unread. The tale will not end well."
+      },
+      {
+       "type": "nothing"
+      }
+     ]
+    }
+   ],
+   "_tags": [],
+   "_motif": "desk",
+   "_tale_only": "founders_stake",
+   "_placement": {
+    "act": 3,
+    "rows": [
+     4,
+     4
+    ],
+    "replaces": "treasure"
+   }
+  },
+  {
+   "id": "quiet_corner",
+   "title": "A Quiet Corner",
+   "acts": [
+    1,
+    2,
+    3
+   ],
+   "text": "A dry corner, out of the draught. Someone left a cushion and a candle stub. Nobody is watching.",
+   "art": "res://src/run/events/art/event_card_placeholder.png",
+   "weight": 0,
+   "once_per_run": false,
+   "requires": [],
+   "options": [
+    {
+     "id": "rest",
+     "text": "Rest a while",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "You close your eyes for a moment. It helps."
+      },
+      {
+       "type": "heal_pct",
+       "pct": 10
+      }
+     ]
+    },
+    {
+     "id": "search",
+     "text": "Search the corner",
+     "check": null,
+     "success": [
+      {
+       "type": "narrate",
+       "text": "A few coins, wedged between the stones."
+      },
+      {
+       "type": "gold",
+       "amount": 20,
+       "act_scaled": true
+      }
+     ]
+    }
+   ],
+   "_tags": [
+    "fallback"
+   ],
+   "_motif": "candles",
+   "_text_by_tale": {
+    "drowned_choir": "A dry corner, out of the draught. Somewhere above, the choir hums. For once, the tune is gentle."
+   }
+  }
+ ]
 }

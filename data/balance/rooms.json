@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "rooms": {
+    "_comment": "rooms-and-floors.md Tuning Knobs and Formulas F1 to F6, owned by the rooms module (P3). Distances in px at the 48 px scale.",
+    "budget_base": 8,
+    "budget_per_row": 2,
+    "wave_count_min_budget": {"two": 8, "three": 14},
+    "wave_shares": {"1": [1.0], "2": [0.45, 0.55], "3": [0.30, 0.33, 0.37]},
+    "elite_support_budget": 6,
+    "entry_delay_s": 1.0,
+    "entry_bar_delay_s": 0.5,
+    "wave_pause_s": 1.6,
+    "spawn_stagger_s": 0.18,
+    "straggler_arrow_s": 10.0,
+    "spawn_min_distance_px": 192,
+    "spawn_hazard_clearance_px": 96,
+    "spawn_edge_pref_px": 160,
+    "wave_banner_s": 2.0,
+    "water_speed_mult": 0.6,
+    "alive_cap": {"S": 5, "M": 7, "L": 8, "boss": 8},
+    "size_widths": {"S": 40, "M": 60, "L": 80},
+    "boss_width": 50,
+    "size_weights_by_row": [
+      {"max_row": 2, "S": 50, "M": 40, "L": 10},
+      {"max_row": 4, "S": 25, "M": 50, "L": 25},
+      {"max_row": 99, "S": 10, "M": 40, "L": 50}
+    ],
+    "tale_room_tag_mult": 2.0,
+    "first_room": {
+      "_comment": "Scripted first room of the first-ever run (runs_started == 1, Act 1, row 1): the brief's first minute.",
+      "waves": [["cellar_grunt"], ["cellar_grunt", "cellar_grunt"]]
+    },
+    "max_ranged_per_wave": 2,
+    "pools": {
+      "_comment": "Act spawn pools (rooms-and-floors.md rule 8, enemies.md roster). An enemies.json entry's own cost, spawn_weight, ranged, max_per_wave, requires_tag or bodies field overrides these when present. Only ids that exist in enemies.json are drawn.",
+      "1": {
+        "cellar_grunt": {"cost": 2, "weight": 40},
+        "rat_swarm": {"cost": 3, "weight": 25, "bodies": 3},
+        "cellar_archer": {"cost": 2, "weight": 25, "ranged": true},
+        "mould_caster": {"cost": 3, "weight": 10, "ranged": true, "max_per_wave": 1}
+      },
+      "2": {
+        "drowned_thrall": {"cost": 3, "weight": 35},
+        "eel_lurker": {"cost": 2, "weight": 25, "requires_tag": "water"},
+        "choir_wisp": {"cost": 2, "weight": 40, "ranged": true}
+      },
+      "3": {
+        "card_knight": {"cost": 3, "weight": 35},
+        "dice_imp": {"cost": 2, "weight": 30, "ranged": true},
+        "cellar_archer": {"cost": 2, "weight": 15, "ranged": true},
+        "choir_wisp": {"cost": 2, "weight": 20, "ranged": true}
+      }
+    },
+    "tale_hooks": {
+      "_comment": "tales.md hooks read by the wave planner: spawn weight multipliers and enemy swaps per act, and the room theme.",
+      "rat_court": {"weights": {"1": {"rat_swarm": 2.0}}},
+      "drowned_choir": {"weights": {"2": {"choir_wisp": 1.5}}},
+      "dealers_shadow": {"weights": {"3": {"dice_imp": 2.0}}},
+      "ember_wedding": {"swaps": {"1": {"cellar_grunt": "cinder_guest"}}, "theme": "ember", "theme_acts": [1, 2]}
+    },
+    "grammar": {
+      "_comment": "Platform grammar (rooms-and-floors.md) checked by RoomValidator. Row numbers count from the ceiling (row 0).",
+      "height": 22,
+      "widths": {"fight": [40, 60, 80], "elite": [60, 80], "boss": [50]},
+      "floor_coverage_min": 0.6,
+      "max_step_up": 6,
+      "max_gap": 8,
+      "headroom_solid": 8,
+      "headroom_oneway": 5,
+      "oneway_spacing": 5,
+      "oneway_width": [4, 12],
+      "highest_platform_row": 7,
+      "spawn_markers_min": {"S": 6, "M": 8, "L": 10, "boss": 4},
+      "floor_markers_per_half": 2,
+      "elevated_markers_min": 1,
+      "hazards_max": {"S": 2, "M": 3, "L": 4, "boss": 2},
+      "lights_max": 6,
+      "decor_per_screen_max": 6
+    },
+    "hazards": {
+      "dmg_mult_per_act": 0.35,
+      "dc_per_act": 2,
+      "elite_d_bonus": 4,
+      "hit_stop_s": 0.05,
+      "save_popup_s": 1.0,
+      "spikes": {"damage": 12, "save_stat": "wits", "save_d": 8, "on_save": "half", "dormant_s": 2.0, "warning_s": 0.5, "extended_s": 0.8, "knockback_up": 400, "phase_step_s": 0.7},
+      "barrel_rack": {"damage": 18, "enemy_damage": 30, "enemy_poise": 30, "save_stat": "finesse", "save_d": 8, "on_save": "half", "warning_s": 0.6, "trigger_width_tiles": 2, "fall_speed": 720},
+      "mould": {"tick_damage": 4, "tick_s": 1.0, "poison_s": 3.0, "save_stat": "wits", "save_d": 8, "on_save": "negate", "recheck_s": 1.0},
+      "ember": {"tick_damage": 4, "tick_s": 0.5, "poison_s": 0.0, "save_stat": "finesse", "save_d": 12, "on_save": "half", "recheck_s": 0.5}
+    },
+    "camera": {
+      "look_ahead_px": 56,
+      "look_ahead_speed": 3.0,
+      "look_ahead_full_speed": 300,
+      "follow_speed": 8.0,
+      "vertical_bias_px": -24,
+      "shake_frequency": 30.0,
+      "max_shake_px": 10.0
+    },
+    "clear": {
+      "hit_stop_s": 0.2,
+      "coin_fly_s": 0.55,
+      "door_lift_s": 0.6,
+      "exit_arrow_delay_s": 0.8
+    },
+    "ambience": {
+      "1": {"modulate": "#8a7fa6", "dust": "#988C94", "dust_amount": 28, "fallback_ramp": "M"},
+      "2": {"modulate": "#6f97a6", "dust": "#7FB3B8", "dust_amount": 34, "fallback_ramp": "T"},
+      "3": {"modulate": "#9a7a98", "dust": "#F7A13B", "dust_amount": 22, "fallback_ramp": "V"},
+      "boss_modulate_scale": 0.82
+    },
+    "lights": {
+      "candle": {"color": "#FFB54D", "energy": 1.05, "radius_px": 112, "flicker": 0.12, "flicker_hz": 7.0}
+    },
+    "parallax": {"far": 0.1, "mid": 0.35, "repeat_px": 640, "far_shade": 0.6, "mid_shade": 0.72},
+    "stand_in": {
+      "_comment": "Numbers for the stand-in actors used only when player.tscn or EnemyFactory is missing.",
+      "player_hp": 100,
+      "attack_damage": 14,
+      "attack_active_s": 0.12,
+      "attack_cooldown_s": 0.32,
+      "attack_reach_px": 34,
+      "enemy_hp": 30,
+      "enemy_speed": 110,
+      "enemy_damage": 8,
+      "enemy_windup_s": 0.45,
+      "enemy_reach_px": 40,
+      "enemy_cooldown_s": 1.2,
+      "enemy_xp": 5,
+      "enemy_gold": 3,
+      "gravity": 1900,
+      "friction": 900,
+      "stun_s": 0.25
+    }
+  }
+}

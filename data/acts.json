@@ -1,4 +1,36 @@
 {
   "schema_version": 1,
-  "acts": []
+  "_comment": "Run map rules per act (run-map.md). node_weights are the weighted-roll table for rows 2 to 6; row eligibility and the global map knobs live in balance/progression.json section map.",
+  "acts": [
+    {
+      "id": "act_1", "number": 1, "name": "The Cellars", "rows": 7, "nodes_per_row": [2, 4],
+      "fixed_rows": [
+        {"row": 1, "type": "fight", "rule": "all"},
+        {"row": 4, "type": "treasure", "rule": "at_least_one"},
+        {"row": 7, "type": "hearth", "rule": "all"}
+      ],
+      "node_weights": {"fight": 46, "event": 24, "elite": 10, "merchant": 10, "hearth": 6, "treasure": 4},
+      "default_boss_id": "cellar_warden"
+    },
+    {
+      "id": "act_2", "number": 2, "name": "The Drowned Cistern", "rows": 7, "nodes_per_row": [2, 4],
+      "fixed_rows": [
+        {"row": 1, "type": "fight", "rule": "all"},
+        {"row": 4, "type": "treasure", "rule": "at_least_one"},
+        {"row": 7, "type": "hearth", "rule": "all"}
+      ],
+      "node_weights": {"fight": 42, "event": 24, "elite": 13, "merchant": 10, "hearth": 7, "treasure": 4},
+      "default_boss_id": "drowned_choirmaster"
+    },
+    {
+      "id": "act_3", "number": 3, "name": "The Vault", "rows": 7, "nodes_per_row": [2, 4],
+      "fixed_rows": [
+        {"row": 1, "type": "fight", "rule": "all"},
+        {"row": 4, "type": "treasure", "rule": "at_least_one"},
+        {"row": 7, "type": "hearth", "rule": "all"}
+      ],
+      "node_weights": {"fight": 40, "event": 22, "elite": 16, "merchant": 10, "hearth": 8, "treasure": 4},
+      "default_boss_id": "croupiers_champion"
+    }
+  ]
 }

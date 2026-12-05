@@ -1,4 +1,74 @@
 {
   "schema_version": 1,
-  "spells": []
+  "_comment": "combat.md R7 is the only spell table. power is the base damage (Firebolt, Frost Nova) or the Ward absorb per point of spell power; cast_s lives on the effect.",
+  "spells": [
+    {
+      "id": "firebolt",
+      "name": "Firebolt",
+      "mana_cost": 25,
+      "cooldown_s": 0,
+      "power": 22,
+      "effects": [
+        {
+          "type": "spell_projectile",
+          "cast_s": 0.2,
+          "speed": 600,
+          "radius": 16,
+          "life_s": 1.5,
+          "knock": [
+            300,
+            -120
+          ],
+          "element": "fire"
+        }
+      ]
+    },
+    {
+      "id": "frost_nova",
+      "name": "Frost Nova",
+      "mana_cost": 40,
+      "cooldown_s": 0,
+      "power": 14,
+      "effects": [
+        {
+          "type": "spell_nova",
+          "cast_s": 0.3,
+          "radius": 112,
+          "freeze_s": 1.2,
+          "boss_slow_pct": 0.5,
+          "poise": 30,
+          "element": "frost"
+        }
+      ]
+    },
+    {
+      "id": "ward",
+      "name": "Ward",
+      "mana_cost": 35,
+      "cooldown_s": 0,
+      "power": 20,
+      "effects": [
+        {
+          "type": "spell_ward",
+          "cast_s": 0.15,
+          "duration_s": 5.0
+        }
+      ]
+    },
+    {
+      "id": "blink",
+      "name": "Blink",
+      "mana_cost": 20,
+      "cooldown_s": 0,
+      "power": 0,
+      "effects": [
+        {
+          "type": "spell_blink",
+          "cast_s": 0.0,
+          "distance": 160,
+          "invuln_s": 0.15
+        }
+      ]
+    }
+  ]
 }

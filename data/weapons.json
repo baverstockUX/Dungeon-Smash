@@ -1,4 +1,564 @@
 {
   "schema_version": 1,
-  "weapons": []
+  "_comment": "Move tables are combat.md R6 (canonical). Times in s; knock px/s (x away, y up negative); size w x h px; offset from feet (x forward, y up negative); shake in screen px; lunge px/s. Weapon traits live in balance/combat.json weapon_traits.",
+  "weapons": [
+    {
+      "id": "shortsword",
+      "name": "Shortsword",
+      "starting": true,
+      "combo": [
+        "light_1",
+        "light_2",
+        "light_3"
+      ],
+      "attacks": {
+        "light_1": {
+          "startup_s": 0.05,
+          "active_s": 0.08,
+          "recovery_s": 0.16,
+          "damage": 10,
+          "knock": [
+            220,
+            -120
+          ],
+          "size": [
+            64,
+            44
+          ],
+          "offset": [
+            32,
+            -28
+          ],
+          "hit_stop_s": 0.045,
+          "shake": 1.5,
+          "lunge": 120
+        },
+        "light_2": {
+          "startup_s": 0.05,
+          "active_s": 0.08,
+          "recovery_s": 0.16,
+          "damage": 10,
+          "knock": [
+            220,
+            -120
+          ],
+          "size": [
+            64,
+            44
+          ],
+          "offset": [
+            32,
+            -28
+          ],
+          "hit_stop_s": 0.045,
+          "shake": 1.5,
+          "lunge": 120
+        },
+        "light_3": {
+          "startup_s": 0.08,
+          "active_s": 0.1,
+          "recovery_s": 0.26,
+          "damage": 20,
+          "knock": [
+            480,
+            -300
+          ],
+          "size": [
+            72,
+            52
+          ],
+          "offset": [
+            36,
+            -30
+          ],
+          "hit_stop_s": 0.08,
+          "shake": 3.0,
+          "lunge": 220
+        },
+        "heavy": {
+          "startup_s": 0.26,
+          "active_s": 0.12,
+          "recovery_s": 0.34,
+          "damage": 35,
+          "knock": [
+            640,
+            -380
+          ],
+          "size": [
+            88,
+            60
+          ],
+          "offset": [
+            40,
+            -32
+          ],
+          "hit_stop_s": 0.11,
+          "shake": 5.0,
+          "lunge": 300
+        }
+      },
+      "scaling": {
+        "might": 0.5,
+        "finesse": 0.5,
+        "wits": 0.0
+      },
+      "crit_range_bonus": 0,
+      "spell_power_mult": 1.0
+    },
+    {
+      "id": "warhammer",
+      "name": "Warhammer",
+      "starting": false,
+      "combo": [
+        "light_1",
+        "light_2"
+      ],
+      "attacks": {
+        "light_1": {
+          "startup_s": 0.14,
+          "active_s": 0.1,
+          "recovery_s": 0.26,
+          "damage": 18,
+          "knock": [
+            340,
+            -180
+          ],
+          "size": [
+            76,
+            52
+          ],
+          "offset": [
+            38,
+            -30
+          ],
+          "hit_stop_s": 0.07,
+          "shake": 2.5,
+          "lunge": 100
+        },
+        "light_2": {
+          "startup_s": 0.18,
+          "active_s": 0.12,
+          "recovery_s": 0.4,
+          "damage": 30,
+          "knock": [
+            600,
+            -360
+          ],
+          "size": [
+            88,
+            60
+          ],
+          "offset": [
+            42,
+            -32
+          ],
+          "hit_stop_s": 0.11,
+          "shake": 4.5,
+          "lunge": 180
+        },
+        "heavy": {
+          "startup_s": 0.4,
+          "active_s": 0.14,
+          "recovery_s": 0.42,
+          "damage": 60,
+          "knock": [
+            840,
+            -480
+          ],
+          "size": [
+            104,
+            68
+          ],
+          "offset": [
+            44,
+            -34
+          ],
+          "hit_stop_s": 0.14,
+          "shake": 7.0,
+          "lunge": 240
+        }
+      },
+      "scaling": {
+        "might": 1.0,
+        "finesse": 0.0,
+        "wits": 0.0
+      },
+      "crit_range_bonus": 0,
+      "spell_power_mult": 1.0
+    },
+    {
+      "id": "twin_daggers",
+      "name": "Twin Daggers",
+      "starting": false,
+      "combo": [
+        "light_1",
+        "light_2",
+        "light_3",
+        "light_4",
+        "light_5"
+      ],
+      "attacks": {
+        "light_1": {
+          "startup_s": 0.04,
+          "active_s": 0.06,
+          "recovery_s": 0.12,
+          "damage": 6,
+          "knock": [
+            120,
+            -60
+          ],
+          "size": [
+            52,
+            40
+          ],
+          "offset": [
+            26,
+            -28
+          ],
+          "hit_stop_s": 0.03,
+          "shake": 1.0,
+          "lunge": 100
+        },
+        "light_2": {
+          "startup_s": 0.04,
+          "active_s": 0.06,
+          "recovery_s": 0.12,
+          "damage": 6,
+          "knock": [
+            120,
+            -60
+          ],
+          "size": [
+            52,
+            40
+          ],
+          "offset": [
+            26,
+            -28
+          ],
+          "hit_stop_s": 0.03,
+          "shake": 1.0,
+          "lunge": 100
+        },
+        "light_3": {
+          "startup_s": 0.04,
+          "active_s": 0.06,
+          "recovery_s": 0.12,
+          "damage": 6,
+          "knock": [
+            120,
+            -60
+          ],
+          "size": [
+            52,
+            40
+          ],
+          "offset": [
+            26,
+            -28
+          ],
+          "hit_stop_s": 0.03,
+          "shake": 1.0,
+          "lunge": 100
+        },
+        "light_4": {
+          "startup_s": 0.04,
+          "active_s": 0.06,
+          "recovery_s": 0.12,
+          "damage": 6,
+          "knock": [
+            120,
+            -60
+          ],
+          "size": [
+            52,
+            40
+          ],
+          "offset": [
+            26,
+            -28
+          ],
+          "hit_stop_s": 0.03,
+          "shake": 1.0,
+          "lunge": 100
+        },
+        "light_5": {
+          "startup_s": 0.06,
+          "active_s": 0.08,
+          "recovery_s": 0.24,
+          "damage": 16,
+          "knock": [
+            400,
+            -260
+          ],
+          "size": [
+            60,
+            48
+          ],
+          "offset": [
+            30,
+            -28
+          ],
+          "hit_stop_s": 0.07,
+          "shake": 2.5,
+          "lunge": 200
+        },
+        "heavy": {
+          "startup_s": 0.18,
+          "active_s": 0.1,
+          "recovery_s": 0.28,
+          "damage": 26,
+          "knock": [
+            520,
+            -240
+          ],
+          "size": [
+            68,
+            44
+          ],
+          "offset": [
+            34,
+            -26
+          ],
+          "hit_stop_s": 0.09,
+          "shake": 3.5,
+          "lunge": 360
+        }
+      },
+      "scaling": {
+        "might": 0.0,
+        "finesse": 1.0,
+        "wits": 0.0
+      },
+      "crit_range_bonus": 1,
+      "spell_power_mult": 1.0
+    },
+    {
+      "id": "spear",
+      "name": "Spear",
+      "starting": false,
+      "combo": [
+        "light_1",
+        "light_2",
+        "light_3"
+      ],
+      "attacks": {
+        "light_1": {
+          "startup_s": 0.07,
+          "active_s": 0.08,
+          "recovery_s": 0.18,
+          "damage": 11,
+          "knock": [
+            260,
+            -80
+          ],
+          "size": [
+            96,
+            28
+          ],
+          "offset": [
+            52,
+            -28
+          ],
+          "hit_stop_s": 0.045,
+          "shake": 1.5,
+          "lunge": 80
+        },
+        "light_2": {
+          "startup_s": 0.07,
+          "active_s": 0.08,
+          "recovery_s": 0.18,
+          "damage": 11,
+          "knock": [
+            260,
+            -80
+          ],
+          "size": [
+            96,
+            28
+          ],
+          "offset": [
+            52,
+            -28
+          ],
+          "hit_stop_s": 0.045,
+          "shake": 1.5,
+          "lunge": 80
+        },
+        "light_3": {
+          "startup_s": 0.1,
+          "active_s": 0.1,
+          "recovery_s": 0.3,
+          "damage": 20,
+          "knock": [
+            520,
+            -200
+          ],
+          "size": [
+            108,
+            32
+          ],
+          "offset": [
+            58,
+            -28
+          ],
+          "hit_stop_s": 0.08,
+          "shake": 3.0,
+          "lunge": 180
+        },
+        "heavy": {
+          "startup_s": 0.3,
+          "active_s": 0.14,
+          "recovery_s": 0.36,
+          "damage": 34,
+          "knock": [
+            680,
+            -240
+          ],
+          "size": [
+            128,
+            32
+          ],
+          "offset": [
+            68,
+            -28
+          ],
+          "hit_stop_s": 0.11,
+          "shake": 5.0,
+          "lunge": 260
+        },
+        "pogo": {
+          "startup_s": 0.04,
+          "active_s": 0.15,
+          "recovery_s": 0.1,
+          "damage": 12,
+          "knock": [
+            0,
+            240
+          ],
+          "size": [
+            40,
+            32
+          ],
+          "offset": [
+            0,
+            16
+          ],
+          "hit_stop_s": 0.045,
+          "shake": 1.5,
+          "lunge": 0
+        }
+      },
+      "scaling": {
+        "might": 0.4,
+        "finesse": 0.6,
+        "wits": 0.0
+      },
+      "crit_range_bonus": 0,
+      "spell_power_mult": 1.0
+    },
+    {
+      "id": "oak_staff",
+      "name": "Oak Staff",
+      "starting": false,
+      "combo": [
+        "light_1",
+        "light_2",
+        "light_3"
+      ],
+      "attacks": {
+        "light_1": {
+          "startup_s": 0.06,
+          "active_s": 0.08,
+          "recovery_s": 0.18,
+          "damage": 7,
+          "knock": [
+            200,
+            -100
+          ],
+          "size": [
+            60,
+            44
+          ],
+          "offset": [
+            30,
+            -28
+          ],
+          "hit_stop_s": 0.04,
+          "shake": 1.2,
+          "lunge": 80
+        },
+        "light_2": {
+          "startup_s": 0.06,
+          "active_s": 0.08,
+          "recovery_s": 0.18,
+          "damage": 7,
+          "knock": [
+            200,
+            -100
+          ],
+          "size": [
+            60,
+            44
+          ],
+          "offset": [
+            30,
+            -28
+          ],
+          "hit_stop_s": 0.04,
+          "shake": 1.2,
+          "lunge": 80
+        },
+        "light_3": {
+          "startup_s": 0.09,
+          "active_s": 0.1,
+          "recovery_s": 0.28,
+          "damage": 14,
+          "knock": [
+            440,
+            -280
+          ],
+          "size": [
+            68,
+            52
+          ],
+          "offset": [
+            34,
+            -30
+          ],
+          "hit_stop_s": 0.07,
+          "shake": 2.5,
+          "lunge": 160
+        },
+        "heavy": {
+          "startup_s": 0.28,
+          "active_s": 0.12,
+          "recovery_s": 0.36,
+          "damage": 26,
+          "knock": [
+            600,
+            -400
+          ],
+          "size": [
+            92,
+            60
+          ],
+          "offset": [
+            42,
+            -32
+          ],
+          "hit_stop_s": 0.1,
+          "shake": 4.5,
+          "lunge": 220
+        }
+      },
+      "scaling": {
+        "might": 0.0,
+        "finesse": 0.0,
+        "wits": 1.0
+      },
+      "crit_range_bonus": 0,
+      "spell_power_mult": 1.5
+    }
+  ]
 }

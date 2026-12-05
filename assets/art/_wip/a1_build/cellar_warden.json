@@ -1,0 +1,100 @@
+{
+ "id": "cellar_warden",
+ "prefix": "boss_cellar-warden",
+ "cell": [
+  320,
+  224
+ ],
+ "anchor": [
+  160,
+  223
+ ],
+ "args": [
+  "--ramp",
+  "M",
+  "--keep-ink",
+  "--island",
+  "14",
+  "--cluster",
+  "--emissive",
+  "B3322F",
+  "--rim",
+  "CBBFB8",
+  "--rim-width",
+  "2",
+  "--remap",
+  "B07444:988C94,D9A066:CBBFB8,85502F:6A5E6E",
+  "--smooth",
+  "1"
+ ],
+ "anims": {
+  "idle": {
+   "raw": "/tmp/a1/raw/cellar_warden_a.jpg",
+   "scale": 0.535,
+   "frames": "0,1",
+   "n": 2,
+   "ms": [
+    300,
+    300
+   ],
+   "loop": true
+  },
+  "move": {
+   "raw": "/tmp/a1/raw/cellar_warden_a.jpg",
+   "scale": 0.535,
+   "frames": "2,3,4",
+   "n": 3,
+   "ms": [
+    100,
+    100,
+    100
+   ],
+   "loop": true
+  },
+  "windup": {
+   "raw": "/tmp/a1/raw/cellar_warden_b_sep.png",
+   "scale": 0.49,
+   "frames": "0,1",
+   "n": 2,
+   "ms": [
+    250,
+    350
+   ],
+   "loop": false
+  },
+  "attack": {
+   "raw": "/tmp/a1/raw/cellar_warden_b_sep.png",
+   "scale": 0.49,
+   "frames": "2,3",
+   "n": 2,
+   "ms": [
+    70,
+    150
+   ],
+   "loop": false
+  },
+  "hurt": {
+   "raw": "/tmp/a1/raw/cellar_warden_c.jpg",
+   "scale": 0.629,
+   "frames": "0,1",
+   "n": 2,
+   "ms": [
+    80,
+    80
+   ],
+   "loop": false
+  },
+  "death": {
+   "raw": "/tmp/a1/raw/cellar_warden_c.jpg",
+   "scale": 0.629,
+   "frames": "2,3,4",
+   "n": 3,
+   "ms": [
+    100,
+    150,
+    400
+   ],
+   "loop": false
+  }
+ }
+}

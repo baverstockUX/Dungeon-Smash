@@ -1,0 +1,464 @@
+{
+  "schema_version": 1,
+  "dialogue": [
+    {
+      "speaker_id": "brenna",
+      "name": "Brenna Coalhand",
+      "portrait": "res://assets/art/portraits/brenna.png",
+      "lines": [
+        {
+          "id": "brenna_first_visit",
+          "text": "That sword. Turn it over. Coalhand mark on the tang. Mara lent you that? Hm. Bring it back in one piece.",
+          "priority": 4,
+          "conditions": [
+            {
+              "flag": "runs_started",
+              "op": "==",
+              "value": 0
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "brenna_first_death",
+          "text": "Dropped it down there, didn't you. Doesn't matter. It always turns up behind the bar again. Same nick in the edge.",
+          "priority": 4,
+          "conditions": [
+            {
+              "flag": "deaths_total",
+              "op": ">=",
+              "value": 1
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "brenna_act1_boss",
+          "text": "Warden's down? Then the cistern's next. Hal used to say that's where the real work starts. He said that about everything.",
+          "priority": 4,
+          "conditions": [
+            {
+              "any": [
+                {
+                  "flag": "bosses_beaten.cellar_warden",
+                  "op": ">=",
+                  "value": 1
+                },
+                {
+                  "flag": "bosses_beaten.rat_king",
+                  "op": ">=",
+                  "value": 1
+                }
+              ]
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "brenna_act2_reached",
+          "text": "Cistern water rusts a blade overnight. Bring it here after; I'll oil it. No charge. This once.",
+          "priority": 4,
+          "conditions": [
+            {
+              "flag": "act_reached_max",
+              "op": ">=",
+              "value": 2
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "brenna_clue_one",
+          "text": "Wendel saw a lantern in the cistern. Burning steady, sixty years on. Nobody but a smith keeps a flame that long.",
+          "priority": 4,
+          "conditions": [
+            {
+              "flag": "brenna_clues",
+              "op": ">=",
+              "value": 1
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "brenna_clue_two",
+          "text": "Two beats and a rest. You heard it in the choir. That's our dad's hammer song. Only Hal knows it. He's down there.",
+          "priority": 4,
+          "conditions": [
+            {
+              "flag": "brenna_clues",
+              "op": ">=",
+              "value": 2
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "brenna_lantern_ask",
+          "text": "Tobin's put a new tale in the Ledger. The Coalhand Lantern. Bring my brother home. Break whatever's holding him. Please.",
+          "priority": 4,
+          "conditions": [
+            {
+              "flag": "brenna_clues",
+              "op": ">=",
+              "value": 2
+            },
+            {
+              "flag": "hands_won",
+              "op": ">=",
+              "value": 1
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "brenna_found",
+          "text": "He's here. He's sitting by my forge like he never left, complaining about my tongs. I'll never thank you enough. Don't make me try.",
+          "priority": 4,
+          "conditions": [
+            {
+              "flag": "brenna_brother_found",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "brenna_mark_seen",
+          "text": "You saw his mark? Down there? A hammer and a little flame. That's him. That's Hal. He's alive, or near enough.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "brenna_brother_seen",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "brenna_final",
+          "text": "I'm banking the forge tonight. First time in sixty years. Feels like putting down something heavy.",
+          "priority": 4,
+          "conditions": [
+            {
+              "flag": "final_hand_won",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "brenna_night_two",
+          "text": "Third night. You're still holding the sword like a ladle. Thumb along the flat. Better.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "runs_started",
+              "op": ">=",
+              "value": 2
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "brenna_night_three",
+          "text": "Embers you bring up keep their heat. I've been feeding them to the forge. Bring more and I'll make you something worth dying for.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "runs_started",
+              "op": ">=",
+              "value": 3
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "brenna_night_four",
+          "text": "You're getting faster on the stairs. I can tell by the sound. Less tripping, more stomping.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "runs_started",
+              "op": ">=",
+              "value": 4
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "brenna_night_five",
+          "text": "Five nights. Hal lasted six before he went down and stayed. Don't make me count past him.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "runs_started",
+              "op": ">=",
+              "value": 5
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "brenna_back_alive",
+          "text": "Walked back up, did you? Let me see the edge. Hm. Barely a nick. Somebody's been dodging.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "runs_started",
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "flag": "deaths_total",
+              "op": "==",
+              "value": 0
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "brenna_victory",
+          "text": "You won a hand. Good. Now hand me that blade before you get any ideas about keeping it.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "last_run.result",
+              "op": "==",
+              "value": "victory"
+            }
+          ],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "brenna_death_brute",
+          "text": "Barrel Brute? You can't parry a barrel. You step aside and let it go past. Like a bad mood.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "last_run.result",
+              "op": "==",
+              "value": "death"
+            },
+            {
+              "flag": "last_run.killer",
+              "op": "==",
+              "value": "barrel_brute"
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "brenna_death_thrall",
+          "text": "Drowned Thralls. They don't feel the edge. Aim for the knees; drowned men forget they have them.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "last_run.result",
+              "op": "==",
+              "value": "death"
+            },
+            {
+              "flag": "last_run.killer",
+              "op": "==",
+              "value": "drowned_thrall"
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "brenna_death_knight",
+          "text": "A Card Knight. Paper armour that turns steel. Whoever made that cheated at smithing, too.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "last_run.result",
+              "op": "==",
+              "value": "death"
+            },
+            {
+              "flag": "last_run.killer",
+              "op": "==",
+              "value": "card_knight"
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "brenna_bought",
+          "text": "Your first piece of my work. Look after it. Or don't; it'll come back to me either way. Everything does here.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "runs_started",
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "flag": "stats.forge_bought",
+              "op": ">=",
+              "value": 1
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "brenna_tale_brewer",
+          "text": "Wendel says there's a lantern burning in the cistern. Nobody but a smith keeps a flame alive that long.",
+          "priority": 2,
+          "conditions": [
+            {
+              "flag": "last_run.tale",
+              "op": "==",
+              "value": "missing_brewer"
+            },
+            {
+              "flag": "last_run.tale_completed",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "brenna_tale_rats",
+          "text": "Rats with a crown and a court. I'll forge you something that doesn't bow.",
+          "priority": 2,
+          "conditions": [
+            {
+              "flag": "last_run.tale",
+              "op": "==",
+              "value": "rat_court"
+            },
+            {
+              "flag": "last_run.tale_completed",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "brenna_tale_choir",
+          "text": "One of the voices down there was humming a hammer song. Two beats and a rest. My dad's song. Hal's song.",
+          "priority": 2,
+          "conditions": [
+            {
+              "flag": "last_run.tale",
+              "op": "==",
+              "value": "drowned_choir"
+            },
+            {
+              "flag": "last_run.tale_completed",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "brenna_tale_debt",
+          "text": "The Collector's chain. Did you see the links? Hand-forged. Somebody down there knows the trade.",
+          "priority": 2,
+          "conditions": [
+            {
+              "flag": "last_run.tale",
+              "op": "==",
+              "value": "debt_called_in"
+            },
+            {
+              "flag": "last_run.tale_completed",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "brenna_tale_wedding",
+          "text": "Rings from cellar iron. I could do that. I'd want paying in Embers, mind; love doesn't heat a forge.",
+          "priority": 2,
+          "conditions": [
+            {
+              "flag": "last_run.tale",
+              "op": "==",
+              "value": "ember_wedding"
+            },
+            {
+              "flag": "last_run.tale_completed",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "brenna_idle_sparks",
+          "text": "Stand back from the anvil. Sparks don't care who you are.",
+          "priority": 1,
+          "conditions": [],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "brenna_idle_embers",
+          "text": "Embers you bring up burn warmer than the ones I make. Don't ask me why. I've stopped asking.",
+          "priority": 1,
+          "conditions": [],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "brenna_idle_tongs",
+          "text": "Hal made these tongs. Left-handed. I've used them backwards for sixty years out of spite.",
+          "priority": 1,
+          "conditions": [],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "brenna_idle_found",
+          "text": "He still can't hold a hammer straight. Sixty years and he still can't. I've never been happier to see bad form.",
+          "priority": 1,
+          "conditions": [
+            {
+              "flag": "brenna_brother_found",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": false,
+          "effects": []
+        }
+      ]
+    }
+  ]
+}

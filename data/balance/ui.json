@@ -1,7 +1,53 @@
 {
   "schema_version": 1,
   "ui": {
+    "_comment": "HUD and Menus tuning (hud-and-menus.md Tuning Knobs) plus UI-owned settings defaults. Times in seconds.",
     "scene_fade_s": 0.25,
-    "toast_s": 2.5
+    "toast_s": 2.5,
+    "toast_max_visible": 3,
+    "toast_fade_s": 0.2,
+    "low_hp_pct": 0.25,
+    "low_hp_pulse_hz": 1.0,
+    "chip_delay_s": 0.4,
+    "chip_drain_per_s": 1.5,
+    "float_text_s": 0.8,
+    "float_text_rise_px": 12,
+    "save_card_s": 1.2,
+    "check_tumble_s": 0.8,
+    "check_mod_step_s": 0.15,
+    "check_skip_after_s": 0.3,
+    "tumble_frame_s": 0.05,
+    "roll_speed_factors": {"normal": 1.0, "fast": 0.5, "instant": 0.0},
+    "relic_strip_max": 10,
+    "relic_new_pulse_s": 2.0,
+    "banner_s": 1.2,
+    "dialogue_cps": 40,
+    "dialogue_log_lines": 50,
+    "panel_swing_s": 0.14,
+    "popup_pop_scale": 2.0,
+    "popup_pop_s": 0.12,
+    "rebind_timeout_s": 5.0,
+    "pause_dim_alpha": 0.6,
+    "touch_min_target_css": 44,
+    "dc_tiers": [
+      {"max": 8, "name": "Easy"},
+      {"max": 12, "name": "Medium"},
+      {"max": 16, "name": "Hard"},
+      {"max": 99, "name": "Heroic"}
+    ],
+    "title": {
+      "rain_drops": 140,
+      "rain_speed_px_s": 260,
+      "rain_slant": 0.28,
+      "glow_flicker_hz": 0.7,
+      "logo_glow_hz": 0.45
+    },
+    "settings_defaults": {
+      "ui_scale_pct": 100,
+      "show_all_rolls": false,
+      "damage_numbers": true,
+      "reduce_flashing": false,
+      "roll_speed": "normal"
+    }
   }
 }

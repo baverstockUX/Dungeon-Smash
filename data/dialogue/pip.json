@@ -1,0 +1,428 @@
+{
+  "schema_version": 1,
+  "dialogue": [
+    {
+      "speaker_id": "pip",
+      "name": "Pip",
+      "portrait": "res://assets/art/portraits/pip.png",
+      "lines": [
+        {
+          "id": "pip_first_visit",
+          "text": "New face! Good. The old ones never buy anything. I've one thing for sale tonight and it's the best thing I've got.",
+          "priority": 4,
+          "conditions": [
+            {
+              "flag": "runs_started",
+              "op": "==",
+              "value": 0
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "pip_first_death",
+          "text": "Heard the bell. Heard you hit the floor, too. Proper thump. Mara made me mop round you.",
+          "priority": 4,
+          "conditions": [
+            {
+              "flag": "deaths_total",
+              "op": ">=",
+              "value": 1
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "pip_act1_boss",
+          "text": "You beat the Warden! I told everyone you would. I also told everyone you wouldn't, but quieter.",
+          "priority": 4,
+          "conditions": [
+            {
+              "any": [
+                {
+                  "flag": "bosses_beaten.cellar_warden",
+                  "op": ">=",
+                  "value": 1
+                },
+                {
+                  "flag": "bosses_beaten.rat_king",
+                  "op": ">=",
+                  "value": 1
+                }
+              ]
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "pip_act2_reached",
+          "text": "Is it true there's fish down there with lanterns on their heads? Bring me one. A small one. Mara won't know.",
+          "priority": 4,
+          "conditions": [
+            {
+              "flag": "act_reached_max",
+              "op": ">=",
+              "value": 2
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "pip_tells",
+          "text": "Want a secret? The Croupier blinks before it cheats. Just once, slow. Nobody else sees it. I see everything.",
+          "priority": 4,
+          "conditions": [
+            {
+              "flag": "deaths_total",
+              "op": ">=",
+              "value": 5
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "pip_ally",
+          "text": "Count me in. Next time you face the House, I'll ring a little chime when it's about to cheat. Deal? Deal.",
+          "priority": 4,
+          "conditions": [
+            {
+              "flag": "hands_won",
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "flag": "pip_talks",
+              "op": ">=",
+              "value": 8
+            }
+          ],
+          "once": true,
+          "effects": [
+            {
+              "type": "set_story_flag",
+              "flag": "pip_ally",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "pip_final",
+          "text": "Sun's up! I've never seen it. It's very yellow. Is it always this yellow? Nobody told me.",
+          "priority": 4,
+          "conditions": [
+            {
+              "flag": "final_hand_won",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "pip_gossip_killer",
+          "text": "Everyone's saying {killer_name} got you. Well. I'm saying it. Everyone's listening.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "last_run.result",
+              "op": "==",
+              "value": "death"
+            },
+            {
+              "flag": "last_run.killer",
+              "op": "!=",
+              "value": ""
+            }
+          ],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "pip_night_two",
+          "text": "Third night! I've got you a nickname. It's 'Thump'. Because of the floor. It's affectionate.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "runs_started",
+              "op": ">=",
+              "value": 2
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "pip_night_three",
+          "text": "Ghost table's been whispering about you. Good things. Mostly. One of them thinks you're tall.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "runs_started",
+              "op": ">=",
+              "value": 3
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "pip_night_four",
+          "text": "I've been keeping a book on how you go. Rats are favourite. Then stairs. Stairs are a long shot.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "runs_started",
+              "op": ">=",
+              "value": 4
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "pip_night_five",
+          "text": "Five nights! That's a record for this year. It's always this year, so that's a record for ever.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "runs_started",
+              "op": ">=",
+              "value": 5
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "pip_back_alive",
+          "text": "You walked up! Nobody walks up. I owe Mara a penny now. Thanks for that.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "runs_started",
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "flag": "deaths_total",
+              "op": "==",
+              "value": 0
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "pip_victory",
+          "text": "You won! Can I touch the sword? I won't. I might. I won't.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "last_run.result",
+              "op": "==",
+              "value": "victory"
+            }
+          ],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "pip_ratcatcher",
+          "text": "You let the rat-catcher go? He came up the stairs sneezing and bought everyone a drink. Well, Mara did. He promised.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "ratcatcher_freed",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "pip_death_rats",
+          "text": "Rats! I knew it. I had a penny on rats. Sorry. Not sorry. Sorry.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "last_run.result",
+              "op": "==",
+              "value": "death"
+            },
+            {
+              "flag": "last_run.killer",
+              "op": "==",
+              "value": "rat_swarm"
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "pip_death_rat_king",
+          "text": "Did the Rat King have a little cape when he got you? He did, didn't he. I knew it.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "last_run.result",
+              "op": "==",
+              "value": "death"
+            },
+            {
+              "flag": "last_run.killer",
+              "op": "==",
+              "value": "rat_king"
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "pip_death_eel",
+          "text": "An eel? A big one? With teeth? Did it have a lantern on its head? Never mind. Glad you're back.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "last_run.result",
+              "op": "==",
+              "value": "death"
+            },
+            {
+              "flag": "last_run.killer",
+              "op": "==",
+              "value": "eel_lurker"
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "pip_tale_brewer",
+          "text": "Wendel owes me six pennies. Says he'll pay when the night ends. That's what they all say.",
+          "priority": 2,
+          "conditions": [
+            {
+              "flag": "last_run.tale",
+              "op": "==",
+              "value": "missing_brewer"
+            },
+            {
+              "flag": "last_run.tale_completed",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "pip_tale_rats",
+          "text": "Did the Rat King have a little cape? Tell me he had a little cape.",
+          "priority": 2,
+          "conditions": [
+            {
+              "flag": "last_run.tale",
+              "op": "==",
+              "value": "rat_court"
+            },
+            {
+              "flag": "last_run.tale_completed",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "pip_tale_choir",
+          "text": "I hear them through the floor at night. Well. At the night. There's only the one.",
+          "priority": 2,
+          "conditions": [
+            {
+              "flag": "last_run.tale",
+              "op": "==",
+              "value": "drowned_choir"
+            },
+            {
+              "flag": "last_run.tale_completed",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "pip_tale_debt",
+          "text": "The Collector came up the stairs once. Stood by the cellar door, tapping his book. I gave him a pickled egg and he left. True story.",
+          "priority": 2,
+          "conditions": [
+            {
+              "flag": "last_run.tale",
+              "op": "==",
+              "value": "debt_called_in"
+            },
+            {
+              "flag": "last_run.tale_completed",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "pip_tale_wedding",
+          "text": "I've never been to a wedding. Was there pie? Mara says it's always pie at weddings.",
+          "priority": 2,
+          "conditions": [
+            {
+              "flag": "last_run.tale",
+              "op": "==",
+              "value": "ember_wedding"
+            },
+            {
+              "flag": "last_run.tale_completed",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "pip_idle_kegs",
+          "text": "Kegs to the bar, bar to the kegs. Kegs never empty, mind. Funny, that.",
+          "priority": 1,
+          "conditions": [],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "pip_idle_age",
+          "text": "How old am I? Old enough to carry a keg. Don't ask Mara. She goes quiet.",
+          "priority": 1,
+          "conditions": [],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "pip_idle_eggs",
+          "text": "Pickled egg? No? More for the Collector, then. Joke. Mostly.",
+          "priority": 1,
+          "conditions": [],
+          "once": false,
+          "effects": []
+        }
+      ]
+    }
+  ]
+}

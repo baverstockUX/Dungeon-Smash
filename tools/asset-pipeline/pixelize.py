@@ -176,6 +176,8 @@ def sprite(args):
         sys.exit("no figures found")
     tallest = max(b[3] - b[1] + 1 for b in boxes)
     scale = args.height / tallest if args.uniform else None
+    if args.scale:
+        scale = args.scale
     pal = palette(args.ramp)
     outs = []
     for i, (x0, y0, x1, y1) in enumerate(boxes):
@@ -227,6 +229,7 @@ def main():
     a.add_argument("--height", type=int, default=48); a.add_argument("--ramp", choices=list(RAMPS))
     a.add_argument("--min-area", type=int, default=2000)
     a.add_argument("--no-outline", action="store_true")
+    a.add_argument("--scale", type=float, help="fixed source-to-game scale for every figure (keeps a character the same size across animation sheets)")
     a.add_argument("--uniform", action="store_true", help="one scale for all figures (tallest = height)")
     b = sub.add_parser("scene"); b.add_argument("input"); b.add_argument("output")
     b.add_argument("--width", type=int, default=640); b.add_argument("--height", type=int, default=360)

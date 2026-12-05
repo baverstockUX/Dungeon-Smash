@@ -41,6 +41,11 @@ game once so it receives the keyboard.
 | Restart | R | Start |
 | Show hitboxes | F1 | |
 
+**On a phone or tablet:** hold it sideways. On-screen buttons appear automatically:
+arrows and a down button on the left, JUMP, ATK (attack), HVY (heavy) and DASH on the
+right, and R (restart) top right. You can move and attack at the same time, and slide
+your thumb between the arrows. Test them on a desktop with `-- --touch`.
+
 ## What is in it
 
 - Movement: run, variable-height jump, coyote time, jump buffering, one double jump,

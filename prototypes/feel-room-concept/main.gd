@@ -10,6 +10,7 @@ const PlayerScript = preload("res://player.gd")
 const EnemyScript = preload("res://enemy.gd")
 const ArrowScript = preload("res://arrow.gd")
 const DiceScript = preload("res://dice.gd")
+const TouchScript = preload("res://touch_controls.gd")
 
 const ROOM_W := 1280.0
 const ROOM_H := 360.0
@@ -42,6 +43,8 @@ var hud_label: Label
 var centre_label: Label
 var centre_timer := 0.0
 var bar_fill: ColorRect
+var hint: Label
+var touch
 
 
 func _ready() -> void:
@@ -66,7 +69,8 @@ func _ready() -> void:
 	camera.make_current()
 
 	_build_hud()
-	announce("Last orders! Survive the cellar.\nEvery swing rolls a d20: 20 crits, 1 fumbles.", 3.0)
+	if centre_label.text == "":
+		announce("Last orders! Survive the cellar.\nEvery swing rolls a d20: 20 crits, 1 fumbles.", 3.0)
 
 	if "--autoplay" in OS.get_cmdline_user_args():
 		var auto = load("res://autoplay.gd").new()
@@ -176,7 +180,7 @@ func _build_hud() -> void:
 	centre_label.add_theme_constant_override("outline_size", 4)
 	layer.add_child(centre_label)
 
-	var hint := Label.new()
+	hint = Label.new()
 	hint.position = Vector2(8, 340)
 	hint.add_theme_font_size_override("font_size", 10)
 	hint.add_theme_color_override("font_color", Color(0.7, 0.66, 0.6))
@@ -186,6 +190,21 @@ func _build_hud() -> void:
 	dice = DiceScript.new()
 	dice.main = self
 	layer.add_child(dice)
+
+	touch = TouchScript.new()
+	touch.main = self
+	layer.add_child(touch)
+	if touch.active:
+		on_touch_enabled()
+
+	# Phones held upright get a nudge to turn sideways.
+	var size := DisplayServer.window_get_size()
+	if touch.active and size.y > size.x:
+		announce("Turn your phone sideways to play.", 4.0)
+
+
+func on_touch_enabled() -> void:
+	hint.visible = false
 
 
 func announce(text: String, duration: float) -> void:
@@ -332,7 +351,7 @@ func float_text(pos: Vector2, text: String, colour: Color) -> void:
 func on_player_died() -> void:
 	game_over = true
 	var secs := int(time_alive)
-	announce("You fell on wave %d with %d kills (%d:%02d).\nPress R or Start to try again." % [wave, kills, secs / 60, secs % 60], 999.0)
+	announce("You fell on wave %d with %d kills (%d:%02d).\nPress R, Start or the R button to try again." % [wave, kills, secs / 60, secs % 60], 999.0)
 
 
 # ---------------------------------------------------------------- juice

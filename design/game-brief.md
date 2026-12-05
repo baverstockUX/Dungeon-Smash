@@ -72,9 +72,7 @@ Real trouble starts within the first two or three rooms: mixed enemy types that 
 
 ## Out of scope
 - Co-op and online play (single player only for now) *(provisional)*
-- Console and mobile versions (PC first) *(provisional)*
-- Story and dialogue beyond flavour text *(guessed)*
-- Save and quit mid-run *(guessed)*
+- Console and native app store versions (PC and browser first, with touch controls) *(provisional)*
 
 ## Build order
 1. One room: movement, melee combo, dodge and two enemy types; the way to lose is health reaching zero. Prove fighting is fun for 60 seconds.

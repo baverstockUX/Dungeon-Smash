@@ -8,7 +8,7 @@
 
 ## Summary
 
-One profile in one JSON file, `user://save.json`, holding meta progress, story flags, settings and, while a night is under way, a run snapshot written at every node. Writes are atomic with a rolling backup; loads validate, migrate and fall back rather than wipe.
+Profile data (meta progress, story flags, settings) lives in `user://profile.json` and the run in progress in `user://run.json`, written at every node (ADR-0005 splits the one file this doc first described; every rule below applies to each file, with `save` read as the file concerned). Run seeds are 64-bit, stored as decimal strings. Writes are atomic with a rolling backup; loads validate, migrate and fall back rather than wipe.
 
 > **Quick reference**: Layer: `Foundation` · Priority: `MVP` · Key deps: `None` (read and written by most systems)
 
@@ -80,7 +80,7 @@ The player never thinks about saving. They close the game mid-night, come back a
 
 | Field | Content |
 | --- | --- |
-| `run_id`, `seed` | `flags.runs_started` at start; 32-bit run seed |
+| `run_id`, `seed` | `flags.runs_started` at start; 64-bit run seed, stored as a decimal string |
 | `rng` | Saved state of each RNG stream (map, loot, combat, events), as defined by `d20-resolution.md` |
 | `phase` | `on_map` or `node_entered` |
 | `act`, `row`, `node_id` | Position on the map |

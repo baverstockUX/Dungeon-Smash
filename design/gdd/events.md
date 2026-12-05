@@ -147,16 +147,25 @@ Damage and healing are % of max HP. Rewards in gold are final for the act.
 | Bluff the clerk's ghost | Charm DC 8 | `map_effect free_next_row`, +40 gold | | Nothing |
 | Leave | None | Nothing | | |
 
-**E12 The Smith's Mark** (`a3_smiths_mark`, tag `story`, weight ×3 while `brenna_brother_found` is false): a chained man in a forge apron; his hammer bears the Coalhand mark.
+**E12 The Smith's Mark** (`a3_smiths_mark`, tag `story`, `requires_flags`: `brenna_brother_found` false; weight ×3 while `brenna_brother_seen` is false): a vault chain as thick as an arm, every link stamped with the Coalhand mark. Someone forged the House's chains, and signed them.
 
 | Choice | Check | Success | Failure |
 | - | - | - | - |
-| Break the chains | Might DC 16 | Flag `brenna_brother_found`; `weapon_upgrade` | 15% damage; flag `brenna_brother_seen` |
-| Pick the shackles | Finesse DC 16 | As above | Flag `brenna_brother_seen` |
-| Talk with him | Charm DC 12 | +1 Luck; flag `brenna_brother_seen` | Flag `brenna_brother_seen` |
+| Break a link | Might DC 16 | `weapon_upgrade` (Coalhand steel); flag `brenna_brother_seen` | 15% damage; flag `brenna_brother_seen` |
+| Read the stamps | Wits DC 12 | +1 Luck; flag `brenna_brother_seen` | Flag `brenna_brother_seen` |
 | Leave | None | Flag `brenna_brother_seen` | |
 
-Failure never closes the thread: the event stays in the pool for later runs until the flag is set.
+E12 is a clue, not the rescue: Hal is found only through The Coalhand Lantern (`tales.md`), which alone sets `brenna_brother_found`. E12 leaves the pool once that flag is set.
+
+**E15 The Bell Chamber** (`a2_bell_chamber`, act 2, tag `song_eligible`): drowned bells hang over black water, each one a note of a broken tune.
+
+| Choice | Check | Success | Failure |
+| - | - | - | - |
+| Ring them in order | Wits DC 12 | Uncommon relic | A bell cracks: 10% damage |
+| Hum to the bells | None | Heal 25% | |
+| Leave | None | Nothing | |
+
+F3 check at 130 max HP: Ring at Wits +0 = 0.45 × 150 - 0.55 × 13 = 60.4 (best flat); Hum when wounded = 2 × 32.5 = 65 (best wounded). R1 to R4 pass.
 
 **E13 The Dice-Reader's Token** (`a3_ysolde_token`, tag `story`): among spilled chips lies a carved token bearing Sister Ysolde's sigil.
 
@@ -175,11 +184,113 @@ Failure never closes the thread: the event stays in the pool for later runs unti
 | Take it | None | `tobin_verses` += 1; heal 10%, +15 × Gold_mult gold | |
 | Sing it now | Charm DC 12 | `tobin_verses` += 1; heal 20%, Inspired | `tobin_verses` += 1; heal 5% |
 
-**Tale event (format example; content owned by `tales.md`)**: **The Brewer in the Barrel-Vault** (`tale_missing_brewer`, tale-only, pinned Act 2 rows 2 to 5): "Pry the barrel open" (Might DC 12; success: brewer freed, cask of healing ale, flag `tale_completed.missing_brewer`; failure: 10% damage, may retry once) or "Talk her to the latch" (Charm DC 8; failure: `start_fight {thralls, 6}`, then freed).
+### Tale Events
+
+One or more tale-only events per Tale (`tale_only: <tale_id>`), pinned by `tales.md` and placed by `run-map.md` step 6 (row ranges below). They follow R1 and R4; like `story` events they are exempt from R2 and R3. Per `tales.md` rule 9, a failed check still advances the Tale (at a cost); only Leave, which Core Rule 7 always offers, can abandon it. Tale progress is written with `set_flag {run.tale_progress.<key>, true}`: `run.*` keys live in the run save (`tale_progress`), not in the profile flag list. Gold is final for the act.
+
+**Vocabulary additions** (to be registered in `game-data.md`): `relic {id}` grants a named relic (alongside `relic {rarity}`); a check-less event may be split into `rounds` (T8). Tale conditions last until the stated point, not a number of rooms: **Rat Parley** (`rat_parley`): Rat Swarms in the next Fight node are neutral until hit. **Smith's Insight** (`smiths_insight`): +2 to saves against the Lantern-Keeper's specials, this run (`enemies.md`). **Collector's Tell** (`collectors_tell`): +2 to saves against the Debt Collector's Collect, this run.
+
+| # | Event (id) | Tale | Placement |
+| - | - | - | - |
+| T1 | The Brewer in the Barrels (`brewer_barrels`) | `missing_brewer` | Act 1 row 2 |
+| T2 | The Rat Court (`rat_court_audience`) | `rat_court` | Act 1 rows 3 to 5 |
+| T3 | The Drowned Hymn (`song_drowned_hymn`, tag `song_eligible`) | `drowned_choir` | Act 2 rows 2 to 4 |
+| T4 | The Bailiff's Notice (`collectors_notice`) | `debt_called_in` | Act 1 rows 2 to 4 |
+| T5 | The Bride's Ring (`brides_ring`) | `ember_wedding` | Act 1 rows 3 to 6 |
+| T6 | The Groom's Toast (`grooms_toast`) | `ember_wedding` | Act 2 rows 2 to 5 |
+| T7 | The Smith's Mark (`smiths_mark`) | `coalhand_lantern` | Act 2 rows 2 to 4 |
+| T8 | The Dealer's Table (`dealers_table`) | `dealers_shadow` | Act 3 rows 3 to 5 |
+| T9 | Edric's Cellar (`edrics_cellar`) | `founders_stake` | Act 1 rows 2 to 4 |
+| T10 | The Deed Room (`deed_room`) | `founders_stake` | Replaces the Act 3 row 4 Treasure |
+
+**T1 The Brewer in the Barrels** (`brewer_barrels`): Wendel Brack is wedged behind a toppled barrel stack, and the rats are gathering.
+
+| Choice | Check | Success | Failure |
+| - | - | - | - |
+| Shift the barrels | Might DC 12 | `run.tale_progress.wendel_rescued`; +15 XP | The stack collapses: `start_fight {brewer_collapse, 8}` (wave 1 Rat Swarm; wave 2 Cellar Grunt and Rat Swarm), then rescued |
+| Coax him out | Charm DC 12 | As above | As above |
+| Find the drain tap | Wits DC 12 | As above, and heal 10% | As above |
+| Leave | None | Nothing (the Tale cannot complete) | |
+
+**T2 The Rat Court** (`rat_court_audience`): a rat in a bottle-cap crown holds court on an upturned keg.
+
+| Choice | Check | Success | Failure |
+| - | - | - | - |
+| Bow and parley | Charm DC 12 | Condition `rat_parley` | `start_fight {rats, 6}` (2 Rat Swarms) |
+| Threaten the court | Might DC 16 | +40 gold | `start_fight {rats, 6}` |
+| Leave | None | Nothing | |
+
+**T3 The Drowned Hymn** (`song_drowned_hymn`): the choir parts and leaves one gap in its ranks, the shape of a person.
+
+| Choice | Check | Success | Great (≥ 21) | Failure |
+| - | - | - | - | - |
+| Sing the missing line | Wits DC 16 | +1 Luck, heal 20% | Also Inspired | Off-key: `start_fight {choir, 6}` |
+| Hum the harmony | Wits DC 12 | +1 Luck, heal 10% | | 5% damage |
+| Leave | None | Nothing | | |
+
+**T4 The Bailiff's Notice** (`collectors_notice`): a notice nailed to a beam: your name, a sum, and the House's seal.
+
+| Choice | Check | Success | Failure |
+| - | - | - | - |
+| Pay 30 on account (needs 30) | None | `lose_gold 30`; `run.tale_progress.debt_paid_30`: the settlement costs 30 less at every Merchant (120, or 70 haggled) | |
+| Study the handwriting | Wits DC 12 | Condition `collectors_tell` | Nothing |
+| Tear it down | Might DC 12 | +20 gold (coins nailed behind it) | Splinters: 5% damage |
+| Leave | None | Nothing | |
+
+**T5 The Bride's Ring** (`brides_ring`): Tamsin Ashby, veil smouldering, kneels at a card table where her ring still sits as the stake.
+
+| Choice | Check | Success | Failure |
+| - | - | - | - |
+| Plead for the ring | Charm DC 12 | `run.tale_progress.tamsin_rescued`; +1 Luck | The table bursts into flame: `start_fight {ember, 6}`, then rescued |
+| Buy back the stake (needs 40) | None | `lose_gold 40`; rescued | |
+| Leave | None | Nothing (the Tale cannot complete) | |
+
+**T6 The Groom's Toast** (`grooms_toast`): Rook Fenner raises a glass of fire and waits for someone to answer his toast.
+
+| Choice | Check | Success | Failure |
+| - | - | - | - |
+| Answer the toast | Wits DC 12 | `run.tale_progress.rook_rescued`; heal 15% | `start_fight {ember, 6}`, then rescued |
+| Buy back the stake (needs 60) | None | `lose_gold 60`; rescued | |
+| Leave | None | Nothing (the Tale cannot complete) | |
+
+**T7 The Smith's Mark** (`smiths_mark`): hammer marks cut into a drowned pillar, in a rhythm Brenna would know: two beats and a rest.
+
+| Choice | Check | Success | Failure |
+| - | - | - | - |
+| Read the marks | Wits DC 16 | Condition `smiths_insight` | The marks blur: nothing |
+| Copy them for Brenna | None | Flag `brenna_brother_seen` | |
+| Leave | None | Nothing | |
+
+**T8 The Dealer's Table** (`dealers_table`): Ysolde's shadow shuffles a deck with no cards in it and deals three hands. Three `rounds` in one panel; each round also offers Fold (nothing); Leave is offered before round 1 only. Luck above the cap of 3 is lost.
+
+| Round | Choice | Check | Success | Failure |
+| - | - | - | - | - |
+| 1 | Read the cards | Wits DC 12 | +1 Luck | Nothing |
+| 2 | Call the bluff | Charm DC 12 | +1 Luck | Nothing |
+| 3 | Palm the last card | Finesse DC 16 | +1 Luck | 10% damage |
+
+After round 3, whatever the results: `run.tale_progress.dealers_table_resolved`, the truth about Ysolde is shown, and `relic {id: ysoldes_shaved_die}`.
+
+**T9 Edric's Cellar** (`edrics_cellar`): a locked wine bay with "E.V." burned into the lintel.
+
+| Choice | Check | Success | Failure |
+| - | - | - | - |
+| Search for the journal | Wits DC 12 | +1 Luck; flag `lore.edric_journal` | +10 XP |
+| Take a dusty bottle | None | +20 gold | |
+| Leave | None | Nothing | |
+
+**T10 The Deed Room** (`deed_room`): Edric Vell's deed lies open under glass. It is signed twice.
+
+| Choice | Check | Result |
+| - | - | - |
+| Read the second signature | None | `run.tale_progress.deed_read`; `relic {id: edrics_signet}` |
+| Leave | None | Nothing (the Tale cannot complete) |
 
 ### How Tales Add Events
 
-`data/tales.json` (owned by `tales.md`) may: add tale-only event ids to pools (`add_events`); multiply weights (`event_weights`); pin an event to a node (`pins`, applied by `run-map.md`); and transform events by tag. Example: "The Drowned Choir" sets `transform {tag: song_eligible, act: 2, check_stat: wits, text_key: text_song}`, so E7 and E9 become songs resolved with Wits and shown with their song text. Events may carry `text_by_tale` overrides for any Tale.
+`data/tales.json` (owned by `tales.md`) may: add tale-only event ids to pools (`add_events`); multiply weights (`event_weights`); pin an event to a node (`pins`, applied by `run-map.md`); restrict an act to a tagged pool (`pool_tag`); and transform events by tag. Events may carry `text_by_tale` overrides for any Tale.
+
+**The `song` pool.** Under "The Drowned Choir", every Act 2 Event node draws only from events tagged `song_eligible`: E7 The Choir's Audition, E9 The Waterlogged Ledger, E15 The Bell Chamber and T3 The Drowned Hymn (pinned). The Tale sets `pool_tag: song_eligible` and `transform {tag: song_eligible, act: 2, check_stat: wits, dc_min: 12, text_key: text_song}`, so every check in the pool rolls Wits at DC 12 to 16 (E7's Hum rises from DC 8 to 12) and shows its song text. A random route meets about 1.2 Act 2 Event nodes (`run-economy.md`), so 4 song events rarely run out; if they do, the fallback "A Quiet Corner" plays with song text.
 
 ### Data Format
 
@@ -291,7 +402,7 @@ Panel fits 640 × 360: text ≤ 320 characters, ≤ 4 choices, each showing stat
 5. Unit test (seeded): with a fixed seed, each Event node receives the same `event_id` on regeneration; no event repeats within a run.
 6. Integration test: a failed check with 1 Luck offers a reroll; accepting consumes the token; with 0 Luck no offer appears.
 7. Integration test: under "The Drowned Choir", E7 and E9 in Act 2 roll Wits and show song text.
-8. Integration test: completing E12 with success sets `brenna_brother_found` in `user://save.json`.
+8. Integration test: any E12 outcome sets `brenna_brother_seen` and never `brenna_brother_found`; T8 grants `ysoldes_shaved_die` after round 3 whatever the three results; every T event (T1 to T10) appears on its act map when its Tale is active, in 100 of 100 seeded generations.
 9. Screenshot evidence: the event panel at 640 × 360 shows stat, modifiers, DC and success % for each checked choice.
 10. Playtest: at least 70% of testers can say why a check succeeded or failed (modifier and DC) right after it resolves.
 

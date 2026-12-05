@@ -51,7 +51,7 @@ Every random outcome the player is meant to notice goes through one d20 service.
 - **Real-time save pop-up** (hazards during combat). No pause. A small die icon above the player for 0.8 s: "SAVE 15 vs 12: HALF". Luck cannot be spent (a pause mid-fight breaks Pillar 1).
 - **Attack roll text**. Normal hits show nothing by default. Crit on a natural 20: gold "NAT 20! CRIT". Crit inside a widened range: gold "CRIT (18)". Fumble: grey "Fumble...". Setting "Show every attack roll" (`design/gdd/hud-and-menus.md`) adds the natural as small white text over each hit spark.
 
-**R11. Fortune Roll.** One d20 per run at Sister Ysolde's table, required before the cellar door opens. The row is found by F4: a natural 20 is always row 20 (major boon) and nothing else reaches it; otherwise `natural + pity + fortune bonus`, clamped to 1..19. Bands: row 1 Cursed, 2-7 minor bane, 8-13 minor boon, 14-19 boon, 20 major boon. Row contents, the die animation and the result plate are in `design/gdd/tavern-hub.md`; this document owns the arithmetic, stream and pity. **Pity**: a result in rows 1 to 7 is "bad"; when the bad streak is 2, the next roll gets +5, and the streak resets to 0 after any roll that used the bonus or any result of 8 or more. The streak is stored in `user://save.json` and survives across runs. The result is saved the moment the die lands.
+**R11. Fortune Roll.** One d20 per run at Sister Ysolde's table, required before the cellar door opens. The row is found by F4: a natural 20 is always row 20 (major boon) and nothing else reaches it; otherwise `natural + pity + fortune bonus`, clamped to 1..19. The Fortune bonus F (0 to 2) is bought in meta progression (`design/gdd/meta-progression.md`). Bands: row 1 Cursed, 2-7 minor bane, 8-13 minor boon, 14-19 boon, 20 major boon. Row contents, the die animation and the result plate are in `design/gdd/tavern-hub.md`; this document owns the arithmetic, stream and pity. **Pity**: a result in rows 1 to 7 is "bad"; when the bad streak is 2, the next roll gets +5 (so a natural 1 lands on row 6 at F 0), and the streak resets to 0 after any roll that used the bonus or any result of 8 or more. **Luck**: the run's starting Luck token may reroll the Fortune Roll once, whatever the result (R8); the reroll keeps the first roll's pity, and the second result stands. The streak updates once, from the result that stands. The streak is stored in `user://save.json` and survives across runs. The result is saved the moment the die lands.
 
 **R12. Seeded streams.** Each run has one `run_seed` (64-bit integer, shown as an 8-character code on the run summary and pause menu). Each category draws from its own generator, seeded from the run seed and the stream name (F6), so extra swings in a fight never change the map, loot or event rolls. Streams: `map`, `rooms`, `loot`, `perks`, `attack`, `checks` (skill checks and saves), `fortune`, `events`, `ai`. Cosmetic randomness (particle spread, shake jitter, idle animations) uses an unseeded generator so visual settings never shift a game roll.
 
@@ -134,10 +134,10 @@ Example: Twin Daggers (W_weapon 1) at Finesse +3 (1): W = 2, C = 18, p_crit = 0.
 | n | int | 1 to 20 | Natural (advantage allowed from `fortune` sources) |
 | P | int | 0 or 5 | Pity bonus |
 | F | int | 0 to +2 | Fortune bonus from meta upgrades (`design/gdd/meta-progression.md`) |
-| bad_streak | int | 0 to 2 | Consecutive rows 1 to 7; reset to 0 by a row of 8 or more or by any roll that used P |
+| bad_streak | int | 0 to 2 | Consecutive standing rows 1 to 7 (after any Luck reroll); reset to 0 by a row of 8 or more or by any roll that used P |
 | row | int | 1 to 20 | Table row; clamped so bonuses never reach the major boon |
 
-Distribution with P 0, F 0: Cursed 5%, minor bane 30%, minor boon 30%, boon 30%, major boon 5%. Bad chance 35%; two bad in a row 12.25%. With P 5: Cursed 0%, minor bane 10% (n 1 or 2), minor boon 30% (n 3 to 8), boon 55% (n 9 to 19), major boon 5%. Example: two minor banes in a row, then n = 11: row 16, a boon; streak resets to 0.
+Output range 1 to 20, bounded by the clamp. Distribution with P 0, F 0: Cursed 5%, minor bane 30%, minor boon 30%, boon 30%, major boon 5%. Bad chance 35%; two bad in a row 12.25%. With P 5 (F 0): Cursed 0%, minor bane 10% (n 1 or 2), minor boon 30% (n 3 to 8), boon 55% (n 9 to 19), major boon 5%. With F 2 (P 0): Cursed 0% (any F of 1 or more makes row 1 unreachable), minor bane 25% (n 1 to 5), minor boon 30%, boon 40%, major boon 5%. Example: two minor banes in a row, then n = 11: row 16, a boon; streak resets to 0.
 
 ### F5. Saving throw DC
 
@@ -153,7 +153,7 @@ Example: Mould Caster spore burst, D 12, act 1: DC 12. Player Wits +1: p = (21 -
 
 ### F6. Stream seed
 
-`stream_seed = hash(str(run_seed) + ":" + stream_name)`; each stream is an independent `RandomNumberGenerator` with that seed. Inputs: run_seed (any 64-bit integer), stream_name (one of the nine names in R12). Output: 32-bit integer. Example: run_seed 4815162342 and stream "attack" always produce the same sequence of naturals on every platform.
+`stream_seed = fnv1a_64(str(run_seed) + ":" + stream_name)` (a fixed FNV-1a implementation in GDScript, never the engine's `hash()`, which may change between engine versions; seeds are stored as decimal strings per ADR-0004); each stream is an independent `RandomNumberGenerator` with that seed. Inputs: run_seed (any 64-bit integer), stream_name (one of the nine names in R12). Output: 32-bit integer. Example: run_seed 4815162342 and stream "attack" always produce the same sequence of naturals on every platform.
 
 ## Edge Cases
 
@@ -168,6 +168,7 @@ Example: Mould Caster spore burst, D 12, act 1: DC 12. Player Wits +1: p = (21 -
 - **Save loaded mid-node**: streams restore to node entry; the fumble pity flag restores too.
 - **Fortune Roll with bad_streak 2 and an advantage source**: keep the higher natural, then apply F4 (a kept 20 is row 20).
 - **Fortune Luck reroll after a pity roll**: the reroll keeps P = 5; the streak still resets afterwards.
+- **Fortune Luck reroll of a bad result that lands on row 8 or more**: only the standing result counts, so the streak resets to 0; the first result never adds to the streak.
 - **Player-entered seed** (Open Questions): same rules; streams derive identically.
 - **Spell cast with no target hit**: the roll is still consumed and counts for fumble pity, so pity cannot be gamed by whiffing.
 

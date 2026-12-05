@@ -48,7 +48,7 @@ Players never see this system, and that is the point: no broken event text, no r
 **2. Schemas** (required fields; owning docs may add optional fields, which the validator must also list).
 
 - **enemies**: `id`, `name`, `act` (1 to 3), `tier` (normal, elite, boss), `hp`, `contact_damage`, `move_speed`, `xp`, `gold` ([min, max]), `embers`, `ai` (behaviour ID registered in code), `sprite` (res path), `attacks` [{`id`, `damage`, `telegraph_s`, `cooldown_s`, `save` ({`stat`, `dc`} or null)}].
-- **rooms**: `id`, `act`, `kind` (fight, elite, boss), `scene` (res path to `.tscn`), `weight`, `tags`, optional `tale_id`, `waves` [{`delay_s`, `spawns` [{`enemy_id`, `count`, `spawn_point`}]}] with 1 to 3 waves.
+- **rooms**: `id`, `act`, `kind` (fight, elite, boss), `grid` (ASCII tile rows with spawn and hazard markers, per ADR-0007), `weight`, `tags`, optional `tale_id`, `waves` [{`delay_s`, `spawns` [{`enemy_id`, `count`, `spawn_point`}]}] with 1 to 3 waves.
 - **acts**: `id`, `number`, `name`, `rows` (7), `nodes_per_row` ([2, 4]), `fixed_rows` [{`row`, `type`, `rule` (all or at_least_one)}], `node_weights` {type: weight}, `default_boss_id`.
 - **weapons**: `id`, `name`, `starting` (true for exactly one), `combo` (attack IDs in order), `attacks` {attack_id: {`startup_s`, `active_s`, `recovery_s`, `damage`, `knock` [x, y], `size` [w, h], `offset` [x, y], `hit_stop_s`, `shake`, `lunge`}}, `scaling` {might, finesse, wits}, `crit_range_bonus` (0 to 3), `spell_power_mult`.
 - **spells**: `id`, `name`, `mana_cost`, `cooldown_s`, `power`, `effects`.

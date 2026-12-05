@@ -52,134 +52,859 @@
 #   entry of a section); its fields sit two columns past the dash, and a deeper
 #   line belongs to the field above it. Quote a value that holds ": ". A line
 #   in any other shape is reported as unsupported layout, with its number.
+#
+# POPULATED 2026-12-05 by systems-designer (cross-review A). Enemy hp and
+#   damage are home-act values from enemies.md; other acts scale by
+#   enemies.md F1. World distances are at the 48 px scale (player-controller.md R15).
 
 version: 1
-last_updated: ""
+last_updated: "2026-12-05"
 
 # ─── ENTITIES ────────────────────────────────────────────────────────────────
 # Named game-world objects: enemies, NPCs, characters, factions, bosses.
-# Register an entity here when it appears in more than one GDD — e.g., an
-# enemy defined in combat.md that also drops items listed in inventory.md.
-#
 # Required fields: name, status, source, referenced_by, added
-# Attribute fields: any key stats that could appear in another GDD
-#   (health, damage, drops, faction, etc.)
 
-entities: []
+entities:
+  - name: cellar_grunt
+    status: active
+    source: design/gdd/enemies.md
+    referenced_by:
+      - design/gdd/enemies.md
+      - design/gdd/combat.md
+      - design/gdd/progression.md
+      - design/gdd/run-economy.md
+      - design/gdd/rooms-and-floors.md
+      - design/gdd/tavern-hub.md
+      - design/gdd/meta-progression.md
+    tier: normal
+    act: 1
+    hp: 40
+    damage: 15
+    base_xp: 6
+    gold_tier: 3
+    added: 2026-12-05
+    revised: ""
 
-# Example (remove when first real entry is added):
-#
-# entities:
-#   - name: goblin
-#     status: active              # active | deprecated
-#     source: design/gdd/combat.md
-#     referenced_by:
-#       - design/gdd/combat.md
-#       - design/gdd/inventory.md
-#     health: 40
-#     damage: 8
-#     drops:
-#       - item: goblin_arm        # must match an entry in items section
-#         qty: 1
-#         drop_rate: 0.8          # 0.0–1.0
-#     added: 2026-03-26
-#     revised: ""
+  - name: rat_swarm
+    status: active
+    source: design/gdd/enemies.md
+    referenced_by:
+      - design/gdd/enemies.md
+      - design/gdd/progression.md
+      - design/gdd/run-economy.md
+      - design/gdd/rooms-and-floors.md
+    tier: normal
+    act: 1
+    hp: 12
+    damage: 5
+    base_xp: 3
+    gold_tier: 1
+    notes: "Pack of 3 rats; hp, xp and gold are per rat"
+    added: 2026-12-05
+    revised: ""
 
+  - name: cellar_archer
+    status: active
+    source: design/gdd/enemies.md
+    referenced_by:
+      - design/gdd/enemies.md
+      - design/gdd/combat.md
+      - design/gdd/progression.md
+      - design/gdd/run-economy.md
+      - design/gdd/rooms-and-floors.md
+    tier: normal
+    act: 1
+    hp: 25
+    damage: 10
+    base_xp: 6
+    gold_tier: 4
+    added: 2026-12-05
+    revised: ""
+
+  - name: mould_caster
+    status: active
+    source: design/gdd/enemies.md
+    referenced_by:
+      - design/gdd/enemies.md
+      - design/gdd/d20-resolution.md
+      - design/gdd/progression.md
+      - design/gdd/run-economy.md
+      - design/gdd/rooms-and-floors.md
+    tier: normal
+    act: 1
+    hp: 30
+    damage: "12 plus poison mould patch (save Wits D 12, half)"
+    base_xp: 8
+    gold_tier: 4
+    added: 2026-12-05
+    revised: ""
+
+  - name: cinder_guest
+    status: active
+    source: design/gdd/enemies.md
+    referenced_by:
+      - design/gdd/enemies.md
+      - design/gdd/tales.md
+      - design/gdd/progression.md
+    tier: normal
+    act: 1
+    hp: 40
+    damage: "15; fire patch 4 per 0.5 s (save Finesse D 12, half)"
+    base_xp: 6
+    gold_tier: 3
+    notes: "Tale variant (The Ember Wedding); missing from run-economy.md gold tier table"
+    added: 2026-12-05
+    revised: ""
+
+  - name: drowned_thrall
+    status: active
+    source: design/gdd/enemies.md
+    referenced_by:
+      - design/gdd/enemies.md
+      - design/gdd/progression.md
+      - design/gdd/run-economy.md
+      - design/gdd/rooms-and-floors.md
+    tier: normal
+    act: 2
+    hp: 88
+    damage: 19
+    base_xp: 8
+    gold_tier: 3
+    added: 2026-12-05
+    revised: ""
+
+  - name: eel_lurker
+    status: active
+    source: design/gdd/enemies.md
+    referenced_by:
+      - design/gdd/enemies.md
+      - design/gdd/progression.md
+      - design/gdd/run-economy.md
+      - design/gdd/rooms-and-floors.md
+    tier: normal
+    act: 2
+    hp: 48
+    damage: 24
+    base_xp: 6
+    gold_tier: 4
+    added: 2026-12-05
+    revised: ""
+
+  - name: choir_wisp
+    status: active
+    source: design/gdd/enemies.md
+    referenced_by:
+      - design/gdd/enemies.md
+      - design/gdd/progression.md
+      - design/gdd/run-economy.md
+      - design/gdd/rooms-and-floors.md
+    tier: normal
+    act: 2
+    hp: 32
+    damage: 12
+    base_xp: 6
+    gold_tier: 4
+    notes: "Act 3 holdover at 44 HP, 15 damage (enemies.md F1)"
+    added: 2026-12-05
+    revised: ""
+
+  - name: card_knight
+    status: active
+    source: design/gdd/enemies.md
+    referenced_by:
+      - design/gdd/enemies.md
+      - design/gdd/progression.md
+      - design/gdd/run-economy.md
+      - design/gdd/rooms-and-floors.md
+    tier: normal
+    act: 3
+    hp: 132
+    damage: 27
+    base_xp: 8
+    gold_tier: 4
+    added: 2026-12-05
+    revised: ""
+
+  - name: dice_imp
+    status: active
+    source: design/gdd/enemies.md
+    referenced_by:
+      - design/gdd/enemies.md
+      - design/gdd/progression.md
+      - design/gdd/run-economy.md
+      - design/gdd/rooms-and-floors.md
+    tier: normal
+    act: 3
+    hp: 48
+    damage: "12 + 2 x face (14 to 24)"
+    base_xp: 6
+    gold_tier: 3
+    added: 2026-12-05
+    revised: ""
+
+  - name: barrel_brute
+    status: active
+    source: design/gdd/enemies.md
+    referenced_by:
+      - design/gdd/enemies.md
+      - design/gdd/progression.md
+      - design/gdd/run-economy.md
+      - design/gdd/meta-progression.md
+    tier: elite
+    act: 1
+    hp: 530
+    damage: "Barrel Slam 25, Barrel Roll 18, Charge 20"
+    poise: 60
+    base_xp: 40
+    gold_tier: 20
+    added: 2026-12-05
+    revised: ""
+
+  - name: siren_matron
+    status: active
+    source: design/gdd/enemies.md
+    referenced_by:
+      - design/gdd/enemies.md
+      - design/gdd/progression.md
+      - design/gdd/run-economy.md
+      - design/gdd/meta-progression.md
+    tier: elite
+    act: 2
+    hp: 770
+    damage: "Tidal Slap 32, Wave 22, Lure Song pull (no damage)"
+    poise: 80
+    base_xp: 40
+    gold_tier: 20
+    added: 2026-12-05
+    revised: ""
+
+  - name: hollow_cantor
+    status: active
+    source: design/gdd/enemies.md
+    referenced_by:
+      - design/gdd/enemies.md
+      - design/gdd/tales.md
+      - design/gdd/progression.md
+    tier: elite
+    act: 2
+    hp: 700
+    damage: "Toll 30, Hollow Note 22, Echo 24 (12 on save)"
+    poise: 80
+    base_xp: 40
+    gold_tier: 20
+    notes: "Tale variant (The Drowned Choir); missing from run-economy.md gold tier table"
+    added: 2026-12-05
+    revised: ""
+
+  - name: debt_collector
+    status: active
+    source: design/gdd/enemies.md
+    referenced_by:
+      - design/gdd/enemies.md
+      - design/gdd/tales.md
+      - design/gdd/progression.md
+      - design/gdd/run-economy.md
+      - design/gdd/meta-progression.md
+    tier: elite
+    act: 3
+    hp: 1330
+    damage: "Ledger Slam 37, Chain Hook 26, Collect 15% of held gold"
+    poise: 110
+    base_xp: 40
+    gold_tier: 20
+    notes: "Tale ambush at 665 HP (Act 1) and 998 HP (Act 2)"
+    added: 2026-12-05
+    revised: ""
+
+  - name: cellar_warden
+    status: active
+    source: design/gdd/enemies.md
+    referenced_by:
+      - design/gdd/enemies.md
+      - design/gdd/run-map.md
+      - design/gdd/progression.md
+      - design/gdd/run-economy.md
+      - design/gdd/meta-progression.md
+      - design/gdd/dialogue-and-story.md
+    tier: boss
+    act: 1
+    hp: 1230
+    damage: "Key Ring Sweep 18, Keg Toss 16 each, Shoulder Charge 22, Lockdown 30 (15 on save)"
+    base_xp: 120
+    gold_tier: 50
+    added: 2026-12-05
+    revised: ""
+
+  - name: rat_king
+    status: active
+    source: design/gdd/enemies.md
+    referenced_by:
+      - design/gdd/enemies.md
+      - design/gdd/tales.md
+      - design/gdd/run-map.md
+      - design/gdd/progression.md
+      - design/gdd/dialogue-and-story.md
+    tier: boss
+    act: 1
+    hp: 1030
+    damage: "Tail Lash 18, Crown Toss 16, Rat Tide 14, Plague Cough 20 plus poison 4/s for 3 s (10 on save)"
+    base_xp: 120
+    gold_tier: 50
+    added: 2026-12-05
+    revised: ""
+
+  - name: drowned_choirmaster
+    status: active
+    source: design/gdd/enemies.md
+    referenced_by:
+      - design/gdd/enemies.md
+      - design/gdd/run-map.md
+      - design/gdd/progression.md
+      - design/gdd/run-economy.md
+      - design/gdd/dialogue-and-story.md
+    tier: boss
+    act: 2
+    hp: 2300
+    damage: "Baton Wave 22, Undertow 6 per 0.5 s, Crescendo Slam 34, Final Verse 40 (20 on save)"
+    base_xp: 120
+    gold_tier: 50
+    added: 2026-12-05
+    revised: ""
+
+  - name: lantern_keeper
+    status: active
+    source: design/gdd/enemies.md
+    referenced_by:
+      - design/gdd/enemies.md
+      - design/gdd/tales.md
+      - design/gdd/run-map.md
+      - design/gdd/events.md
+      - design/gdd/dialogue-and-story.md
+    tier: boss
+    act: 2
+    hp: "3 chains x 750"
+    damage: "Hammer Fall 28, Chain Lash 24, Banked Fire 40 (20 on save)"
+    base_xp: 120
+    gold_tier: 50
+    added: 2026-12-05
+    revised: ""
+
+  - name: croupiers_champion
+    status: active
+    source: design/gdd/enemies.md
+    referenced_by:
+      - design/gdd/enemies.md
+      - design/gdd/run-map.md
+      - design/gdd/progression.md
+      - design/gdd/run-economy.md
+      - design/gdd/dialogue-and-story.md
+    tier: boss
+    act: 3
+    hp: 3900
+    damage: "Deal 24 per card, Cut 34, Roulette Floor 45 (22 on save)"
+    base_xp: 120
+    gold_tier: 50
+    added: 2026-12-05
+    revised: ""
+
+  - name: croupier
+    status: active
+    source: design/gdd/enemies.md
+    referenced_by:
+      - design/gdd/enemies.md
+      - design/gdd/run-map.md
+      - design/gdd/run-economy.md
+      - design/gdd/dialogue-and-story.md
+    tier: boss
+    act: final
+    hp: 4700
+    damage: "Dice 26, Cards 30, Wheel 40, Last Wager 50"
+    base_xp: 0
+    gold_tier: 0
+    notes: "Final Hand; no_xp true, no gold"
+    added: 2026-12-05
+    revised: ""
 
 # ─── ITEMS ───────────────────────────────────────────────────────────────────
 # Named collectables, equipment, consumables, crafting materials, currency.
-# Register an item when its name or value appears in more than one GDD.
-#
 # Required fields: name, status, source, referenced_by, added
-# Attribute fields: value_gold, weight, stackable, category, and any stat
-#   modifiers that another system (e.g., economy, crafting) might reference.
+# Weapon move numbers are owned by combat.md R6 (it declares itself the single
+# owner); identity, traits and acquisition by weapons-and-relics.md. The
+# weapons-and-relics.md weapon table currently disagrees with combat.md R6
+# (see design/gdd/reviews/cross-review-a.md, C8); the values below are combat.md's.
 
-items: []
+items:
+  - name: shortsword
+    status: active
+    source: design/gdd/weapons-and-relics.md
+    referenced_by:
+      - design/gdd/weapons-and-relics.md
+      - design/gdd/combat.md
+      - design/gdd/enemies.md
+      - design/gdd/meta-progression.md
+    category: weapon
+    light_damage: [10, 10, 20]
+    heavy_damage: 35
+    stat_weights: "Might 0.5, Finesse 0.5"
+    crit_range_bonus: 0
+    light_dps: 57.1
+    unlock: start
+    added: 2026-12-05
+    revised: ""
 
-# Example:
-#
-# items:
-#   - name: goblin_arm
-#     status: active
-#     source: design/gdd/combat.md   # drop defined in combat GDD
-#     referenced_by:
-#       - design/gdd/combat.md
-#       - design/gdd/inventory.md    # inventory GDD lists its weight/stack rules
-#       - design/gdd/economy.md      # economy GDD references its sell price
-#     value_gold: 5
-#     weight: 1
-#     stackable: true
-#     category: crafting_material
-#     added: 2026-03-26
-#     revised: ""
+  - name: warhammer
+    status: active
+    source: design/gdd/weapons-and-relics.md
+    referenced_by:
+      - design/gdd/weapons-and-relics.md
+      - design/gdd/combat.md
+      - design/gdd/meta-progression.md
+    category: weapon
+    light_damage: [18, 30]
+    heavy_damage: 60
+    stat_weights: "Might 1.0"
+    crit_range_bonus: 0
+    light_dps: 51.1
+    run_speed: 270
+    unlock_embers: 50
+    added: 2026-12-05
+    revised: ""
 
+  - name: twin_daggers
+    status: active
+    source: design/gdd/weapons-and-relics.md
+    referenced_by:
+      - design/gdd/weapons-and-relics.md
+      - design/gdd/combat.md
+      - design/gdd/d20-resolution.md
+      - design/gdd/meta-progression.md
+    category: weapon
+    light_damage: [6, 6, 6, 6, 16]
+    heavy_damage: 26
+    stat_weights: "Finesse 1.0"
+    crit_range_bonus: 1
+    light_dps: 51.3
+    unlock_embers: 75
+    unlock_condition: "25 lifetime crits"
+    added: 2026-12-05
+    revised: ""
+
+  - name: spear
+    status: active
+    source: design/gdd/weapons-and-relics.md
+    referenced_by:
+      - design/gdd/weapons-and-relics.md
+      - design/gdd/combat.md
+      - design/gdd/meta-progression.md
+    category: weapon
+    light_damage: [11, 11, 20]
+    heavy_damage: 34
+    pogo_damage: 12
+    stat_weights: "Finesse 0.6, Might 0.4"
+    crit_range_bonus: 0
+    light_dps: 52.5
+    unlock_embers: 100
+    unlock_condition: "Act 2 reached"
+    added: 2026-12-05
+    revised: ""
+
+  - name: oak_staff
+    status: active
+    source: design/gdd/weapons-and-relics.md
+    referenced_by:
+      - design/gdd/weapons-and-relics.md
+      - design/gdd/combat.md
+      - design/gdd/meta-progression.md
+    category: weapon
+    light_damage: [7, 7, 14]
+    heavy_damage: 26
+    stat_weights: "Wits 1.0"
+    crit_range_bonus: 0
+    light_dps: 37.3
+    spell_power_bonus: 0.5
+    mana_per_hit: 2
+    unlock_embers: 100
+    unlock_condition: "20 lifetime spells cast"
+    added: 2026-12-05
+    revised: ""
 
 # ─── FORMULAS ────────────────────────────────────────────────────────────────
-# Named calculations with defined variables and output ranges.
-# Register a formula when its output feeds into another system's input,
-# or when another GDD references it by name.
-#
 # Required fields: name, status, source, referenced_by, variables[],
-#   output_range[min, max], added
-# Optional: expression (the actual formula), notes
+#   output_range[min, max], added. Optional: expression, notes
 
-formulas: []
+formulas:
+  - name: damage_formula
+    status: active
+    source: design/gdd/combat.md
+    referenced_by:
+      - design/gdd/combat.md
+      - design/gdd/enemies.md
+      - design/gdd/progression.md
+      - design/gdd/weapons-and-relics.md
+      - design/gdd/d20-resolution.md
+    variables:
+      - B
+      - S
+      - P
+      - G
+      - R
+      - T
+    output_range: [1, 999]
+    expression: "D = clamp(round(B x S x (1 + P) x G x R x T), 1, 999); S = 1 + 0.10 x (w_M x M + w_F x F + w_W x W) + h x 0.05 x M; G = 1 + 0.15 x tier"
+    notes: "P clamped -0.25 to +1.00; R 0.5 fumble, 1.0 normal, 2.0 crit (2.5 Brutal Critical); practical max 761 at T 1.0"
+    added: 2026-12-05
+    revised: ""
 
-# Example:
-#
-# formulas:
-#   - name: damage_formula
-#     status: active
-#     source: design/gdd/combat.md
-#     referenced_by:
-#       - design/gdd/combat.md
-#       - design/gdd/progression.md   # progression GDD scales attack variable
-#     variables:
-#       - attack
-#       - defense
-#       - crit_chance
-#       - crit_multiplier
-#     output_range: [0, 999]
-#     expression: "max(0, attack - defense) * (1 + crit_chance * crit_multiplier)"
-#     notes: "Output feeds into health-system damage intake. Min is 0 (armour
-#       can absorb all damage). Max is uncapped in formula but tuning knob
-#       damage_cap in combat.md clamps at 999."
-#     added: 2026-03-26
-#     revised: ""
+  - name: attack_roll_result
+    status: active
+    source: design/gdd/d20-resolution.md
+    referenced_by:
+      - design/gdd/d20-resolution.md
+      - design/gdd/combat.md
+      - design/gdd/weapons-and-relics.md
+      - design/gdd/progression.md
+    variables:
+      - natural
+      - crit_threshold
+    output_range: [0.5, 2.5]
+    expression: "crit if natural >= C; fumble if natural == 1; else normal. Fumble pity: a kept 1 directly after a kept 1 is redrawn"
+    notes: "Crit x2 damage, x1.5 knockback, x2.5 hit-stop; fumble x0.5 damage, no knockback, stagger or hit-stop. Output is the damage multiplier R. Long-run fumble rate 1/21"
+    added: 2026-12-05
+    revised: ""
 
+  - name: crit_threshold
+    status: active
+    source: design/gdd/d20-resolution.md
+    referenced_by:
+      - design/gdd/d20-resolution.md
+      - design/gdd/combat.md
+      - design/gdd/weapons-and-relics.md
+      - design/gdd/progression.md
+      - design/gdd/tavern-hub.md
+    variables:
+      - W_finesse
+      - W_weapon
+      - W_relic
+      - W_perk
+    output_range: [17, 20]
+    expression: "W = (Finesse >= 3 ? 1 : 0) + W_weapon + W_relic + W_perk; C = max(17, 20 - W)"
+    added: 2026-12-05
+    revised: ""
+
+  - name: skill_check_total
+    status: active
+    source: design/gdd/d20-resolution.md
+    referenced_by:
+      - design/gdd/d20-resolution.md
+      - design/gdd/events.md
+      - design/gdd/run-economy.md
+      - design/gdd/enemies.md
+    variables:
+      - n
+      - M
+      - B
+      - DC
+    output_range: [-5, 30]
+    expression: "total = n + M + clamp(B, -5, 5); success = n == 20 or (n != 1 and total >= DC)"
+    added: 2026-12-05
+    revised: ""
+
+  - name: save_dc
+    status: active
+    source: design/gdd/d20-resolution.md
+    referenced_by:
+      - design/gdd/d20-resolution.md
+      - design/gdd/enemies.md
+      - design/gdd/rooms-and-floors.md
+    variables:
+      - D_hazard
+      - act
+    output_range: [8, 20]
+    expression: "DC_save = min(20, D_hazard + 2 x (act - 1))"
+    added: 2026-12-05
+    revised: ""
+
+  - name: fortune_row
+    status: active
+    source: design/gdd/d20-resolution.md
+    referenced_by:
+      - design/gdd/d20-resolution.md
+      - design/gdd/tavern-hub.md
+      - design/gdd/meta-progression.md
+    variables:
+      - n
+      - P
+      - F
+      - bad_streak
+    output_range: [1, 20]
+    expression: "row = 20 if n == 20 else clamp(n + P + F, 1, 19); P = 5 if bad_streak >= 2 else 0"
+    notes: "bad_streak counts standing rows 1 to 7; resets after any roll that used P or any row of 8 or more. The run's starting Luck token may reroll once; the reroll keeps P and the second result stands. F 0 to 2 from meta progression (purchase not yet defined in meta-progression.md)"
+    added: 2026-12-05
+    revised: ""
+
+  - name: xp_to_next_level
+    status: active
+    source: design/gdd/progression.md
+    referenced_by:
+      - design/gdd/progression.md
+      - design/gdd/enemies.md
+      - design/gdd/hud-and-menus.md
+    variables:
+      - L
+    output_range: [20, 540]
+    expression: "xp_next(L) = round(20 x L^1.5), L 1 to 9; cap level 10"
+    added: 2026-12-05
+    revised: ""
+
+  - name: kill_xp
+    status: active
+    source: design/gdd/progression.md
+    referenced_by:
+      - design/gdd/progression.md
+      - design/gdd/enemies.md
+    variables:
+      - base_xp
+      - act_mult
+      - q
+    output_range: [0, 345]
+    expression: "xp = round(base_xp x act_mult x (1 + 0.15 x q))"
+    added: 2026-12-05
+    revised: ""
+
+  - name: m_act
+    status: active
+    source: design/gdd/run-economy.md
+    referenced_by:
+      - design/gdd/run-economy.md
+      - design/gdd/enemies.md
+      - design/gdd/meta-progression.md
+      - design/gdd/weapons-and-relics.md
+      - design/gdd/tavern-hub.md
+    variables:
+      - act
+    output_range: [1.0, 2.0]
+    expression: "M_act = 1 + 0.5 x (act - 1)"
+    added: 2026-12-05
+    revised: ""
+
+  - name: m_price
+    status: active
+    source: design/gdd/run-economy.md
+    referenced_by:
+      - design/gdd/run-economy.md
+      - design/gdd/weapons-and-relics.md
+    variables:
+      - act
+    output_range: [1.0, 1.3]
+    expression: "M_price = 1 + 0.15 x (act - 1)"
+    added: 2026-12-05
+    revised: ""
+
+  - name: merchant_price
+    status: active
+    source: design/gdd/run-economy.md
+    referenced_by:
+      - design/gdd/run-economy.md
+      - design/gdd/weapons-and-relics.md
+      - design/gdd/tavern-hub.md
+    variables:
+      - P_base
+      - M_price
+      - D_total
+      - S_total
+    output_range: [1, 405]
+    expression: "P = max(1, round(P_base x M_price x (1 - D_total) x (1 + S_total))); D_total = min(0.40, D_charm + D_relic + D_haggle); D_charm = 0.05 x mod_Charm"
+    notes: "Max 405 = Rare 220 in Act 3 at Charm -1 with Golden Chain and a haggle natural 1"
+    added: 2026-12-05
+    revised: ""
+
+  - name: e_gold
+    status: active
+    source: design/gdd/run-economy.md
+    referenced_by:
+      - design/gdd/run-economy.md
+      - design/gdd/meta-progression.md
+      - design/gdd/tavern-hub.md
+    variables:
+      - G_end
+    output_range: [0, 499]
+    expression: "E_gold = floor(G_end x 0.5 / 10)"
+    notes: "Max at the 9,999 gold display cap; reference win gives 18"
+    added: 2026-12-05
+    revised: ""
+
+  - name: e_run
+    status: active
+    source: design/gdd/meta-progression.md
+    referenced_by:
+      - design/gdd/meta-progression.md
+      - design/gdd/tavern-hub.md
+      - design/gdd/run-economy.md
+    variables:
+      - F_a
+      - L_a
+      - B_a
+      - E_gold
+      - won
+    output_range: [5, 370]
+    expression: "E_run = floor(5 + sum over acts of M_act(a) x (4 x F_a + 10 x L_a + 25 x B_a) + E_gold + 25 x won)"
+    notes: "tavern-hub.md also adds E_tale (20 on a Tale's first completion), which E_run does not yet include; open in cross-review-a.md"
+    added: 2026-12-05
+    revised: ""
 
 # ─── CONSTANTS ───────────────────────────────────────────────────────────────
-# Named numerical values referenced across multiple systems.
-# Register a constant when it is defined in one GDD but another GDD must
-# agree with it (e.g., gold carry limit defined in economy but checked in
-# inventory, or base inventory slots defined in inventory but displayed in HUD).
-#
 # Required fields: name, status, source, referenced_by, value, unit, added
 
-constants: []
+constants:
+  - name: crit_range_cap
+    status: active
+    source: design/gdd/d20-resolution.md
+    referenced_by:
+      - design/gdd/d20-resolution.md
+      - design/gdd/weapons-and-relics.md
+      - design/gdd/progression.md
+      - design/gdd/tavern-hub.md
+    value: 17
+    unit: lowest natural that crits (range 17-20)
+    added: 2026-12-05
+    revised: ""
 
-# Example:
-#
-# constants:
-#   - name: gold_carry_limit
-#     status: active
-#     source: design/gdd/economy.md
-#     referenced_by:
-#       - design/gdd/economy.md
-#       - design/gdd/inventory.md   # inventory enforces the carry limit
-#       - design/gdd/ui.md          # HUD displays current gold vs limit
-#     value: 9999
-#     unit: gold
-#     added: 2026-03-26
-#     revised: ""
-#
-#   - name: base_inventory_slots
-#     status: active
-#     source: design/gdd/inventory.md
-#     referenced_by:
-#       - design/gdd/inventory.md
-#       - design/gdd/progression.md  # progression unlocks additional slots
-#     value: 20
-#     unit: slots
-#     added: 2026-03-26
-#     revised: ""
+  - name: crit_damage_mult
+    status: active
+    source: design/gdd/d20-resolution.md
+    referenced_by:
+      - design/gdd/d20-resolution.md
+      - design/gdd/combat.md
+      - design/gdd/progression.md
+    value: 2.0
+    unit: multiplier (2.5 with Brutal Critical)
+    added: 2026-12-05
+    revised: ""
+
+  - name: fumble_damage_mult
+    status: active
+    source: design/gdd/d20-resolution.md
+    referenced_by:
+      - design/gdd/d20-resolution.md
+      - design/gdd/combat.md
+      - design/gdd/progression.md
+      - design/gdd/weapons-and-relics.md
+    value: 0.5
+    unit: multiplier (1.0 with Graceful Recovery or Steady Grip)
+    added: 2026-12-05
+    revised: ""
+
+  - name: dc_tiers
+    status: active
+    source: design/gdd/d20-resolution.md
+    referenced_by:
+      - design/gdd/d20-resolution.md
+      - design/gdd/events.md
+      - design/gdd/run-economy.md
+      - design/gdd/enemies.md
+    value: [8, 12, 16, 20]
+    unit: DC (Easy, Medium, Hard, Heroic)
+    added: 2026-12-05
+    revised: ""
+
+  - name: stat_names
+    status: active
+    source: design/gdd/d20-resolution.md
+    referenced_by:
+      - design/gdd/d20-resolution.md
+      - design/gdd/combat.md
+      - design/gdd/progression.md
+      - design/gdd/tavern-hub.md
+      - design/gdd/meta-progression.md
+      - design/gdd/events.md
+    value: [might, finesse, wits, charm]
+    unit: stat modifier, -1 to +5
+    added: 2026-12-05
+    revised: ""
+
+  - name: luck_max
+    status: active
+    source: design/gdd/d20-resolution.md
+    referenced_by:
+      - design/gdd/d20-resolution.md
+      - design/gdd/tavern-hub.md
+      - design/gdd/run-economy.md
+      - design/gdd/weapons-and-relics.md
+      - design/gdd/progression.md
+    value: 3
+    unit: Luck tokens held (1 at run start)
+    added: 2026-12-05
+    revised: ""
+
+  - name: fortune_pity
+    status: active
+    source: design/gdd/d20-resolution.md
+    referenced_by:
+      - design/gdd/d20-resolution.md
+      - design/gdd/tavern-hub.md
+    value: 5
+    unit: bonus to the Fortune row after a bad streak of 2
+    added: 2026-12-05
+    revised: ""
+
+  - name: fortune_bonus_range
+    status: active
+    source: design/gdd/d20-resolution.md
+    referenced_by:
+      - design/gdd/d20-resolution.md
+      - design/gdd/tavern-hub.md
+      - design/gdd/meta-progression.md
+    value: [0, 2]
+    unit: F, added to every Fortune Roll
+    added: 2026-12-05
+    revised: ""
+
+  - name: act_xp_mult
+    status: active
+    source: design/gdd/progression.md
+    referenced_by:
+      - design/gdd/progression.md
+      - design/gdd/enemies.md
+    value: [1.0, 1.75, 2.5]
+    unit: XP multiplier, Acts 1 to 3
+    added: 2026-12-05
+    revised: ""
+
+  - name: level_targets
+    status: active
+    source: design/gdd/progression.md
+    referenced_by:
+      - design/gdd/progression.md
+      - design/gdd/d20-resolution.md
+      - design/gdd/enemies.md
+    value: [4, 7, 9]
+    unit: expected level at the end of Acts 1 to 3
+    added: 2026-12-05
+    revised: ""
+
+  - name: player_scale
+    status: active
+    source: design/gdd/player-controller.md
+    referenced_by:
+      - design/gdd/player-controller.md
+      - design/gdd/combat.md
+      - design/gdd/enemies.md
+      - design/gdd/rooms-and-floors.md
+      - design/gdd/tavern-hub.md
+    value: 48
+    unit: px character height; 16 px tiles; world speeds and distances are prototype x 2 (R15)
+    added: 2026-12-05
+    revised: ""
+
+  - name: run_speed
+    status: active
+    source: design/gdd/player-controller.md
+    referenced_by:
+      - design/gdd/player-controller.md
+      - design/gdd/enemies.md
+      - design/gdd/tavern-hub.md
+      - design/gdd/combat.md
+    value: 300
+    unit: px/s (270 with the Warhammer)
+    added: 2026-12-05
+    revised: ""

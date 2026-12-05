@@ -3,10 +3,8 @@
 Last Orders is a Godot 4.7.2 GDScript 2D side-scrolling roguelite: melee ARPG combat plus platforming, d20 tabletop rolls, a tavern hub between runs (Hades style), a branching map of 3 acts x 7 rows + boss (Slay the Spire style), events with skill checks, Tales that vary each run, a story that reacts across runs, Embers meta progression. Browser first (Web export, Compatibility renderer, no threads) plus desktop, keyboard, gamepad and touch. The owner wants professional, polished results ("AAA") and is away: decide, do not ask.
 
 ## Where things are
-- You work in your own git worktree of the repo. Commit your work there at the end (conventional commit message, body ending with these two lines exactly):
-  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-  Claude-Session: https://claude.ai/code/session_0144NVn5ki1zWtknJmijFejV
-  Do not push and do not open PRs; the lead merges your branch.
+- Repo: /home/claude/Dungeon-Smash. Six other programmers work in the SAME checkout at the same time, each in their own folders. Never edit, move, revert or delete files you do not own. Never run git commands that change state (no commit, stash, checkout, reset, clean, add): the lead commits everything at the end. Other modules may be half-written while you work: if their scripts fail to parse, that is not your problem, but never depend on anything beyond the contracts below. If a Godot run fails because of another module's file, re-run once; if it persists, note it and carry on.
+- Run the Godot import only when you added or renamed a `class_name` file, not on every test run.
 - Build ONLY from: docs/architecture/foundation-api.md (exact API of what exists), docs/architecture/architecture.md (read only the sections you need: Grep '^#' then Read ranges), docs/architecture/control-manifest.md (coding rules), your GDDs in design/gdd/ (read by section), design/art/art-bible.md section 4.1 palette.
 - Godot 4.7 is newer than your training. Check docs/engine-reference/godot/ before any API you are unsure of.
 - Godot binary (approved): G=/tmp/godot-bin/Godot_v4.7.2-stable_linux.x86_64

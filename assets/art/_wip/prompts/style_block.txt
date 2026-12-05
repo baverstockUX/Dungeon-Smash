@@ -1,0 +1,1 @@
+2D side-scroller pixel art sprite, strict side view, orthographic, hard-edged square pixels, limited palette, 1-pixel dark outline, flat cel shading with 3 tones per material, light from directly above, thin warm rim light, flat solid magenta background, no ground shadow, full body centred.

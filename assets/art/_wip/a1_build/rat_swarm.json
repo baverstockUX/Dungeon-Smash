@@ -1,0 +1,99 @@
+{
+ "id": "rat_swarm",
+ "prefix": "enemy_rat",
+ "cell": [
+  64,
+  32
+ ],
+ "anchor": [
+  32,
+  31
+ ],
+ "args": [
+  "--ramp",
+  "M",
+  "--keep-ink",
+  "--lab",
+  "1",
+  "--island",
+  "14",
+  "--cluster",
+  "--emissive",
+  "B3322F",
+  "--rim",
+  "CBBFB8",
+  "--remap",
+  "988C94:6A5E6E,CBBFB8:988C94"
+ ],
+ "anims": {
+  "idle": {
+   "raw": "/tmp/a1/raw/rat_swarm_a.jpg",
+   "scale": 0.151,
+   "frames": "0,1",
+   "n": 2,
+   "ms": [
+    300,
+    300
+   ],
+   "loop": true
+  },
+  "move": {
+   "raw": "/tmp/a1/raw/rat_swarm_a.jpg",
+   "scale": 0.151,
+   "frames": "2,3,4,5",
+   "n": 4,
+   "ms": [
+    70,
+    70,
+    70,
+    70
+   ],
+   "loop": true
+  },
+  "windup": {
+   "raw": "/tmp/a1/raw/rat_swarm_b.jpg",
+   "scale": 0.103,
+   "frames": "0,1",
+   "n": 2,
+   "ms": [
+    150,
+    250
+   ],
+   "loop": false
+  },
+  "attack": {
+   "raw": "/tmp/a1/raw/rat_swarm_b.jpg",
+   "scale": 0.103,
+   "frames": "2,3",
+   "n": 2,
+   "ms": [
+    70,
+    150
+   ],
+   "loop": false
+  },
+  "hurt": {
+   "raw": "/tmp/a1/raw/rat_swarm_c.jpg",
+   "scale": 0.11,
+   "frames": "0,1",
+   "n": 2,
+   "ms": [
+    80,
+    80
+   ],
+   "loop": false
+  },
+  "death": {
+   "raw": "/tmp/a1/raw/rat_swarm_c.jpg",
+   "scale": 0.11,
+   "frames": "2,3,4",
+   "n": 3,
+   "ms": [
+    100,
+    150,
+    400
+   ],
+   "loop": false
+  }
+ }
+}

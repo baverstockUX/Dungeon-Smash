@@ -90,17 +90,26 @@ def components(mask, w, h, min_area):
                             if mask[k] and not seen[k]:
                                 seen[k] = 1; q.append(k)
                 if n >= min_area:
-                    boxes.append([x0, y0, x1, y1])
-    # merge boxes that overlap horizontally (a sword or scarf split from its body)
-    boxes.sort()
-    merged = []
+                    boxes.append([x0, y0, x1, y1, n])
+    if not boxes:
+        return []
+    # Big pieces are figures; small pieces (a sword or scarf split from its
+    # body, a detached smear) join the figure they overlap or sit nearest to.
+    # Two big figures never merge, even when only a pixel or two apart.
+    top = max(b[4] for b in boxes)
+    figures = sorted([b[:4] for b in boxes if b[4] >= top * 0.3])
     for b in boxes:
-        if merged and b[0] <= merged[-1][2] + 4:
-            m = merged[-1]
-            m[0] = min(m[0], b[0]); m[1] = min(m[1], b[1]); m[2] = max(m[2], b[2]); m[3] = max(m[3], b[3])
-        else:
-            merged.append(b)
-    return merged
+        if b[4] >= top * 0.3:
+            continue
+        cx = (b[0] + b[2]) / 2
+
+        def gap(f):
+            if f[0] <= cx <= f[2]:
+                return 0
+            return min(abs(cx - f[0]), abs(cx - f[2]))
+        m = min(figures, key=gap)
+        m[0] = min(m[0], b[0]); m[1] = min(m[1], b[1]); m[2] = max(m[2], b[2]); m[3] = max(m[3], b[3])
+    return figures
 
 
 def quantise(img, pal, keep_alpha):

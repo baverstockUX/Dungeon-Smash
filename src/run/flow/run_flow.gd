@@ -47,6 +47,14 @@ func combat_mods() -> Dictionary:
 	return {}
 
 
+## Relic and perk hooks (weapons-and-relics.md): [param event] is one of
+## &"on_attack_roll", &"on_hit", &"on_crit", &"on_kill", &"on_damaged",
+## &"on_room_cleared", &"on_node_entered"; [param ctx] carries the details.
+## Returns a Dictionary of adjustments, e.g. {"heal": 3, "gold": 2}.
+func notify(_event: StringName, _ctx: Dictionary = {}) -> Dictionary:
+	return {}
+
+
 ## Effective stat value (base background + level-up training + relics + perks).
 func stat(_stat: StringName) -> int:
 	return 0

@@ -14,6 +14,13 @@ playing past 60 seconds, shown by them choosing to play on to wave 3 or beyond.
 
 ## How to run it
 
+**In a browser:** https://baverstockux.github.io/Dungeon-Smash/ (rebuilt automatically by
+`.github/workflows/web-prototype.yml` whenever this folder changes on `main`). Click the
+game once so it receives the keyboard.
+
+**In the Godot editor:**
+
+
 1. Install **Godot 4.7.2** (standard edition, not .NET) from
    https://godotengine.org/download/archive/4.7.2-stable/
 2. Get this repository (clone it, or "Download ZIP" on GitHub and unzip).

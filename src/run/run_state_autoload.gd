@@ -14,6 +14,10 @@ extends Node
 ## The live run model. Replaced by [method begin].
 var data: RunData = RunData.new()
 
+## Run orchestration; the only object that moves a run between scenes.
+## Scenes call it (complete_node, player_died, on_enemy_killed); see [RunFlow].
+var flow: RunFlow = RunFlow.new()
+
 
 ## True while a run is in progress (title shows "Continue the night").
 func has_run() -> bool:

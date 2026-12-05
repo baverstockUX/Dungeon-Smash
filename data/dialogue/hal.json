@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "dialogue": [
+    {
+      "speaker_id": "hal",
+      "name": "Hal Coalhand",
+      "portrait": "res://assets/art/portraits/hal.png",
+      "lines": [
+        {
+          "id": "hal_first",
+          "text": "You broke the lantern. I felt every chain go. Sixty years holding a light for the House, and you just walked in.",
+          "priority": 4,
+          "conditions": [
+            {
+              "flag": "brenna_brother_found",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": [],
+          "next": "hal_first_b"
+        },
+        {
+          "id": "hal_first_b",
+          "text": "Brenna's tongs are still backwards. Don't tell her I noticed. I want to enjoy it for a while.",
+          "priority": 4,
+          "conditions": [
+            {
+              "flag": "brenna_brother_found",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": [],
+          "_chain": true
+        },
+        {
+          "id": "hal_final",
+          "text": "Help us bank the forge? No? Fair. Watch, then. It's a two-smith job and there are two of us again.",
+          "priority": 4,
+          "conditions": [
+            {
+              "flag": "final_hand_won",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "hal_idle_forge",
+          "text": "Two beats and a rest. That's the whole trick. Our dad said it fixes anything but a bad temper.",
+          "priority": 1,
+          "conditions": [],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "hal_idle_light",
+          "text": "I keep reaching for a lantern that isn't there. Old habit. Nice habit to lose.",
+          "priority": 1,
+          "conditions": [],
+          "once": false,
+          "effects": []
+        }
+      ]
+    }
+  ]
+}

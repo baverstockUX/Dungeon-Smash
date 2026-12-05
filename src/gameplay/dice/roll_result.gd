@@ -24,7 +24,21 @@ var is_fumble: bool = false
 var chance: float = 0.0
 ## True once a Luck token rerolled this result.
 var rerolled: bool = false
+## +1 advantage, -1 disadvantage, 0 a single die (R7, after cancelling).
+var advantage: int = 0
+## Lowest natural that crits for an attack roll (F3); 0 for other kinds.
+var crit_min: int = 0
+## True when fumble pity (R5) redrew this attack roll.
+var pity_redrawn: bool = false
+## Names of the advantage or disadvantage sources that applied (R10 display).
+var advantage_sources: PackedStringArray = []
 
 
+## Natural plus modifiers.
 func total() -> int:
 	return natural + modifier
+
+
+## True when this attack crit inside a widened range (shown as "CRIT (18)").
+func is_widened_crit() -> bool:
+	return is_crit and kind == &"attack" and crit_min > 0 and natural < 20 and dice.size() > 0

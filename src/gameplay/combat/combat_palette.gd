@@ -1,0 +1,38 @@
+class_name CombatPalette
+extends RefCounted
+## Art bible 4.1 master palette colours used by combat and player VFX and the
+## procedural placeholders (design/art/art-bible.md 4.1, 4.3). Presentation
+## constants, not gameplay numbers.
+
+const INK := Color("#0E0A12")
+const SOOT := Color("#1C1622")
+const UMBRA := Color("#2E2536")
+const DUSK := Color("#463B4F")
+const ASH := Color("#6A5E6E")
+const PEWTER := Color("#988C94")
+const BONE := Color("#CBBFB8")
+const CANDLE := Color("#F4EDE1")
+const CHAR := Color("#3A1F1A")
+const DARK_OAK := Color("#5C3324")
+const OAK := Color("#85502F")
+const TAN := Color("#B07444")
+const HONEY := Color("#D9A066")
+const STRAW := Color("#F2CF8C")
+const WINE := Color("#4A1420")
+const BLOOD := Color("#7A1F2B")
+const EMBER_RED := Color("#B3322F")
+const FLAME := Color("#E0602F")
+const GOLD := Color("#F7A13B")
+const SPARK := Color("#FFE27A")
+const DEEP := Color("#142033")
+const SLATE := Color("#1F3550")
+const STEEL := Color("#2F5470")
+const DAMP := Color("#4C7F94")
+const FROST := Color("#7FB3B8")
+const ICE := Color("#C2E3DC")
+const MOSS_DARK := Color("#25381F")
+const MOSS := Color("#4F6B2E")
+const LICHEN := Color("#94B04A")
+const ARCANE_DEEP := Color("#3D2459")
+const ARCANE := Color("#6B3F8C")
+const ARCANE_LIGHT := Color("#A574C9")

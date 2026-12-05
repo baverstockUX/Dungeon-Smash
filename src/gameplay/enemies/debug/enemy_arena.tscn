@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://bvq2u7sp7dgdh" path="res://src/gameplay/enemies/debug/enemy_arena.gd" id="1_arena"]
+
+[node name="EnemyArena" type="Node2D"]
+script = ExtResource("1_arena")

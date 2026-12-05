@@ -1,6 +1,433 @@
 {
   "schema_version": 1,
   "meta": {
-    "ember_cap": 99999
+    "ember_cap": 99999,
+    "embers": {
+      "_comment": "meta-progression.md E_run: floor(tip + sum M_act x (fight F + elite L + boss B) + first_tale x T + hand x won) + floor(gold x gold_share / gold_divisor).",
+      "fight": 4,
+      "elite": 10,
+      "boss": 25,
+      "act_mult": [
+        1.0,
+        1.5,
+        2.0
+      ],
+      "tip": 5,
+      "hand_won": 25,
+      "first_tale": 20,
+      "gold_share": 0.5,
+      "gold_divisor": 10
+    },
+    "dialogue": {
+      "_comment": "dialogue-and-story.md tuning knobs. Line priority is the tier: 4 story, 3 reaction, 2 Tale, 1 idle.",
+      "repeat_cooldown_visits": 3,
+      "max_headlines_per_visit": 1,
+      "idle_priority_max": 1,
+      "text_speed_cps": 40,
+      "fast_forward_mult": 4,
+      "blip_every_chars": 3,
+      "pip_ally_talks": 8,
+      "letterbox_px": 16,
+      "letterbox_s": 0.25
+    },
+    "tales": {
+      "_comment": "tales.md offer formula w = base x novelty x repeat; pinned patron Tales take one slot until drawn once.",
+      "offer_count": 3,
+      "base_weight": 10,
+      "novelty_mult": 2.0,
+      "repeat_mult": 0.25,
+      "first_run_tale": "missing_brewer",
+      "acts_available": 3
+    },
+    "fortune": {
+      "_comment": "tavern-hub.md Fortune Roll presentation; arithmetic and pity live in fortune.json and D20.roll_fortune.",
+      "bad_max_row": 7,
+      "major_row": 20,
+      "luck_start": 1,
+      "luck_max": 3,
+      "tumble_s": 1.2,
+      "bounces": 3,
+      "face_flicker_hz": 14,
+      "tiers": [
+        {
+          "max_row": 1,
+          "name": "Cursed"
+        },
+        {
+          "max_row": 7,
+          "name": "Minor bane"
+        },
+        {
+          "max_row": 13,
+          "name": "Minor boon"
+        },
+        {
+          "max_row": 19,
+          "name": "Boon"
+        },
+        {
+          "max_row": 20,
+          "name": "Major boon"
+        }
+      ]
+    },
+    "backgrounds": [
+      {
+        "id": "brawler",
+        "name": "Brawler",
+        "stat": "might",
+        "blurb": "Dockside fists and a thick skull.",
+        "kit": "No kit",
+        "unlock": [],
+        "effects": [
+          {
+            "type": "stat_bonus",
+            "stat": "might",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "id": "cutpurse",
+        "name": "Cutpurse",
+        "stat": "finesse",
+        "blurb": "Quick hands, quicker feet.",
+        "kit": "No kit",
+        "unlock": [],
+        "effects": [
+          {
+            "type": "stat_bonus",
+            "stat": "finesse",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "id": "hedge_scholar",
+        "name": "Hedge Scholar",
+        "stat": "wits",
+        "blurb": "Read every book in three villages.",
+        "kit": "No kit",
+        "unlock": [],
+        "effects": [
+          {
+            "type": "stat_bonus",
+            "stat": "wits",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "id": "silver_tongue",
+        "name": "Silver Tongue",
+        "stat": "charm",
+        "blurb": "A travelling player with a lie for every door.",
+        "kit": "No kit",
+        "unlock": [],
+        "effects": [
+          {
+            "type": "stat_bonus",
+            "stat": "charm",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "id": "deserter",
+        "name": "Deserter",
+        "stat": "might",
+        "blurb": "Walked off a battlefield and kept walking.",
+        "kit": "Flagon Ale and a Firepot",
+        "unlock": [
+          {
+            "flag": "deaths_by_enemy.cellar_grunt",
+            "op": ">=",
+            "value": 3
+          }
+        ],
+        "effects": [
+          {
+            "type": "stat_bonus",
+            "stat": "might",
+            "amount": 1
+          },
+          {
+            "type": "start_consumable",
+            "item": "flagon_ale"
+          },
+          {
+            "type": "start_consumable",
+            "item": "firepot"
+          }
+        ]
+      },
+      {
+        "id": "card_sharp",
+        "name": "Card Sharp",
+        "stat": "finesse",
+        "blurb": "Never met a deck that could keep a secret.",
+        "kit": "40 gold",
+        "unlock": [
+          {
+            "any": [
+              {
+                "flag": "bosses_beaten.cellar_warden",
+                "op": ">=",
+                "value": 1
+              },
+              {
+                "flag": "bosses_beaten.rat_king",
+                "op": ">=",
+                "value": 1
+              }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "type": "stat_bonus",
+            "stat": "finesse",
+            "amount": 1
+          },
+          {
+            "type": "start_gold",
+            "amount": 40
+          }
+        ]
+      },
+      {
+        "id": "lapsed_acolyte",
+        "name": "Lapsed Acolyte",
+        "stat": "wits",
+        "blurb": "Left the chapel, kept the prayers.",
+        "kit": "Ward scroll and Mana Tonic",
+        "unlock": [
+          {
+            "flag": "stats.spells_cast",
+            "op": ">=",
+            "value": 50
+          }
+        ],
+        "effects": [
+          {
+            "type": "stat_bonus",
+            "stat": "wits",
+            "amount": 1
+          },
+          {
+            "type": "start_consumable",
+            "item": "ward_scroll"
+          },
+          {
+            "type": "start_consumable",
+            "item": "mana_tonic"
+          }
+        ]
+      },
+      {
+        "id": "debtor",
+        "name": "Debtor",
+        "stat": "charm",
+        "blurb": "Owes everyone a little, and charms them all.",
+        "kit": "60 gold; first Merchant +10%",
+        "unlock": [
+          {
+            "flag": "tale_completed.debt_called_in",
+            "op": ">=",
+            "value": 1
+          }
+        ],
+        "effects": [
+          {
+            "type": "stat_bonus",
+            "stat": "charm",
+            "amount": 1
+          },
+          {
+            "type": "start_gold",
+            "amount": 60
+          },
+          {
+            "type": "run_modifier",
+            "key": "merchant_price_pct",
+            "value": 10,
+            "uses": 1
+          }
+        ]
+      }
+    ],
+    "pip": {
+      "_comment": "meta-progression.md Pip's counter: one consumable per visit, weighted, priced in Embers.",
+      "stock": [
+        {
+          "item": "healing_draught",
+          "name": "Healing Draught",
+          "weight": 30,
+          "embers": 8
+        },
+        {
+          "item": "firepot",
+          "name": "Firepot",
+          "weight": 25,
+          "embers": 7
+        },
+        {
+          "item": "mana_tonic",
+          "name": "Mana Tonic",
+          "weight": 20,
+          "embers": 6
+        },
+        {
+          "item": "flagon_ale",
+          "name": "Flagon Ale",
+          "weight": 25,
+          "embers": 5
+        }
+      ]
+    },
+    "tavern": {
+      "_comment": "tavern-hub.md knobs. Distances in px at the 640 x 360 scale.",
+      "interact_range_px": 48,
+      "room_width_px": 1280,
+      "floor_y": 304,
+      "spawn_x": 64,
+      "return_x": 176,
+      "walker_speed": 150,
+      "walker_jump_velocity": 330,
+      "walker_gravity": 980,
+      "walker_accel": 1400,
+      "camera_lookahead_px": 64,
+      "camera_smoothing": 6.0,
+      "pip_patrol_speed": 40,
+      "pip_pause_s": [
+        2.0,
+        4.0
+      ],
+      "pip_notice_px": 96,
+      "bob_px": 1.5,
+      "bob_hz": [
+        0.35,
+        0.6
+      ],
+      "fire_flicker_pct": 0.15,
+      "fire_flicker_hz": [
+        4.0,
+        8.0
+      ],
+      "rain_streaks_per_window": 14,
+      "rain_speed": 260,
+      "rain_intensity_by_hands": [
+        1.0,
+        0.4,
+        0.25,
+        0.1
+      ],
+      "lightning_s": [
+        40.0,
+        90.0
+      ],
+      "ambient_by_hands": [
+        [
+          0.42,
+          0.33,
+          0.36
+        ],
+        [
+          0.45,
+          0.36,
+          0.38
+        ],
+        [
+          0.5,
+          0.42,
+          0.42
+        ],
+        [
+          0.62,
+          0.55,
+          0.55
+        ]
+      ],
+      "ambient_dawn": [
+        0.95,
+        0.88,
+        0.78
+      ],
+      "brenna_strike_s": [
+        6.0,
+        10.0
+      ],
+      "ysolde_throw_s": [
+        12.0,
+        20.0
+      ],
+      "mara_glance_s": [
+        8.0,
+        14.0
+      ],
+      "door_fade_s": 0.5,
+      "descend_s": 1.2,
+      "bell_tolls": 3,
+      "bell_gap_s": 0.8,
+      "tale_caption_s": 5.0,
+      "run_history_max": 10,
+      "tally_line_seconds": 0.4,
+      "door_barks": {
+        "mara": "Mara, from the bar: \"Name yourself first, love. Nobody goes down nameless.\"",
+        "tobin": "Tobin raps his cup. \"No tale chosen? Then nobody will remember the night. Come and pick one.\"",
+        "ysolde": "Ysolde does not look up. \"You'd go down without asking the die? Brave. Stupid. Come here.\""
+      },
+      "door_open_bark": "The cellar door is unlatched. Cold air and the smell of wet stone.",
+      "front_door_barks": [
+        "The front door will not open. The rain leans on it from outside.",
+        "Locked. Mara keeps the only key, and she is not giving it to you.",
+        "You try the latch again. Somewhere behind you, Tobin chuckles.",
+        "Still locked. The House keeps its guests until last orders are called."
+      ],
+      "clock_minutes_by_hands": [
+        59,
+        59,
+        61,
+        63
+      ],
+      "ghosts_min_hands": 1,
+      "walk_hint_s": 6.0,
+      "clock_starts_hands": 2,
+      "predawn_hands": 3,
+      "card_hands": 3
+    },
+    "act_names": [
+      "the Cellars",
+      "the Drowned Cistern",
+      "the Croupier's Vault"
+    ],
+    "ending": {
+      "vignette_s": 6.0,
+      "title_s": 4.0,
+      "fade_s": 1.0,
+      "order": [
+        "base_call",
+        "base_bell",
+        "base_dawn",
+        "tobin",
+        "mara",
+        "brenna",
+        "ysolde",
+        "pip"
+      ],
+      "full_house_flags": [
+        "mara_truth",
+        "brenna_brother_found",
+        "ysolde_truth",
+        "pip_ally"
+      ],
+      "title_base": "Last Orders",
+      "title_full": "Full House",
+      "subtitle": "The Hollow Flagon is closed. The night is over."
+    },
+    "story": {
+      "_comment": "dialogue-and-story.md: three won hands open the Final Hand.",
+      "max_hands": 3
+    }
   }
 }

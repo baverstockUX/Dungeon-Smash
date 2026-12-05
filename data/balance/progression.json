@@ -1,4 +1,92 @@
 {
   "schema_version": 1,
-  "progression": {}
+  "progression": {
+    "_comment": "Owner: run module (P4a). progression.md (levels, perks), run-map.md (map), weapons-and-relics.md (relic drops), meta-progression.md (Ember accrual).",
+    "start": {"max_hp": 100, "mana": 100, "level": 1, "luck": 0, "gold": 0},
+    "stats": ["might", "finesse", "wits", "charm"],
+    "stat_cap": 5,
+    "luck_max": 3,
+    "background_stat": {
+      "brawler": "might", "cutpurse": "finesse", "hedge_scholar": "wits", "silver_tongue": "charm",
+      "deserter": "might", "card_sharp": "finesse", "lapsed_acolyte": "wits", "debtor": "charm"
+    },
+    "background_bonus": 1,
+    "xp_base": 20,
+    "xp_exponent": 1.5,
+    "level_cap": 10,
+    "hp_per_level": 10,
+    "act_xp_mult": [1.0, 1.75, 2.5],
+    "room_clear_xp": 10,
+    "elite_clear_xp": 20,
+    "check_xp": 5,
+    "training_levels": [3, 6, 9],
+    "shortlist_size": 3,
+    "rare_pity_shortlists": 3,
+    "rarity_rare_base": 8,
+    "rarity_rare_per_level": 2,
+    "rarity_uncommon": 30,
+    "rarity_total": 100,
+    "seasoned_max_hp": 10,
+    "perk_rarity": {
+      "iron_constitution": "common", "keen_edge": "common", "light_feet": "common", "deep_reserves": "common",
+      "hearty_meal": "common", "quick_study": "common", "light_fingers": "common", "old_hand": "common",
+      "lucky_charm": "uncommon", "graceful_recovery": "uncommon", "deflection": "uncommon", "shrug_it_off": "uncommon",
+      "arcane_echo": "uncommon", "silver_tongue": "uncommon",
+      "eagle_eye": "rare", "fates_favour": "rare", "last_stand": "rare", "brutal_critical": "rare"
+    },
+    "perk_max_level": {"quick_study": 5},
+    "crit_floor": 17,
+    "crit_finesse_threshold": 3,
+    "crit_damage_base": 2.0,
+    "damage_reduction_cap": 0.5,
+    "spell_cost_floor": 0.5,
+    "map": {
+      "row_size_weights": {"2": 25, "3": 45, "4": 30},
+      "edge_step_weights": {"advance_parent": 30, "advance_child": 30, "advance_both": 40},
+      "max_fan": 3,
+      "type_rows": {
+        "fight": [2, 6], "event": [2, 6], "elite": [3, 6], "merchant": [3, 6], "hearth": [3, 5], "treasure": [2, 6]
+      },
+      "max_elites_per_path": 2,
+      "min_combat_per_path": 2,
+      "elites_per_map": [1, 3],
+      "merchants_per_map": [1, 2],
+      "max_extra_hearths": 1,
+      "min_paths": 2,
+      "min_distinct_rows": 2,
+      "repair_redraws": 5,
+      "max_attempts": 50,
+      "act_transition_heal": 0.25,
+      "move_time_s": 0.4,
+      "row_spacing_px": 58,
+      "node_spacing_px": 104,
+      "jitter_px": [10, 4],
+      "fallback_rows": [
+        ["fight", "fight", "fight"],
+        ["event", "fight", "event"],
+        ["fight", "merchant", "elite"],
+        ["treasure", "event", "fight"],
+        ["elite", "fight", "event"],
+        ["fight", "event", "fight"],
+        ["hearth", "hearth", "hearth"]
+      ]
+    },
+    "embers": {"fight": 4, "elite": 10, "boss": 25, "act_mult": [1.0, 1.5, 2.0], "tip": 5, "won": 25,
+      "tale_first": 20, "gold_rate": 0.5, "gold_divisor": 10},
+    "relic_drops": {
+      "elite": [[60, 33, 7], [45, 40, 15], [30, 45, 25]],
+      "treasure": [[70, 25, 5], [55, 35, 10], [40, 42, 18]],
+      "event": [[75, 22, 3], [60, 32, 8], [45, 40, 15]],
+      "merchant_a": [[100, 0, 0], [100, 0, 0], [100, 0, 0]],
+      "merchant_b": [[60, 40, 0], [60, 40, 0], [50, 50, 0]],
+      "merchant_c": [[0, 75, 25], [0, 75, 25], [0, 70, 30]],
+      "rare_pity_step": 4,
+      "boss_offer_count": [3, 2, 0],
+      "boss_skip_gold": 50,
+      "exhausted_gold": 25,
+      "gold_act_mult": [1.0, 1.5, 2.0]
+    },
+    "hands_won_max": 3,
+    "final_hand_boss_id": "croupier"
+  }
 }

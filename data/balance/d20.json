@@ -1,4 +1,33 @@
 {
   "schema_version": 1,
-  "d20": {}
+  "d20": {
+    "_comment": "d20-resolution.md Tuning Knobs.",
+    "dc_easy": 8,
+    "dc_medium": 12,
+    "dc_hard": 16,
+    "dc_heroic": 20,
+    "situational_cap": 5,
+    "crit_natural": 20,
+    "fumble_natural": 1,
+    "crit_floor": 17,
+    "finesse_crit_threshold": 3,
+    "finesse_crit_bonus": 1,
+    "crit_damage_mult": 2.0,
+    "crit_knock_mult": 1.5,
+    "fumble_damage_mult": 0.5,
+    "fumble_knock_mult": 0.0,
+    "stat_min": -1,
+    "stat_max": 5,
+    "fortune_pity_streak": 2,
+    "fortune_pity_bonus": 5,
+    "fortune_bad_max_row": 7,
+    "fortune_max_row": 19,
+    "save_dc_per_act": 2,
+    "save_dc_max": 20,
+    "save_dc_default": 12,
+    "panel_tumble_s": 0.6,
+    "panel_skip_after_s": 0.3,
+    "panel_line_s": 0.15,
+    "save_popup_s": 0.8
+  }
 }

@@ -1,4 +1,541 @@
 {
   "schema_version": 1,
-  "forge": []
+  "forge": [
+    {
+      "id": "belt_pouch",
+      "name": "Belt Pouch",
+      "max_level": 1,
+      "cost_embers": [
+        15
+      ],
+      "effects_per_level": [
+        {
+          "type": "run_modifier",
+          "key": "belt_slots",
+          "value": 1
+        }
+      ],
+      "_category": "forge",
+      "_kind": "Option",
+      "_desc": "Consumable slots 2 to 3.",
+      "_vendor": "brenna"
+    },
+    {
+      "id": "mail_shirt",
+      "name": "Mail Shirt",
+      "max_level": 3,
+      "cost_embers": [
+        15,
+        45,
+        90
+      ],
+      "effects_per_level": [
+        {
+          "type": "start_max_hp",
+          "amount": 10
+        }
+      ],
+      "_category": "forge",
+      "_kind": "Raw power",
+      "_desc": "+10 max HP per rank.",
+      "_vendor": "brenna"
+    },
+    {
+      "id": "spare_scroll_case",
+      "name": "Spare Scroll Case",
+      "max_level": 1,
+      "cost_embers": [
+        30
+      ],
+      "effects_per_level": [
+        {
+          "type": "start_spell_scroll"
+        }
+      ],
+      "_category": "forge",
+      "_kind": "Option",
+      "_desc": "Start each run with a random spell scroll.",
+      "_vendor": "brenna"
+    },
+    {
+      "id": "weapon_rack",
+      "name": "Weapon Rack",
+      "max_level": 1,
+      "cost_embers": [
+        40
+      ],
+      "effects_per_level": [
+        {
+          "type": "run_modifier",
+          "key": "weapon_rack",
+          "value": 1
+        }
+      ],
+      "_category": "forge",
+      "_kind": "Option",
+      "_desc": "Choose the starting weapon from those forged.",
+      "_vendor": "brenna",
+      "_requires_any": [
+        "warhammer",
+        "twin_daggers",
+        "spear",
+        "oak_staff"
+      ]
+    },
+    {
+      "id": "map_readers_lens",
+      "name": "Map-reader's Lens",
+      "max_level": 1,
+      "cost_embers": [
+        60
+      ],
+      "effects_per_level": [
+        {
+          "type": "run_modifier",
+          "key": "map_lens",
+          "value": 1
+        }
+      ],
+      "_category": "forge",
+      "_kind": "Information",
+      "_desc": "Event nodes show their main check's stat; Elite nodes show the elite's name.",
+      "_vendor": "brenna"
+    },
+    {
+      "id": "hearth_kettle",
+      "name": "Hearth Kettle",
+      "max_level": 1,
+      "cost_embers": [
+        80
+      ],
+      "effects_per_level": [
+        {
+          "type": "run_modifier",
+          "key": "hearth_brew",
+          "value": 1
+        }
+      ],
+      "_category": "forge",
+      "_kind": "Option",
+      "_desc": "Hearths gain a fourth option, Brew: a random consumable.",
+      "_vendor": "brenna",
+      "_unlock": [
+        {
+          "flag": "act_reached_max",
+          "op": ">=",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "letter_of_credit",
+      "name": "Letter of Credit",
+      "max_level": 1,
+      "cost_embers": [
+        100
+      ],
+      "effects_per_level": [
+        {
+          "type": "run_modifier",
+          "key": "merchant_relic_slot",
+          "value": 1
+        }
+      ],
+      "_category": "forge",
+      "_kind": "Option",
+      "_desc": "Merchants stock a fourth relic slot.",
+      "_vendor": "brenna"
+    },
+    {
+      "id": "honing_kit",
+      "name": "Honing Kit",
+      "max_level": 1,
+      "cost_embers": [
+        110
+      ],
+      "effects_per_level": [
+        {
+          "type": "run_modifier",
+          "key": "honing_kit",
+          "value": 1
+        }
+      ],
+      "_category": "forge",
+      "_kind": "Option",
+      "_desc": "Swapping weapons carries over up to 1 upgrade tier.",
+      "_vendor": "brenna"
+    },
+    {
+      "id": "lucky_nail",
+      "name": "Lucky Nail",
+      "max_level": 1,
+      "cost_embers": [
+        130
+      ],
+      "effects_per_level": [
+        {
+          "type": "run_modifier",
+          "key": "lucky_nail",
+          "value": 1
+        }
+      ],
+      "_category": "forge",
+      "_kind": "Dice",
+      "_desc": "Once per act, spending your last Luck token rolls a d20; on 15 or more it returns.",
+      "_vendor": "brenna",
+      "_unlock": [
+        {
+          "flag": "stats.luck_spent",
+          "op": ">=",
+          "value": 10
+        }
+      ]
+    },
+    {
+      "id": "tinkers_tongs",
+      "name": "Tinker's Tongs",
+      "max_level": 1,
+      "cost_embers": [
+        150
+      ],
+      "effects_per_level": [
+        {
+          "type": "run_modifier",
+          "key": "relic_reroll",
+          "value": 1
+        }
+      ],
+      "_category": "forge",
+      "_kind": "Option",
+      "_desc": "Once per run, reroll one Elite or Treasure relic offer.",
+      "_vendor": "brenna"
+    },
+    {
+      "id": "smiths_mark",
+      "name": "Smith's Mark",
+      "max_level": 1,
+      "cost_embers": [
+        180
+      ],
+      "effects_per_level": [
+        {
+          "type": "run_modifier",
+          "key": "elite_relic_choice",
+          "value": 1
+        }
+      ],
+      "_category": "forge",
+      "_kind": "Option",
+      "_desc": "Elite relic rewards offer a choice of 2.",
+      "_vendor": "brenna",
+      "_unlock": [
+        {
+          "flag": "stats.elites_act3",
+          "op": ">=",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "brennas_masterwork",
+      "name": "Brenna's Masterwork",
+      "max_level": 1,
+      "cost_embers": [
+        250
+      ],
+      "effects_per_level": [
+        {
+          "type": "run_modifier",
+          "key": "found_weapon_tier",
+          "value": 1
+        }
+      ],
+      "_category": "forge",
+      "_kind": "Raw power",
+      "_desc": "Weapons found in runs arrive 1 tier higher.",
+      "_vendor": "brenna",
+      "_requires_all": [
+        "honing_kit"
+      ]
+    },
+    {
+      "id": "warhammer",
+      "name": "Warhammer",
+      "max_level": 1,
+      "cost_embers": [
+        50
+      ],
+      "effects_per_level": [
+        {
+          "type": "unlock",
+          "category": "weapons",
+          "item": "warhammer"
+        }
+      ],
+      "_category": "weapon",
+      "_kind": "Weapon",
+      "_desc": "Heavy, slow, staggers elites. Scales with Might.",
+      "_vendor": "brenna"
+    },
+    {
+      "id": "twin_daggers",
+      "name": "Twin Daggers",
+      "max_level": 1,
+      "cost_embers": [
+        75
+      ],
+      "effects_per_level": [
+        {
+          "type": "unlock",
+          "category": "weapons",
+          "item": "twin_daggers"
+        }
+      ],
+      "_category": "weapon",
+      "_kind": "Weapon",
+      "_desc": "Five quick cuts and a wider crit range. Scales with Finesse.",
+      "_vendor": "brenna",
+      "_unlock": [
+        {
+          "flag": "stats.crits_total",
+          "op": ">=",
+          "value": 25
+        }
+      ]
+    },
+    {
+      "id": "spear",
+      "name": "Spear",
+      "max_level": 1,
+      "cost_embers": [
+        100
+      ],
+      "effects_per_level": [
+        {
+          "type": "unlock",
+          "category": "weapons",
+          "item": "spear"
+        }
+      ],
+      "_category": "weapon",
+      "_kind": "Weapon",
+      "_desc": "Long reach and a pogo strike. Finesse and Might.",
+      "_vendor": "brenna",
+      "_unlock": [
+        {
+          "flag": "act_reached_max",
+          "op": ">=",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "oak_staff",
+      "name": "Oak Staff",
+      "max_level": 1,
+      "cost_embers": [
+        100
+      ],
+      "effects_per_level": [
+        {
+          "type": "unlock",
+          "category": "weapons",
+          "item": "oak_staff"
+        }
+      ],
+      "_category": "weapon",
+      "_kind": "Weapon",
+      "_desc": "Channels spells; melee hits restore mana. Scales with Wits.",
+      "_vendor": "brenna",
+      "_unlock": [
+        {
+          "flag": "stats.spells_cast",
+          "op": ">=",
+          "value": 20
+        }
+      ]
+    },
+    {
+      "id": "ysoldes_blessing",
+      "name": "Ysolde's Blessing",
+      "max_level": 2,
+      "cost_embers": [
+        100,
+        200
+      ],
+      "effects_per_level": [],
+      "_category": "blessing",
+      "_kind": "Dice",
+      "_desc": "+1 to every Fortune Roll per rank.",
+      "_vendor": "ysolde",
+      "_unlock_levels": [
+        [
+          {
+            "flag": "runs_started",
+            "op": ">=",
+            "value": 5
+          }
+        ],
+        [
+          {
+            "flag": "hands_won",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      ]
+    },
+    {
+      "id": "rehung_sign",
+      "name": "Re-hung Sign",
+      "max_level": 1,
+      "cost_embers": [
+        50
+      ],
+      "effects_per_level": [
+        {
+          "type": "unlock",
+          "category": "renovations",
+          "item": "rehung_sign"
+        }
+      ],
+      "_category": "renovation",
+      "_kind": "Cosmetic",
+      "_desc": "The sign over the door hangs straight again.",
+      "_vendor": "brenna"
+    },
+    {
+      "id": "fresh_rushes",
+      "name": "Fresh Rushes",
+      "max_level": 1,
+      "cost_embers": [
+        75
+      ],
+      "effects_per_level": [
+        {
+          "type": "unlock",
+          "category": "renovations",
+          "item": "fresh_rushes"
+        }
+      ],
+      "_category": "renovation",
+      "_kind": "Cosmetic",
+      "_desc": "Sweet rushes on the floor. Mara pretends not to notice.",
+      "_vendor": "brenna"
+    },
+    {
+      "id": "tobins_stage",
+      "name": "Tobin's Little Stage",
+      "max_level": 1,
+      "cost_embers": [
+        100
+      ],
+      "effects_per_level": [
+        {
+          "type": "unlock",
+          "category": "renovations",
+          "item": "tobins_stage"
+        }
+      ],
+      "_category": "renovation",
+      "_kind": "Cosmetic",
+      "_desc": "A low stage by the hearth, for when the songs come back.",
+      "_vendor": "brenna"
+    },
+    {
+      "id": "dice_table_cloth",
+      "name": "New Dice Table Cloth",
+      "max_level": 1,
+      "cost_embers": [
+        125
+      ],
+      "effects_per_level": [
+        {
+          "type": "unlock",
+          "category": "renovations",
+          "item": "dice_table_cloth"
+        }
+      ],
+      "_category": "renovation",
+      "_kind": "Cosmetic",
+      "_desc": "Green baize for Ysolde's table.",
+      "_vendor": "brenna"
+    },
+    {
+      "id": "second_anvil",
+      "name": "Brenna's Second Anvil",
+      "max_level": 1,
+      "cost_embers": [
+        150
+      ],
+      "effects_per_level": [
+        {
+          "type": "unlock",
+          "category": "renovations",
+          "item": "second_anvil"
+        }
+      ],
+      "_category": "renovation",
+      "_kind": "Cosmetic",
+      "_desc": "Room for two at the forge.",
+      "_vendor": "brenna"
+    },
+    {
+      "id": "snug_lanterns",
+      "name": "Lanterns for the Snug",
+      "max_level": 1,
+      "cost_embers": [
+        175
+      ],
+      "effects_per_level": [
+        {
+          "type": "unlock",
+          "category": "renovations",
+          "item": "snug_lanterns"
+        }
+      ],
+      "_category": "renovation",
+      "_kind": "Cosmetic",
+      "_desc": "Warm light in the back corner.",
+      "_vendor": "brenna"
+    },
+    {
+      "id": "stained_glass",
+      "name": "Stained-glass Window",
+      "max_level": 1,
+      "cost_embers": [
+        225
+      ],
+      "effects_per_level": [
+        {
+          "type": "unlock",
+          "category": "renovations",
+          "item": "stained_glass"
+        }
+      ],
+      "_category": "renovation",
+      "_kind": "Cosmetic",
+      "_desc": "Coloured light, even in the rain.",
+      "_vendor": "brenna"
+    },
+    {
+      "id": "founders_portrait",
+      "name": "The Founder's Portrait Restored",
+      "max_level": 1,
+      "cost_embers": [
+        300
+      ],
+      "effects_per_level": [
+        {
+          "type": "unlock",
+          "category": "renovations",
+          "item": "founders_portrait"
+        }
+      ],
+      "_category": "renovation",
+      "_kind": "Cosmetic",
+      "_desc": "Edric Vell, cleaned of sixty years of smoke.",
+      "_vendor": "brenna"
+    }
+  ]
 }

@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "dialogue": [
+    {
+      "speaker_id": "ending",
+      "name": "Last Orders",
+      "portrait": "res://assets/art/portraits/mara.png",
+      "_comment": "dialogue-and-story.md Endings. Not spoken lines: narration for the ending scene. _focus is the station the camera rests on; the first eligible line per patron in file order plays (EndingScript).",
+      "lines": [
+        {
+          "id": "base_call",
+          "text": "Mara sets down her cloth and rings the bell over the bar. \"Time, all of you. Last orders.\"",
+          "priority": 1,
+          "conditions": [],
+          "once": false,
+          "effects": [],
+          "_focus": "mara"
+        },
+        {
+          "id": "base_bell",
+          "text": "The bell rings once, and stops. For the first time in sixty years, nothing starts again.",
+          "priority": 1,
+          "conditions": [],
+          "once": false,
+          "effects": [],
+          "_focus": "mara"
+        },
+        {
+          "id": "base_dawn",
+          "text": "Someone opens the front door. Grey light, then gold, comes in across the floorboards. The rain has stopped.",
+          "priority": 1,
+          "conditions": [],
+          "once": false,
+          "effects": [],
+          "_focus": "front_door"
+        },
+        {
+          "id": "tobin_sings",
+          "text": "Old Tobin climbs onto his chair and sings the whole song, out loud, badly and happily. Nobody asks him to stop.",
+          "priority": 1,
+          "conditions": [],
+          "once": false,
+          "effects": [],
+          "_focus": "tobin"
+        },
+        {
+          "id": "mara_closed",
+          "text": "Mara turns the sign on the door to Closed. Then she feeds Edric's deed to the hearth, one corner at a time, and watches it go.",
+          "priority": 1,
+          "conditions": [
+            {
+              "flag": "mara_truth",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": false,
+          "effects": [],
+          "_focus": "mara"
+        },
+        {
+          "id": "mara_glass",
+          "text": "Mara polishes one glass until it squeaks, and does not look at the door.",
+          "priority": 1,
+          "conditions": [],
+          "once": false,
+          "effects": [],
+          "_focus": "mara"
+        },
+        {
+          "id": "brenna_banked",
+          "text": "Hal and Brenna bank the forge together: two beats and a rest, the way their father taught them.",
+          "priority": 1,
+          "conditions": [
+            {
+              "flag": "brenna_brother_found",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": false,
+          "effects": [],
+          "_focus": "brenna"
+        },
+        {
+          "id": "brenna_alone",
+          "text": "Brenna's hammer rings alone in the morning. She leaves the lantern lit, just in case.",
+          "priority": 1,
+          "conditions": [],
+          "once": false,
+          "effects": [],
+          "_focus": "brenna"
+        },
+        {
+          "id": "ysolde_daylight",
+          "text": "Ysolde leaves her dice on the velvet, every one showing twenty, and walks out into the daylight without looking back.",
+          "priority": 1,
+          "conditions": [
+            {
+              "flag": "ysolde_truth",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": false,
+          "effects": [],
+          "_focus": "ysolde"
+        },
+        {
+          "id": "ysolde_gone",
+          "text": "Ysolde's table is simply empty. Nobody saw her leave.",
+          "priority": 1,
+          "conditions": [],
+          "once": false,
+          "effects": [],
+          "_focus": "ysolde"
+        },
+        {
+          "id": "pip_grown",
+          "text": "Pip measures himself against the door frame with a stub of chalk. He has grown. A hair. He is delighted.",
+          "priority": 1,
+          "conditions": [
+            {
+              "flag": "pip_ally",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": false,
+          "effects": [],
+          "_focus": "pip"
+        },
+        {
+          "id": "pip_sweeps",
+          "text": "Pip sweeps up, humming, and does not notice the sun.",
+          "priority": 1,
+          "conditions": [],
+          "once": false,
+          "effects": [],
+          "_focus": "pip"
+        },
+        {
+          "id": "full_house",
+          "text": "Breakfast at the Hollow Flagon: every chair taken, bread on the table, and the door wide open behind them.",
+          "priority": 1,
+          "conditions": [],
+          "once": false,
+          "effects": [],
+          "_focus": "tobin"
+        }
+      ]
+    }
+  ]
+}

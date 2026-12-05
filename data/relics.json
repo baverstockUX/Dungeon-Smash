@@ -1,4 +1,699 @@
 {
   "schema_version": 1,
-  "relics": []
+  "_comment": "weapons-and-relics.md: 21 relics, 3 boss relics (rarity boss), 8 Tale relics (tag tale_only). Effects use build_modifier and build_hook (src/run/build/build_effects.gd).",
+  "relics": [
+    {
+      "id": "chipped_whetstone",
+      "name": "Chipped Whetstone",
+      "rarity": "common",
+      "description": "+10% melee damage.",
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "melee_damage_pct",
+          "value": 0.1
+        }
+      ],
+      "tags": [],
+      "pool_weight": 10
+    },
+    {
+      "id": "tavern_tankard",
+      "name": "Tavern Tankard",
+      "rarity": "common",
+      "description": "+15 max HP. Entering a Hearth heals 10 HP.",
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "max_hp",
+          "value": 15
+        },
+        {
+          "type": "build_hook",
+          "on": "on_node_entered",
+          "action": "heal",
+          "amount": 10,
+          "node_types": [
+            "hearth"
+          ]
+        }
+      ],
+      "tags": [],
+      "pool_weight": 10
+    },
+    {
+      "id": "bent_copper_penny",
+      "name": "Bent Copper Penny",
+      "rarity": "common",
+      "description": "Gain 1 Luck now. At the start of each act, if you hold no Luck, gain 1.",
+      "effects": [
+        {
+          "type": "build_hook",
+          "on": "on_pickup",
+          "action": "luck",
+          "amount": 1
+        },
+        {
+          "type": "build_hook",
+          "on": "on_act_started",
+          "action": "luck",
+          "amount": 1,
+          "if_luck_at_most": 0
+        }
+      ],
+      "tags": [
+        "dice"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "steady_grip",
+      "name": "Steady Grip",
+      "rarity": "common",
+      "description": "Fumbles deal full damage (still no knockback).",
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "fumble_full_damage",
+          "value": 1
+        }
+      ],
+      "tags": [
+        "dice"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "cellar_lantern",
+      "name": "Cellar Lantern",
+      "rarity": "common",
+      "description": "+2 on saves against traps. Trap tells start 0.5 s earlier.",
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "save_bonus",
+          "value": 2,
+          "stat": "trap"
+        },
+        {
+          "type": "build_modifier",
+          "key": "trap_telegraph_s",
+          "value": 0.5
+        }
+      ],
+      "tags": [
+        "dice"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "silver_tongue_lozenge",
+      "name": "Silver Tongue Lozenge",
+      "rarity": "common",
+      "description": "+2 on Charm checks.",
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "check_bonus",
+          "value": 2,
+          "stat": "charm"
+        }
+      ],
+      "tags": [
+        "dice"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "iron_knuckles",
+      "name": "Iron Knuckles",
+      "rarity": "common",
+      "description": "+2 on Might checks. Heavy attacks deal 10% more damage.",
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "check_bonus",
+          "value": 2,
+          "stat": "might"
+        },
+        {
+          "type": "build_modifier",
+          "key": "heavy_damage_pct",
+          "value": 0.1
+        }
+      ],
+      "tags": [
+        "dice"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "scholars_spectacles",
+      "name": "Scholar's Spectacles",
+      "rarity": "common",
+      "description": "+2 on Wits checks. +15 max mana.",
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "check_bonus",
+          "value": 2,
+          "stat": "wits"
+        },
+        {
+          "type": "build_modifier",
+          "key": "max_mana",
+          "value": 15
+        }
+      ],
+      "tags": [
+        "dice"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "soft_soled_boots",
+      "name": "Soft-soled Boots",
+      "rarity": "common",
+      "description": "+2 on Finesse checks. Roll and dash cooldown 0.05 s shorter.",
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "check_bonus",
+          "value": 2,
+          "stat": "finesse"
+        },
+        {
+          "type": "build_modifier",
+          "key": "dash_cooldown_s",
+          "value": -0.05
+        }
+      ],
+      "tags": [
+        "dice"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "leaky_coin_purse",
+      "name": "Leaky Coin Purse",
+      "rarity": "common",
+      "description": "+20% gold from enemies and room purses.",
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "gold_enemy_pct",
+          "value": 0.2
+        }
+      ],
+      "tags": [],
+      "pool_weight": 10
+    },
+    {
+      "id": "gamblers_thumb_ring",
+      "name": "Gambler's Thumb Ring",
+      "rarity": "uncommon",
+      "description": "Crit range +1.",
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "crit_range",
+          "value": 1
+        }
+      ],
+      "tags": [
+        "dice"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "weighted_die",
+      "name": "Weighted Die",
+      "rarity": "uncommon",
+      "description": "Once per room, your first natural 1 on an attack is rerolled. The reroll stands.",
+      "effects": [
+        {
+          "type": "build_hook",
+          "on": "on_attack_roll",
+          "action": "reroll",
+          "natural": 1,
+          "limit": "room"
+        }
+      ],
+      "tags": [
+        "dice"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "dicers_glove",
+      "name": "Dicer's Glove",
+      "rarity": "uncommon",
+      "description": "Advantage on Finesse checks and Finesse saves.",
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "check_advantage",
+          "value": 1,
+          "stat": "finesse"
+        },
+        {
+          "type": "build_modifier",
+          "key": "save_advantage",
+          "value": 1,
+          "stat": "finesse"
+        }
+      ],
+      "tags": [
+        "dice"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "wine_stained_kerchief",
+      "name": "Wine-Stained Kerchief",
+      "rarity": "uncommon",
+      "description": "Each critical hit heals 3 HP (up to 15 HP per room).",
+      "effects": [
+        {
+          "type": "build_hook",
+          "on": "on_crit",
+          "action": "heal",
+          "amount": 3,
+          "cap": 15
+        }
+      ],
+      "tags": [
+        "dice"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "snake_eyes_charm",
+      "name": "Snake Eyes Charm",
+      "rarity": "uncommon",
+      "description": "A fumble bursts for 20 + 2 per level damage to enemies within 96 px.",
+      "effects": [
+        {
+          "type": "build_hook",
+          "on": "on_fumble",
+          "action": "burst",
+          "amount": 20,
+          "per_level": 2,
+          "radius": 96
+        }
+      ],
+      "tags": [
+        "dice"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "merchants_ledger_page",
+      "name": "Merchant's Ledger Page",
+      "rarity": "uncommon",
+      "description": "Merchant prices 10% lower. +2 on haggle checks.",
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "price_pct",
+          "value": -0.1
+        },
+        {
+          "type": "build_modifier",
+          "key": "haggle_bonus",
+          "value": 2
+        }
+      ],
+      "tags": [
+        "dice"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "bottomless_flask",
+      "name": "Bottomless Flask",
+      "rarity": "uncommon",
+      "description": "Spells cost 25% less mana.",
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "spell_cost_pct",
+          "value": 0.25
+        }
+      ],
+      "tags": [],
+      "pool_weight": 10
+    },
+    {
+      "id": "croupiers_marked_card",
+      "name": "Croupier's Marked Card",
+      "rarity": "rare",
+      "description": "A natural 19 counts as a natural 20 on attacks, checks and saves.",
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "crit_range",
+          "value": 1
+        },
+        {
+          "type": "build_modifier",
+          "key": "natural_19_success",
+          "value": 1
+        }
+      ],
+      "tags": [
+        "dice"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "twin_faced_coin",
+      "name": "Twin-Faced Coin",
+      "rarity": "rare",
+      "description": "Advantage on all event skill checks. Disadvantage on all saving throws.",
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "check_advantage",
+          "value": 1,
+          "stat": "all"
+        },
+        {
+          "type": "build_modifier",
+          "key": "save_disadvantage",
+          "value": 1,
+          "stat": "all"
+        }
+      ],
+      "tags": [
+        "dice"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "heart_of_the_hearth",
+      "name": "Heart of the Hearth",
+      "rarity": "rare",
+      "description": "Once per run, a killing blow leaves you at 1 HP, then heals 30% of max HP.",
+      "effects": [
+        {
+          "type": "build_hook",
+          "on": "on_lethal",
+          "action": "survive",
+          "amount": 1,
+          "heal_pct": 0.3,
+          "limit": "run",
+          "inert_after": true
+        }
+      ],
+      "tags": [],
+      "pool_weight": 10
+    },
+    {
+      "id": "rattling_cup",
+      "name": "Rattling Cup",
+      "rarity": "rare",
+      "description": "Every 6 critical hits grant 1 Luck (max 3 held).",
+      "effects": [
+        {
+          "type": "build_hook",
+          "on": "on_crit",
+          "action": "luck",
+          "amount": 1,
+          "every": 6
+        }
+      ],
+      "tags": [
+        "dice"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "the_loaded_die",
+      "name": "The Loaded Die",
+      "rarity": "boss",
+      "description": "Crit range +2. Your attacks fumble on a natural 1 or 2.",
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "crit_range",
+          "value": 2
+        },
+        {
+          "type": "build_modifier",
+          "key": "fumble_range",
+          "value": 1
+        }
+      ],
+      "tags": [
+        "dice",
+        "boss"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "choir_tuning_fork",
+      "name": "Choir Tuning Fork",
+      "rarity": "boss",
+      "description": "Advantage on every skill check and saving throw. Max HP 20% lower.",
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "check_advantage",
+          "value": 1,
+          "stat": "all"
+        },
+        {
+          "type": "build_modifier",
+          "key": "save_advantage",
+          "value": 1,
+          "stat": "all"
+        },
+        {
+          "type": "build_modifier",
+          "key": "max_hp_pct",
+          "value": -0.2
+        }
+      ],
+      "tags": [
+        "dice",
+        "boss"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "debtors_golden_chain",
+      "name": "Debtor's Golden Chain",
+      "rarity": "boss",
+      "description": "At the start of each act, Luck refills to 3. Merchant prices 25% higher.",
+      "effects": [
+        {
+          "type": "build_hook",
+          "on": "on_act_started",
+          "action": "luck_refill"
+        },
+        {
+          "type": "build_modifier",
+          "key": "price_pct",
+          "value": 0.25
+        }
+      ],
+      "tags": [
+        "dice",
+        "boss"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "gnawed_crown",
+      "name": "The Gnawed Crown",
+      "rarity": "uncommon",
+      "description": "Gain 1 Luck now. Rats deal 25% less damage to you.",
+      "effects": [
+        {
+          "type": "build_hook",
+          "on": "on_pickup",
+          "action": "luck",
+          "amount": 1
+        },
+        {
+          "type": "build_modifier",
+          "key": "damage_taken_pct",
+          "value": -0.25,
+          "tag": "rat"
+        }
+      ],
+      "tags": [
+        "tale_only",
+        "dice"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "drowned_hymnal",
+      "name": "Drowned Hymnal",
+      "rarity": "common",
+      "description": "+1 on Wits checks. +10% spell power.",
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "check_bonus",
+          "value": 1,
+          "stat": "wits"
+        },
+        {
+          "type": "build_modifier",
+          "key": "spell_power",
+          "value": 0.1
+        }
+      ],
+      "tags": [
+        "tale_only",
+        "dice"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "receipt_in_full",
+      "name": "Receipt in Full",
+      "rarity": "common",
+      "description": "Merchant prices 10% lower.",
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "price_pct",
+          "value": -0.1
+        }
+      ],
+      "tags": [
+        "tale_only"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "collectors_ledger",
+      "name": "Collector's Ledger",
+      "rarity": "uncommon",
+      "description": "+20% gold from every source.",
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "gold_pct",
+          "value": 0.2
+        }
+      ],
+      "tags": [
+        "tale_only"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "ember_vow",
+      "name": "Ember Vow",
+      "rarity": "rare",
+      "description": "Crits set enemies burning (3 per second for 3 s). Crit range +1 against burning enemies.",
+      "effects": [
+        {
+          "type": "build_hook",
+          "on": "on_crit",
+          "action": "burn",
+          "amount": 3,
+          "duration_s": 3.0
+        },
+        {
+          "type": "build_modifier",
+          "key": "crit_range_vs_burning",
+          "value": 1
+        }
+      ],
+      "tags": [
+        "tale_only",
+        "dice"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "hals_lantern",
+      "name": "Hal's Lantern",
+      "rarity": "rare",
+      "description": "Hearth Rest heals 45% and gives 1 Luck. The act transition heals 40%.",
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "hearth_rest_pct",
+          "value": 0.45
+        },
+        {
+          "type": "build_modifier",
+          "key": "hearth_rest_luck",
+          "value": 1
+        },
+        {
+          "type": "build_modifier",
+          "key": "act_transition_heal_pct",
+          "value": 0.4
+        }
+      ],
+      "tags": [
+        "tale_only"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "ysoldes_shaved_die",
+      "name": "Ysolde's Shaved Die",
+      "rarity": "rare",
+      "description": "Once per act, your first natural 1 on a check or save counts as a 10.",
+      "effects": [
+        {
+          "type": "build_hook",
+          "on": "on_check_roll",
+          "action": "natural_as",
+          "natural": 1,
+          "amount": 10,
+          "limit": "act",
+          "group": "shaved_die"
+        },
+        {
+          "type": "build_hook",
+          "on": "on_save_roll",
+          "action": "natural_as",
+          "natural": 1,
+          "amount": 10,
+          "limit": "act",
+          "group": "shaved_die"
+        }
+      ],
+      "tags": [
+        "tale_only",
+        "dice"
+      ],
+      "pool_weight": 10
+    },
+    {
+      "id": "edrics_signet",
+      "name": "Edric's Signet",
+      "rarity": "uncommon",
+      "description": "+2 on Charm checks and Charm saves.",
+      "effects": [
+        {
+          "type": "build_modifier",
+          "key": "check_bonus",
+          "value": 2,
+          "stat": "charm"
+        },
+        {
+          "type": "build_modifier",
+          "key": "save_bonus",
+          "value": 2,
+          "stat": "charm"
+        }
+      ],
+      "tags": [
+        "tale_only",
+        "dice"
+      ],
+      "pool_weight": 10
+    }
+  ]
 }

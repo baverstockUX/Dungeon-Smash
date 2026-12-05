@@ -1,4 +1,490 @@
 {
   "schema_version": 1,
-  "tales": []
+  "tales": [
+    {
+      "id": "missing_brewer",
+      "name": "The Missing Brewer",
+      "ledger_text": "Wendel Brack, who brews the Flagon's ale, went below at dusk to tap a new cask. His stool has been empty ever since.",
+      "unlock": [],
+      "run_effects": [],
+      "boss_overrides": {},
+      "extra_event_ids": [],
+      "room_tags": [],
+      "completion": [
+        {
+          "flag": "tale_progress.wendel_rescued",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "flag": "tale_progress.hearth_a1_r7",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "completion_flag": "tale_completed.missing_brewer",
+      "_changes": [
+        "Act 1, row 2: find Wendel behind the barrels",
+        "Reach the Act 1 row 7 Hearth with him"
+      ],
+      "_reward_relic": "cask_of_healing_ale",
+      "_reward_text": "Cask of Healing Ale: 3 draughts of 20 HP",
+      "_boss_line": "Come for the brewer? Too late. Or too early. Down here it's the same thing.",
+      "_planned_boss_overrides": {},
+      "_planned_events": {
+        "brewer_barrels": {
+          "act": 1,
+          "rows": [
+            2,
+            2
+          ]
+        }
+      },
+      "_pinned": false,
+      "_requires_act": 1,
+      "_base_weight": 10,
+      "_on_complete": [],
+      "_on_first_complete": [
+        {
+          "type": "add_story_flag",
+          "flag": "brenna_clues",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "rat_court",
+      "name": "The Rat Court's Wager",
+      "ledger_text": "The cellar rats have crowned a king and wagered the House they can hold the Cellars.",
+      "unlock": [
+        {
+          "flag": "runs_started",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "run_effects": [],
+      "boss_overrides": {},
+      "extra_event_ids": [],
+      "room_tags": [],
+      "completion": [
+        {
+          "flag": "tale_progress.boss_rat_king",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "completion_flag": "tale_completed.rat_court",
+      "_changes": [
+        "Twice the Rat Swarms in Act 1",
+        "The Rat King replaces the Cellar Warden",
+        "An audience with the court"
+      ],
+      "_reward_relic": "gnawed_crown",
+      "_reward_text": "The Gnawed Crown: +1 Luck, rats deal 25% less damage",
+      "_boss_line": "Kneel, big thing. The court is in session, and you are the evidence.",
+      "_planned_boss_overrides": {
+        "act1": "rat_king"
+      },
+      "_planned_events": {
+        "rat_court_audience": {
+          "act": 1,
+          "rows": [
+            3,
+            5
+          ]
+        }
+      },
+      "_pinned": false,
+      "_requires_act": 1,
+      "_base_weight": 10,
+      "_on_complete": [],
+      "_on_first_complete": [],
+      "_enemy_weight_mult": {
+        "rat_swarm": 2.0
+      }
+    },
+    {
+      "id": "debt_called_in",
+      "name": "A Debt Called In",
+      "ledger_text": "Someone in the Flagon owes the House. Tonight the House sends its Debt Collector, and it has decided the debt is yours.",
+      "unlock": [
+        {
+          "flag": "runs_started",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "run_effects": [
+        {
+          "type": "start_gold",
+          "amount": 100
+        }
+      ],
+      "boss_overrides": {},
+      "extra_event_ids": [],
+      "room_tags": [],
+      "completion": [
+        {
+          "any": [
+            {
+              "flag": "tale_progress.debt_settled",
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "flag": "tale_progress.debt_fought",
+              "op": ">=",
+              "value": 1
+            }
+          ]
+        }
+      ],
+      "completion_flag": "tale_completed.debt_called_in",
+      "_changes": [
+        "Start with 100 gold",
+        "The Collector ambushes you in Acts 1 and 2",
+        "Settle for 150 gold at any Merchant"
+      ],
+      "_reward_relic": "receipt_in_full",
+      "_reward_text": "Receipt in Full or the Collector's Ledger",
+      "_boss_line": "The Collector's been asking after you. I said I'd keep you warm for him.",
+      "_planned_boss_overrides": {},
+      "_planned_events": {
+        "collectors_notice": {
+          "act": 1,
+          "rows": [
+            2,
+            4
+          ]
+        }
+      },
+      "_pinned": false,
+      "_requires_act": 1,
+      "_base_weight": 10,
+      "_on_complete": [],
+      "_on_first_complete": [],
+      "_debt": {
+        "amount": 150,
+        "haggle_cut": 50,
+        "collector_scale": [
+          0.5,
+          0.75
+        ]
+      }
+    },
+    {
+      "id": "drowned_choir",
+      "name": "The Drowned Choir",
+      "ledger_text": "Singing rises through the drains. The drowned have formed a choir, and the verse they sing is the one stolen from Tobin.",
+      "unlock": [
+        {
+          "flag": "act_reached_max",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "run_effects": [],
+      "boss_overrides": {},
+      "extra_event_ids": [],
+      "room_tags": [],
+      "completion": [
+        {
+          "flag": "tale_progress.boss_drowned_choirmaster",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "completion_flag": "tale_completed.drowned_choir",
+      "_changes": [
+        "Act 2 events become songs (Wits checks)",
+        "More Choir Wisps",
+        "The Hollow Cantor leads the first Act 2 Elite"
+      ],
+      "_reward_relic": "drowned_hymnal",
+      "_reward_text": "Drowned Hymnal: +1 Wits checks, +10% spell power",
+      "_boss_line": "One voice is missing from our verse. Yours will do.",
+      "_planned_boss_overrides": {},
+      "_planned_events": {
+        "song_drowned_hymn": {
+          "act": 2,
+          "rows": [
+            2,
+            4
+          ]
+        }
+      },
+      "_pinned": false,
+      "_requires_act": 2,
+      "_base_weight": 10,
+      "_on_complete": [],
+      "_on_first_complete": [
+        {
+          "type": "add_story_flag",
+          "flag": "brenna_clues",
+          "amount": 1
+        }
+      ],
+      "_enemy_weight_mult": {
+        "choir_wisp": 1.5
+      },
+      "_event_pool": {
+        "act2": "song"
+      },
+      "_elite_overrides": {
+        "act2_first": "hollow_cantor"
+      }
+    },
+    {
+      "id": "ember_wedding",
+      "name": "The Ember Wedding",
+      "ledger_text": "Sixty years ago a wedding party went down for the good wine. The bride wagered her ring to win back her groom, and lost. The party has been burning ever since.",
+      "unlock": [
+        {
+          "flag": "tales_completed_total",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "run_effects": [],
+      "boss_overrides": {},
+      "extra_event_ids": [],
+      "room_tags": [
+        "ember"
+      ],
+      "completion": [
+        {
+          "flag": "tale_progress.bride_rescued",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "flag": "tale_progress.groom_rescued",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "flag": "tale_progress.hearth_a2_r7",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "completion_flag": "tale_completed.ember_wedding",
+      "_changes": [
+        "Fire-themed rooms in Acts 1 and 2",
+        "Cinder Guests replace Cellar Grunts",
+        "Rescue the bride and the groom"
+      ],
+      "_reward_relic": "ember_vow",
+      "_reward_text": "Ember Vow: crits set enemies burning",
+      "_boss_line": "Uninvited guest. There's always one.",
+      "_planned_boss_overrides": {},
+      "_planned_events": {
+        "brides_ring": {
+          "act": 1,
+          "rows": [
+            3,
+            6
+          ]
+        },
+        "grooms_toast": {
+          "act": 2,
+          "rows": [
+            2,
+            5
+          ]
+        }
+      },
+      "_pinned": false,
+      "_requires_act": 2,
+      "_base_weight": 10,
+      "_on_complete": [],
+      "_on_first_complete": [],
+      "_enemy_swaps": {
+        "cellar_grunt": "cinder_guest"
+      }
+    },
+    {
+      "id": "coalhand_lantern",
+      "name": "The Coalhand Lantern",
+      "ledger_text": "A lantern burns in the deepest pool of the cistern. Hal Coalhand wagered the House for a way out for his sister, lost, and became its Lantern-Keeper.",
+      "unlock": [
+        {
+          "flag": "brenna_clues",
+          "op": ">=",
+          "value": 2
+        },
+        {
+          "flag": "hands_won",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "run_effects": [],
+      "boss_overrides": {},
+      "extra_event_ids": [],
+      "room_tags": [],
+      "completion": [
+        {
+          "flag": "tale_progress.boss_lantern_keeper",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "completion_flag": "tale_completed.coalhand_lantern",
+      "_changes": [
+        "The Lantern-Keeper replaces the Act 2 boss",
+        "Read Hal's hammer marks for an edge"
+      ],
+      "_reward_relic": "hals_lantern",
+      "_reward_text": "Hal's Lantern: Hearth rests heal 45% and give 1 Luck",
+      "_boss_line": "Don't. Brenna's waiting, I know. That's why you have to beat me properly.",
+      "_planned_boss_overrides": {
+        "act2": "lantern_keeper"
+      },
+      "_planned_events": {
+        "smiths_mark": {
+          "act": 2,
+          "rows": [
+            2,
+            4
+          ]
+        }
+      },
+      "_pinned": true,
+      "_requires_act": 2,
+      "_base_weight": 10,
+      "_on_complete": [
+        {
+          "type": "set_story_flag",
+          "flag": "brenna_brother_found",
+          "value": true
+        }
+      ],
+      "_on_first_complete": []
+    },
+    {
+      "id": "dealers_shadow",
+      "name": "The Dealer's Shadow",
+      "ledger_text": "Ysolde's shadow does not sit when she sits. Tonight it walks down the cellar stairs ahead of you.",
+      "unlock": [
+        {
+          "flag": "hands_won",
+          "op": ">=",
+          "value": 2
+        }
+      ],
+      "run_effects": [],
+      "boss_overrides": {},
+      "extra_event_ids": [],
+      "room_tags": [],
+      "completion": [
+        {
+          "flag": "tale_progress.dealers_table_resolved",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "flag": "tale_progress.boss_croupiers_champion",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "completion_flag": "tale_completed.dealers_shadow",
+      "_changes": [
+        "Twice the Dice Imps in Act 3",
+        "The Dealer's Table: three checks for Luck"
+      ],
+      "_reward_relic": "ysoldes_shaved_die",
+      "_reward_text": "Ysolde's Shaved Die: the first natural 1 each act counts as 10",
+      "_boss_line": "Your dice-reader sends her regards. She always did deal from the bottom.",
+      "_planned_boss_overrides": {},
+      "_planned_events": {
+        "dealers_table": {
+          "act": 3,
+          "rows": [
+            3,
+            5
+          ]
+        }
+      },
+      "_pinned": true,
+      "_requires_act": 3,
+      "_base_weight": 10,
+      "_on_complete": [
+        {
+          "type": "set_story_flag",
+          "flag": "ysolde_truth",
+          "value": true
+        }
+      ],
+      "_on_first_complete": [],
+      "_enemy_weight_mult": {
+        "dice_imp": 2.0
+      }
+    },
+    {
+      "id": "founders_stake",
+      "name": "The Founder's Stake",
+      "ledger_text": "Edric Vell's deed is in the vault. It is signed twice.",
+      "unlock": [
+        {
+          "flag": "hands_won",
+          "op": ">=",
+          "value": 2
+        },
+        {
+          "flag": "mara_wager_told",
+          "op": "==",
+          "value": true
+        }
+      ],
+      "run_effects": [],
+      "boss_overrides": {},
+      "extra_event_ids": [],
+      "room_tags": [],
+      "completion": [
+        {
+          "flag": "tale_progress.deed_read",
+          "op": ">=",
+          "value": 1
+        },
+        {
+          "flag": "tale_progress.entered_boss_a3",
+          "op": ">=",
+          "value": 1
+        }
+      ],
+      "completion_flag": "tale_completed.founders_stake",
+      "_changes": [
+        "Find Edric's journal in the Cellars",
+        "Read the deed in the Vault"
+      ],
+      "_reward_relic": "edrics_signet",
+      "_reward_text": "Edric's Signet: +2 to Charm checks and saves",
+      "_boss_line": "The Vell girl sent you? Her grandfather sat where you stand. He lost too, eventually.",
+      "_planned_boss_overrides": {},
+      "_planned_events": {
+        "edrics_cellar": {
+          "act": 1,
+          "rows": [
+            2,
+            4
+          ]
+        },
+        "deed_room": {
+          "act": 3,
+          "rows": [
+            4,
+            4
+          ]
+        }
+      },
+      "_pinned": true,
+      "_requires_act": 3,
+      "_base_weight": 10,
+      "_on_complete": [],
+      "_on_first_complete": []
+    }
+  ]
 }

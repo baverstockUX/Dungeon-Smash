@@ -1,0 +1,426 @@
+{
+  "schema_version": 1,
+  "dialogue": [
+    {
+      "speaker_id": "ysolde",
+      "name": "Sister Ysolde",
+      "portrait": "res://assets/art/portraits/ysolde.png",
+      "lines": [
+        {
+          "id": "ysolde_first_visit",
+          "text": "Sit. One die, one throw, before you go down. It doesn't decide the night. It tells the night you're coming.",
+          "priority": 4,
+          "conditions": [
+            {
+              "flag": "runs_started",
+              "op": "==",
+              "value": 0
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "ysolde_first_death",
+          "text": "You died anyway. The dice are honest. They only ever promised a number.",
+          "priority": 4,
+          "conditions": [
+            {
+              "flag": "deaths_total",
+              "op": ">=",
+              "value": 1
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "ysolde_act1_boss",
+          "text": "The Warden's fallen? Then the House has noticed you. Don't look so pleased. Noticing isn't liking.",
+          "priority": 4,
+          "conditions": [
+            {
+              "any": [
+                {
+                  "flag": "bosses_beaten.cellar_warden",
+                  "op": ">=",
+                  "value": 1
+                },
+                {
+                  "flag": "bosses_beaten.rat_king",
+                  "op": ">=",
+                  "value": 1
+                }
+              ]
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "ysolde_pity_beat",
+          "text": "The dice owed you. I keep the account. Two bad nights, and the third leans your way. Call it arithmetic. Call it me.",
+          "priority": 4,
+          "conditions": [
+            {
+              "flag": "pity_triggered_total",
+              "op": ">=",
+              "value": 1
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "ysolde_imps",
+          "text": "Those little ones were mine, once. Dice Imps. I carved the first of them. They bite harder than they look.",
+          "priority": 4,
+          "conditions": [
+            {
+              "flag": "deaths_by_enemy.dice_imp",
+              "op": ">=",
+              "value": 1
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "ysolde_shadow_warn",
+          "text": "There's a new tale in Tobin's book. The Dealer's Shadow. If you see my shadow on the stairs, don't follow it. Please.",
+          "priority": 4,
+          "conditions": [
+            {
+              "flag": "hands_won",
+              "op": ">=",
+              "value": 2
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "ysolde_truth",
+          "text": "So you know. I dealt for the House. Sixty years ago I sat across from Edric. Now I load your dice, gently. Every night.",
+          "priority": 4,
+          "conditions": [
+            {
+              "flag": "ysolde_truth",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "ysolde_final",
+          "text": "I'm leaving the dice on the table. Someone else can read them. I'd like to see what the sun does to my shadow.",
+          "priority": 4,
+          "conditions": [
+            {
+              "flag": "final_hand_won",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "ysolde_pity",
+          "text": "The dice owed you. I keep the account. Don't thank me; thank the arithmetic.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "last_run.pity_applied",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "ysolde_night_two",
+          "text": "Third throw. The die is starting to know your hand. That's not superstition. Bone remembers.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "runs_started",
+              "op": ">=",
+              "value": 2
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "ysolde_night_three",
+          "text": "You blow on them now. Everyone does, by the fourth night. They're not listening, but it's sweet.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "runs_started",
+              "op": ">=",
+              "value": 3
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "ysolde_night_four",
+          "text": "Twenty faces. You've seen most of them by now. The one you haven't seen is the one that's waiting.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "runs_started",
+              "op": ">=",
+              "value": 4
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "ysolde_night_five",
+          "text": "Five nights. Ysolde's rule: by the fifth, you stop asking the dice and start telling them. Try it.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "runs_started",
+              "op": ">=",
+              "value": 5
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "ysolde_back_alive",
+          "text": "You came up the stairs breathing. The dice didn't predict that. I did. Quietly.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "runs_started",
+              "op": ">=",
+              "value": 1
+            },
+            {
+              "flag": "deaths_total",
+              "op": "==",
+              "value": 0
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "ysolde_victory",
+          "text": "A hand won. Somewhere below, a croupier just drew a card it didn't expect. Savour that.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "last_run.result",
+              "op": "==",
+              "value": "victory"
+            }
+          ],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "ysolde_death_imp",
+          "text": "A Dice Imp. They roll for their bite. Next time, roll first.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "last_run.result",
+              "op": "==",
+              "value": "death"
+            },
+            {
+              "flag": "last_run.killer",
+              "op": "==",
+              "value": "dice_imp"
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "ysolde_death_wisp",
+          "text": "A Choir Wisp. A note that forgot its singer. Don't listen to them too closely; they want company.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "last_run.result",
+              "op": "==",
+              "value": "death"
+            },
+            {
+              "flag": "last_run.killer",
+              "op": "==",
+              "value": "choir_wisp"
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "ysolde_death_champion",
+          "text": "The Champion. It cheats with a straight face. So do I. The difference is who I cheat for.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "last_run.result",
+              "op": "==",
+              "value": "death"
+            },
+            {
+              "flag": "last_run.killer",
+              "op": "==",
+              "value": "croupiers_champion"
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "ysolde_token",
+          "text": "You found my token. Keep it. It knows the way back up, even when you don't.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "ysolde_token",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "ysolde_tale_brewer",
+          "text": "The brewer rolled a one at dusk and you rolled him a twenty. That's how luck moves here: hand to hand.",
+          "priority": 2,
+          "conditions": [
+            {
+              "flag": "last_run.tale",
+              "op": "==",
+              "value": "missing_brewer"
+            },
+            {
+              "flag": "last_run.tale_completed",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "ysolde_tale_rats",
+          "text": "Rats keep a court because someone taught them what a court is. Ask yourself who.",
+          "priority": 2,
+          "conditions": [
+            {
+              "flag": "last_run.tale",
+              "op": "==",
+              "value": "rat_court"
+            },
+            {
+              "flag": "last_run.tale_completed",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "ysolde_tale_choir",
+          "text": "They sing in the House's key. I know it. I hummed it once, for someone I'd rather not name.",
+          "priority": 2,
+          "conditions": [
+            {
+              "flag": "last_run.tale",
+              "op": "==",
+              "value": "drowned_choir"
+            },
+            {
+              "flag": "last_run.tale_completed",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "ysolde_tale_debt",
+          "text": "Every debt down there is written in the same hand. I'd know it anywhere. I used to sit across from it.",
+          "priority": 2,
+          "conditions": [
+            {
+              "flag": "last_run.tale",
+              "op": "==",
+              "value": "debt_called_in"
+            },
+            {
+              "flag": "last_run.tale_completed",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "ysolde_tale_wedding",
+          "text": "A bride who wagered her ring and lost. The House always takes the jewellery first.",
+          "priority": 2,
+          "conditions": [
+            {
+              "flag": "last_run.tale",
+              "op": "==",
+              "value": "ember_wedding"
+            },
+            {
+              "flag": "last_run.tale_completed",
+              "op": "==",
+              "value": true
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "ysolde_idle_blow",
+          "text": "Blow on them if you like. They don't mind. They don't listen, either.",
+          "priority": 1,
+          "conditions": [],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "ysolde_idle_faces",
+          "text": "Twenty faces, and every one of them is telling the truth.",
+          "priority": 1,
+          "conditions": [],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "ysolde_idle_candle",
+          "text": "The candle never burns down. I've measured it. Don't tell Mara; she likes to think she buys them.",
+          "priority": 1,
+          "conditions": [],
+          "once": false,
+          "effects": []
+        }
+      ]
+    }
+  ]
+}

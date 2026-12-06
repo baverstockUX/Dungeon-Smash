@@ -1,0 +1,83 @@
+# Runs the gdUnit4 suite (tests/unit and tests/integration) headless on
+# Godot 4.7.2 for every push to main and every pull request (ADR-0010).
+# The job fails on any failing test, parse error, orphan node warning, or an
+# empty run ("No test cases found" exits 0 in gdUnit4, so it is checked).
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.7.2
+
+jobs:
+  gdunit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot-editor
+          key: godot-editor-${{ env.GODOT_VERSION }}-linux-x86_64
+
+      - name: Download Godot (official release)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot-editor && cd ~/godot-editor
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          curl -fsSL --retry 3 -o godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip && rm godot.zip
+          mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" godot
+          chmod +x godot
+
+      - name: Import the project
+        # The 4.7 first import has been seen to segfault (exit 139) in about one
+        # run in six (ADR-0010), so it is retried once.
+        run: |
+          ~/godot-editor/godot --headless --path . --import \
+            || ~/godot-editor/godot --headless --path . --import
+
+      - name: Run the gdUnit4 suite
+        run: |
+          set -o pipefail
+          ~/godot-editor/godot --headless -s -d --remote-debug tcp://127.0.0.1:0 \
+            --path . res://addons/gdUnit4/bin/GdUnitCmdTool.gd \
+            -a res://tests --ignoreHeadlessMode 2>&1 | tee test.log
+          if grep -q "No test cases found" test.log; then
+            echo "::error::gdUnit4 found no test cases"
+            exit 1
+          fi
+
+      - name: No global randomness in src/ (ADR-0004)
+        # Global calls only; methods on an injected RandomNumberGenerator
+        # (rng.randf()) are the sanctioned route and are not matched.
+        run: |
+          if grep -rnE '(^|[^.A-Za-z0-9_])(randi|randf|randomize|randi_range|randf_range|randfn)\(' src/; then
+            echo "::error::Use RngStreams instead of the global random functions"
+            exit 1
+          fi
+
+      - name: Upload the test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gdunit-report
+          path: |
+            reports/
+            test.log
+          if-no-files-found: ignore
+          retention-days: 14

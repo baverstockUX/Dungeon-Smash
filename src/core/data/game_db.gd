@@ -29,6 +29,23 @@ signal reloaded(file: String)
 ## Default data folder.
 const DATA_DIR: String = "res://data"
 
+## Transitional: fields that module data once carried with a leading
+## underscore (unknown to their schema) and that are now declared schema
+## fields under their plain names. After loading, each such field is also
+## exposed under its old "_name" so readers not yet migrated keep working.
+## Remove a type's line once every reader of that type uses the plain name,
+## and delete the table (and [method _alias_legacy_keys]) when it is empty.
+## New code must read the plain names.
+const LEGACY_UNDERSCORE_KEYS: Dictionary[StringName, PackedStringArray] = {
+	&"events": ["tags", "motif", "text_by_tale", "tale_only", "placement", "round"],
+	&"tales": ["changes", "reward_relic", "reward_text", "boss_line", "planned_boss_overrides",
+		"planned_events", "pinned", "requires_act", "base_weight", "on_complete", "on_first_complete",
+		"enemy_weight_mult", "debt", "event_pool", "elite_overrides", "enemy_swaps"],
+	&"forge": ["category", "kind", "desc", "vendor", "requires_any", "unlock", "requires_all", "unlock_levels"],
+	&"fortune": ["id", "desc"],
+	&"dialogue": ["focus", "chain"],
+}
+
 ## Schema table used for validation.
 var schemas: SchemaTable
 ## Effect registry used for validation (null skips effect checks).
@@ -380,6 +397,37 @@ func _apply(result: Dictionary, errs: Array[DataError], fp: String) -> void:
 	_fingerprint = fp
 	_missing_sections_reported.clear()
 	_loaded = true
+	_alias_legacy_keys()
+
+
+func _alias_legacy_keys() -> void:
+	for type_name: StringName in LEGACY_UNDERSCORE_KEYS:
+		var keys: PackedStringArray = LEGACY_UNDERSCORE_KEYS[type_name]
+		if _entries.has(type_name):
+			var by_id: Dictionary = _entries[type_name]
+			for id: Variant in by_id:
+				_alias_in(by_id[id], keys, 0)
+		if _documents.has(type_name):
+			_alias_in(_documents[type_name], keys, 0)
+
+
+## Fortune band ids sit two levels down (document > bands > band); entry
+## fields at most three (entry > options > option). Deeper values are free
+## data and are left alone.
+func _alias_in(value: Variant, keys: PackedStringArray, depth: int) -> void:
+	if depth > 3:
+		return
+	if value is Dictionary:
+		var d: Dictionary = value
+		for k: String in keys:
+			if d.has(k) and not d.has("_" + k):
+				d["_" + k] = d[k]
+		for v: Variant in d.values():
+			if v is Dictionary or v is Array:
+				_alias_in(v, keys, depth + 1)
+	elif value is Array:
+		for v: Variant in value:
+			_alias_in(v, keys, depth + 1)
 
 
 func _read_dir(dir: String, prefix: String, out: Dictionary) -> void:

@@ -46,6 +46,7 @@ func _ready() -> void:
 	_build()
 	_refresh()
 	AudioDirector.play_sfx(&"shop_bell")
+	PauseMenu.attach(self)
 	NodeUiKit.schedule_shot(self)
 	var auto: String = str(NodeUiKit.user_args().get("auto", ""))
 	if OS.is_debug_build() and auto.is_valid_int():

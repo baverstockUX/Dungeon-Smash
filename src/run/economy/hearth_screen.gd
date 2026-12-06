@@ -38,6 +38,7 @@ func _ready() -> void:
 	else:
 		_show_options()
 	AudioDirector.play_sfx(&"fire_crackle")
+	PauseMenu.attach(self)
 	NodeUiKit.schedule_shot(self)
 	var auto: String = str(NodeUiKit.user_args().get("auto", ""))
 	if OS.is_debug_build() and not auto.is_empty():

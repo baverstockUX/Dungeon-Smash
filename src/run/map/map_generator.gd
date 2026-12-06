@@ -87,6 +87,18 @@ func tale_pins(tale: Dictionary, act: int) -> Array[Dictionary]:
 			pinned_ids[str(e["event_id"])] = true
 			if int(e.get("act", 0)) == act:
 				out.append({"event_id": str(e["event_id"]), "row_min": int(e["row_min"]), "row_max": int(e["row_max"])})
+	# The Tale's own events (tales.md "Changes": planned_events with their act
+	# and rows), used only when the event exists in events.json.
+	var planned: Variant = tale.get("planned_events", {})
+	if planned is Dictionary:
+		for id: Variant in planned:
+			var place: Variant = planned[id]
+			if pinned_ids.has(str(id)) or not (place is Dictionary) or not _db.has_entry(&"events", str(id)):
+				continue
+			pinned_ids[str(id)] = true
+			var rows: Array = place.get("rows", [2, 5])
+			if int(place.get("act", 1)) == act and rows.size() >= 2:
+				out.append({"event_id": str(id), "row_min": int(rows[0]), "row_max": int(rows[1])})
 	for id: Variant in tale.get("extra_event_ids", []):
 		if pinned_ids.has(str(id)):
 			continue
@@ -439,7 +451,14 @@ func _apply_overrides(graph: MapGraph, act: int, entry: Dictionary, tale: Dictio
 	var boss: MapNode = graph.boss()
 	var default_boss: String = str(entry.get("default_boss_id", ""))
 	var overrides: Dictionary = tale.get("boss_overrides", {})
-	boss.content["boss_id"] = str(overrides.get(str(act), overrides.get(default_boss, default_boss)))
+	var boss_id: String = str(overrides.get(str(act), overrides.get("act%d" % act, overrides.get(default_boss, default_boss))))
+	# A Tale's planned boss (The Rat King, The Lantern-Keeper) when it exists.
+	var planned: Variant = tale.get("planned_boss_overrides", {})
+	if boss_id == default_boss and planned is Dictionary:
+		var p: String = str(planned.get("act%d" % act, planned.get(str(act), "")))
+		if p != "" and _db.has_entry(&"enemies", p):
+			boss_id = p
+	boss.content["boss_id"] = boss_id
 	for e: Variant in tale.get("run_effects", []):
 		if e is Dictionary and str(e.get("type", "")) == "map_swap_treasure" and int(e.get("act", 0)) == act:
 			for n: MapNode in graph.row_nodes(int(e.get("row", 0))):
@@ -549,6 +568,10 @@ func _tale_event_ids() -> Dictionary:
 		for e: Variant in t.get("run_effects", []):
 			if e is Dictionary and e.has("event_id"):
 				out[str(e["event_id"])] = true
+		var planned: Variant = t.get("planned_events", {})
+		if planned is Dictionary:
+			for id: Variant in planned:
+				out[str(id)] = true
 	return out
 
 

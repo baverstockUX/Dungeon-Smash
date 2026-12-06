@@ -20,6 +20,8 @@ static func schema() -> Dictionary:
 				"once": {"type": "bool"},
 				"effects": {"type": "effects"},
 				"next": {"type": "string", "optional": true, "nullable": true},
+				"focus": {"type": "string", "optional": true},
+				"chain": {"type": "bool", "optional": true},
 				"choices": {"type": "array", "optional": true, "of": {"type": "dict", "fields": {
 					"text": {"type": "string"},
 					"next": {"type": "string"},

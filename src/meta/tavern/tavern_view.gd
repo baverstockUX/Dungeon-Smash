@@ -367,6 +367,10 @@ func _make_player() -> Node2D:
 func _build_ui() -> void:
 	_hud = TavernHud.new()
 	add_child(_hud)
+	# Added before the dialogue box and panels so their own Esc handling
+	# (later siblings see input first) wins while they are open.
+	if not _is_demo():
+		PauseMenu.attach(self)
 	profile.embers_changed.connect(func(total: int) -> void: _hud.set_embers(total))
 	_view = load(DIALOGUE_SCENE).instantiate() as DialogueView
 	_view.chars_per_second = float(db.balance_int("meta", "dialogue.text_speed_cps", 40))

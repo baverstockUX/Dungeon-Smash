@@ -1,0 +1,10 @@
+{"cell":[128,80],"anchor":[64,79],"ink_l":13,
+ "materials":{
+  "hair":{"refs":["301D1B","3C3038","5C3C35","2A2A33"],"ramp":["1C1622","2E2536","463B4F"]},
+  "skin":{"refs":["F0D29C","B79775","926C55"],"ramp":["85502F","B07444","D9A066"],"cuts":[0.2,0.8]},
+  "tunic":{"refs":["4E647C","424B5A","7A8796"],"ramp":["1F3550","2F5470","4C7F94","7FB3B8"],"torso":true},
+  "scarf":{"refs":["EE9C35","C8762B"],"ramp":["B07444","D9A066","F2CF8C"],"cuts":[0.25,0.85]},
+  "leather":{"refs":["7C4732","A15C30"],"ramp":["3A1F1A","5C3324","85502F"]},
+  "steel":{"refs":["C4B5A0","ECDEBF"],"ramp":["6A5E6E","988C94","CBBFB8","F4EDE1"]}
+ },
+ "rim":"F2CF8C","rim_depth":0.4,"rim_mats":["hair","tunic","skin"],"ink_keep_in":["skin"]}

@@ -361,10 +361,16 @@ def figures(mask, w, h, min_area):
         if c["n"] >= top * 0.3:
             continue
         cx = (c["box"][0] + c["box"][2]) / 2
+        cy = (c["box"][1] + c["box"][3]) / 2
 
         def gap(f):
+            # distance from the fragment's centre to the figure's box, in x
+            # and in y: an orb between two rows goes to the figure beside it,
+            # not to the one above whose x span happens to cover it
             b = f["box"]
-            return 0 if b[0] <= cx <= b[2] else min(abs(cx - b[0]), abs(cx - b[2]))
+            gx = 0 if b[0] <= cx <= b[2] else min(abs(cx - b[0]), abs(cx - b[2]))
+            gy = 0 if b[1] <= cy <= b[3] else min(abs(cy - b[1]), abs(cy - b[3]))
+            return gx + gy
         f = min(figs, key=gap)
         b = f["box"]; cb = c["box"]
         f["box"] = [min(b[0], cb[0]), min(b[1], cb[1]), max(b[2], cb[2]), max(b[3], cb[3])]

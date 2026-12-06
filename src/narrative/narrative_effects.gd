@@ -127,6 +127,9 @@ static func _start_max_hp(effect: Dictionary, ctx: EffectContext) -> void:
 	var amount: int = int(effect.get("amount", 0))
 	run.max_hp = maxi(1, run.max_hp + amount)
 	run.hp = clampi(run.hp + amount, 1, run.max_hp)
+	# Kept as a flat bonus so RunFlow's max HP refresh (level ups, relics)
+	# does not undo it (Progression.refresh_max_hp reads max_hp_flat).
+	run.run_stats["max_hp_flat"] = int(run.run_stats.get("max_hp_flat", 0)) + amount
 
 
 static func _start_hp_pct(effect: Dictionary, ctx: EffectContext) -> void:

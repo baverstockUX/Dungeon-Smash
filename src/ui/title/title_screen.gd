@@ -40,6 +40,9 @@ var _t: float = 0.0
 
 func _ready() -> void:
 	UiShell.install(SceneRouter)
+	# A run saved as ended but never concluded (closed during the results
+	# screen) is banked now, exactly once (foundation-api.md 6.5).
+	RunState.flow.credit_if_ended()
 	_ui = GameData.db.balance("ui") if GameData.db != null else {}
 	var title_cfg: Variant = _ui.get("title", {})
 	var cfg: Dictionary = title_cfg if title_cfg is Dictionary else {}

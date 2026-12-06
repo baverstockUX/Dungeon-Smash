@@ -15,10 +15,10 @@
           "value": 1
         }
       ],
-      "_category": "forge",
-      "_kind": "Option",
-      "_desc": "Consumable slots 2 to 3.",
-      "_vendor": "brenna"
+      "category": "forge",
+      "kind": "Option",
+      "desc": "Consumable slots 2 to 3.",
+      "vendor": "brenna"
     },
     {
       "id": "mail_shirt",
@@ -35,10 +35,10 @@
           "amount": 10
         }
       ],
-      "_category": "forge",
-      "_kind": "Raw power",
-      "_desc": "+10 max HP per rank.",
-      "_vendor": "brenna"
+      "category": "forge",
+      "kind": "Raw power",
+      "desc": "+10 max HP per rank.",
+      "vendor": "brenna"
     },
     {
       "id": "spare_scroll_case",
@@ -52,10 +52,10 @@
           "type": "start_spell_scroll"
         }
       ],
-      "_category": "forge",
-      "_kind": "Option",
-      "_desc": "Start each run with a random spell scroll.",
-      "_vendor": "brenna"
+      "category": "forge",
+      "kind": "Option",
+      "desc": "Start each run with a random spell scroll.",
+      "vendor": "brenna"
     },
     {
       "id": "weapon_rack",
@@ -71,11 +71,11 @@
           "value": 1
         }
       ],
-      "_category": "forge",
-      "_kind": "Option",
-      "_desc": "Choose the starting weapon from those forged.",
-      "_vendor": "brenna",
-      "_requires_any": [
+      "category": "forge",
+      "kind": "Option",
+      "desc": "Choose the starting weapon from those forged.",
+      "vendor": "brenna",
+      "requires_any": [
         "warhammer",
         "twin_daggers",
         "spear",
@@ -96,10 +96,10 @@
           "value": 1
         }
       ],
-      "_category": "forge",
-      "_kind": "Information",
-      "_desc": "Event nodes show their main check's stat; Elite nodes show the elite's name.",
-      "_vendor": "brenna"
+      "category": "forge",
+      "kind": "Information",
+      "desc": "Event nodes show their main check's stat; Elite nodes show the elite's name.",
+      "vendor": "brenna"
     },
     {
       "id": "hearth_kettle",
@@ -115,11 +115,11 @@
           "value": 1
         }
       ],
-      "_category": "forge",
-      "_kind": "Option",
-      "_desc": "Hearths gain a fourth option, Brew: a random consumable.",
-      "_vendor": "brenna",
-      "_unlock": [
+      "category": "forge",
+      "kind": "Option",
+      "desc": "Hearths gain a fourth option, Brew: a random consumable.",
+      "vendor": "brenna",
+      "unlock": [
         {
           "flag": "act_reached_max",
           "op": ">=",
@@ -141,10 +141,10 @@
           "value": 1
         }
       ],
-      "_category": "forge",
-      "_kind": "Option",
-      "_desc": "Merchants stock a fourth relic slot.",
-      "_vendor": "brenna"
+      "category": "forge",
+      "kind": "Option",
+      "desc": "Merchants stock a fourth relic slot.",
+      "vendor": "brenna"
     },
     {
       "id": "honing_kit",
@@ -160,10 +160,10 @@
           "value": 1
         }
       ],
-      "_category": "forge",
-      "_kind": "Option",
-      "_desc": "Swapping weapons carries over up to 1 upgrade tier.",
-      "_vendor": "brenna"
+      "category": "forge",
+      "kind": "Option",
+      "desc": "Swapping weapons carries over up to 1 upgrade tier.",
+      "vendor": "brenna"
     },
     {
       "id": "lucky_nail",
@@ -179,11 +179,11 @@
           "value": 1
         }
       ],
-      "_category": "forge",
-      "_kind": "Dice",
-      "_desc": "Once per act, spending your last Luck token rolls a d20; on 15 or more it returns.",
-      "_vendor": "brenna",
-      "_unlock": [
+      "category": "forge",
+      "kind": "Dice",
+      "desc": "Once per act, spending your last Luck token rolls a d20; on 15 or more it returns.",
+      "vendor": "brenna",
+      "unlock": [
         {
           "flag": "stats.luck_spent",
           "op": ">=",
@@ -205,10 +205,10 @@
           "value": 1
         }
       ],
-      "_category": "forge",
-      "_kind": "Option",
-      "_desc": "Once per run, reroll one Elite or Treasure relic offer.",
-      "_vendor": "brenna"
+      "category": "forge",
+      "kind": "Option",
+      "desc": "Once per run, reroll one Elite or Treasure relic offer.",
+      "vendor": "brenna"
     },
     {
       "id": "smiths_mark",
@@ -224,11 +224,11 @@
           "value": 1
         }
       ],
-      "_category": "forge",
-      "_kind": "Option",
-      "_desc": "Elite relic rewards offer a choice of 2.",
-      "_vendor": "brenna",
-      "_unlock": [
+      "category": "forge",
+      "kind": "Option",
+      "desc": "Elite relic rewards offer a choice of 2.",
+      "vendor": "brenna",
+      "unlock": [
         {
           "flag": "stats.elites_act3",
           "op": ">=",
@@ -250,11 +250,11 @@
           "value": 1
         }
       ],
-      "_category": "forge",
-      "_kind": "Raw power",
-      "_desc": "Weapons found in runs arrive 1 tier higher.",
-      "_vendor": "brenna",
-      "_requires_all": [
+      "category": "forge",
+      "kind": "Raw power",
+      "desc": "Weapons found in runs arrive 1 tier higher.",
+      "vendor": "brenna",
+      "requires_all": [
         "honing_kit"
       ]
     },
@@ -272,10 +272,10 @@
           "item": "warhammer"
         }
       ],
-      "_category": "weapon",
-      "_kind": "Weapon",
-      "_desc": "Heavy, slow, staggers elites. Scales with Might.",
-      "_vendor": "brenna"
+      "category": "weapon",
+      "kind": "Weapon",
+      "desc": "Heavy, slow, staggers elites. Scales with Might.",
+      "vendor": "brenna"
     },
     {
       "id": "twin_daggers",
@@ -291,11 +291,11 @@
           "item": "twin_daggers"
         }
       ],
-      "_category": "weapon",
-      "_kind": "Weapon",
-      "_desc": "Five quick cuts and a wider crit range. Scales with Finesse.",
-      "_vendor": "brenna",
-      "_unlock": [
+      "category": "weapon",
+      "kind": "Weapon",
+      "desc": "Five quick cuts and a wider crit range. Scales with Finesse.",
+      "vendor": "brenna",
+      "unlock": [
         {
           "flag": "stats.crits_total",
           "op": ">=",
@@ -317,11 +317,11 @@
           "item": "spear"
         }
       ],
-      "_category": "weapon",
-      "_kind": "Weapon",
-      "_desc": "Long reach and a pogo strike. Finesse and Might.",
-      "_vendor": "brenna",
-      "_unlock": [
+      "category": "weapon",
+      "kind": "Weapon",
+      "desc": "Long reach and a pogo strike. Finesse and Might.",
+      "vendor": "brenna",
+      "unlock": [
         {
           "flag": "act_reached_max",
           "op": ">=",
@@ -343,11 +343,11 @@
           "item": "oak_staff"
         }
       ],
-      "_category": "weapon",
-      "_kind": "Weapon",
-      "_desc": "Channels spells; melee hits restore mana. Scales with Wits.",
-      "_vendor": "brenna",
-      "_unlock": [
+      "category": "weapon",
+      "kind": "Weapon",
+      "desc": "Channels spells; melee hits restore mana. Scales with Wits.",
+      "vendor": "brenna",
+      "unlock": [
         {
           "flag": "stats.spells_cast",
           "op": ">=",
@@ -364,11 +364,11 @@
         200
       ],
       "effects_per_level": [],
-      "_category": "blessing",
-      "_kind": "Dice",
-      "_desc": "+1 to every Fortune Roll per rank.",
-      "_vendor": "ysolde",
-      "_unlock_levels": [
+      "category": "blessing",
+      "kind": "Dice",
+      "desc": "+1 to every Fortune Roll per rank.",
+      "vendor": "ysolde",
+      "unlock_levels": [
         [
           {
             "flag": "runs_started",
@@ -399,10 +399,10 @@
           "item": "rehung_sign"
         }
       ],
-      "_category": "renovation",
-      "_kind": "Cosmetic",
-      "_desc": "The sign over the door hangs straight again.",
-      "_vendor": "brenna"
+      "category": "renovation",
+      "kind": "Cosmetic",
+      "desc": "The sign over the door hangs straight again.",
+      "vendor": "brenna"
     },
     {
       "id": "fresh_rushes",
@@ -418,10 +418,10 @@
           "item": "fresh_rushes"
         }
       ],
-      "_category": "renovation",
-      "_kind": "Cosmetic",
-      "_desc": "Sweet rushes on the floor. Mara pretends not to notice.",
-      "_vendor": "brenna"
+      "category": "renovation",
+      "kind": "Cosmetic",
+      "desc": "Sweet rushes on the floor. Mara pretends not to notice.",
+      "vendor": "brenna"
     },
     {
       "id": "tobins_stage",
@@ -437,10 +437,10 @@
           "item": "tobins_stage"
         }
       ],
-      "_category": "renovation",
-      "_kind": "Cosmetic",
-      "_desc": "A low stage by the hearth, for when the songs come back.",
-      "_vendor": "brenna"
+      "category": "renovation",
+      "kind": "Cosmetic",
+      "desc": "A low stage by the hearth, for when the songs come back.",
+      "vendor": "brenna"
     },
     {
       "id": "dice_table_cloth",
@@ -456,10 +456,10 @@
           "item": "dice_table_cloth"
         }
       ],
-      "_category": "renovation",
-      "_kind": "Cosmetic",
-      "_desc": "Green baize for Ysolde's table.",
-      "_vendor": "brenna"
+      "category": "renovation",
+      "kind": "Cosmetic",
+      "desc": "Green baize for Ysolde's table.",
+      "vendor": "brenna"
     },
     {
       "id": "second_anvil",
@@ -475,10 +475,10 @@
           "item": "second_anvil"
         }
       ],
-      "_category": "renovation",
-      "_kind": "Cosmetic",
-      "_desc": "Room for two at the forge.",
-      "_vendor": "brenna"
+      "category": "renovation",
+      "kind": "Cosmetic",
+      "desc": "Room for two at the forge.",
+      "vendor": "brenna"
     },
     {
       "id": "snug_lanterns",
@@ -494,10 +494,10 @@
           "item": "snug_lanterns"
         }
       ],
-      "_category": "renovation",
-      "_kind": "Cosmetic",
-      "_desc": "Warm light in the back corner.",
-      "_vendor": "brenna"
+      "category": "renovation",
+      "kind": "Cosmetic",
+      "desc": "Warm light in the back corner.",
+      "vendor": "brenna"
     },
     {
       "id": "stained_glass",
@@ -513,10 +513,10 @@
           "item": "stained_glass"
         }
       ],
-      "_category": "renovation",
-      "_kind": "Cosmetic",
-      "_desc": "Coloured light, even in the rain.",
-      "_vendor": "brenna"
+      "category": "renovation",
+      "kind": "Cosmetic",
+      "desc": "Coloured light, even in the rain.",
+      "vendor": "brenna"
     },
     {
       "id": "founders_portrait",
@@ -532,10 +532,10 @@
           "item": "founders_portrait"
         }
       ],
-      "_category": "renovation",
-      "_kind": "Cosmetic",
-      "_desc": "Edric Vell, cleaned of sixty years of smoke.",
-      "_vendor": "brenna"
+      "category": "renovation",
+      "kind": "Cosmetic",
+      "desc": "Edric Vell, cleaned of sixty years of smoke.",
+      "vendor": "brenna"
     }
   ]
 }

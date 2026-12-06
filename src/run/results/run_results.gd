@@ -22,6 +22,10 @@ func _ready() -> void:
 	_result = RunState.data.last_result
 	if _result.is_empty():
 		if not OS.is_debug_build():
+			# Called while the router is still fading this scene in: wait, or
+			# the request is refused and the screen stays empty.
+			while SceneRouter.is_transitioning():
+				await get_tree().process_frame
 			SceneRouter.go(&"tavern")
 			return
 		_result = _demo_result(RunShot.arg("demo"))

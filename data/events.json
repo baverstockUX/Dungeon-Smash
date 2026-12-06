@@ -94,8 +94,8 @@
      ]
     }
    ],
-   "_tags": [],
-   "_motif": "cask"
+   "tags": [],
+   "motif": "cask"
   },
   {
    "id": "a1_rat_dice",
@@ -188,8 +188,8 @@
      ]
     }
    ],
-   "_tags": [],
-   "_motif": "dice"
+   "tags": [],
+   "motif": "dice"
   },
   {
    "id": "a1_strongbox",
@@ -287,8 +287,8 @@
      ]
     }
    ],
-   "_tags": [],
-   "_motif": "chest"
+   "tags": [],
+   "motif": "chest"
   },
   {
    "id": "a1_ratcatcher",
@@ -372,8 +372,8 @@
      ]
     }
    ],
-   "_tags": [],
-   "_motif": "figure"
+   "tags": [],
+   "motif": "figure"
   },
   {
    "id": "a1_candle_shrine",
@@ -483,8 +483,8 @@
      ]
     }
    ],
-   "_tags": [],
-   "_motif": "candles"
+   "tags": [],
+   "motif": "candles"
   },
   {
    "id": "a2_reliquary",
@@ -569,8 +569,8 @@
      ]
     }
    ],
-   "_tags": [],
-   "_motif": "water"
+   "tags": [],
+   "motif": "water"
   },
   {
    "id": "a2_audition",
@@ -673,11 +673,11 @@
      ]
     }
    ],
-   "_tags": [
+   "tags": [
     "song_eligible"
    ],
-   "_motif": "figure",
-   "_text_by_tale": {
+   "motif": "figure",
+   "text_by_tale": {
     "drowned_choir": "The choir parts its ranks for you. Every throat is open and silent, every eye on the gap in the hymn where your line belongs."
    }
   },
@@ -778,8 +778,8 @@
      ]
     }
    ],
-   "_tags": [],
-   "_motif": "water"
+   "tags": [],
+   "motif": "water"
   },
   {
    "id": "a2_ledger",
@@ -860,11 +860,11 @@
      ]
     }
    ],
-   "_tags": [
+   "tags": [
     "song_eligible"
    ],
-   "_motif": "desk",
-   "_text_by_tale": {
+   "motif": "desk",
+   "text_by_tale": {
     "drowned_choir": "A drowned clerk's ledger, but the columns are staves and the debts are notes. The House's hymn, written as a bill."
    }
   },
@@ -938,11 +938,11 @@
      ]
     }
    ],
-   "_tags": [
+   "tags": [
     "song_eligible"
    ],
-   "_motif": "bells",
-   "_text_by_tale": {
+   "motif": "bells",
+   "text_by_tale": {
     "drowned_choir": "The bells hang silent, waiting. The choir's missing line is here, in iron, if you can hear which bell comes first."
    }
   },
@@ -1017,8 +1017,8 @@
      ]
     }
    ],
-   "_tags": [],
-   "_motif": "table"
+   "tags": [],
+   "motif": "table"
   },
   {
    "id": "a3_forged_chit",
@@ -1121,8 +1121,8 @@
      ]
     }
    ],
-   "_tags": [],
-   "_motif": "desk"
+   "tags": [],
+   "motif": "desk"
   },
   {
    "id": "a3_smiths_mark",
@@ -1230,10 +1230,10 @@
      ]
     }
    ],
-   "_tags": [
+   "tags": [
     "story"
    ],
-   "_motif": "chain"
+   "motif": "chain"
   },
   {
    "id": "a3_ysolde_token",
@@ -1312,10 +1312,10 @@
      ]
     }
    ],
-   "_tags": [
+   "tags": [
     "story"
    ],
-   "_motif": "token"
+   "motif": "token"
   },
   {
    "id": "any_lost_verse",
@@ -1399,10 +1399,10 @@
      ]
     }
    ],
-   "_tags": [
+   "tags": [
     "story"
    ],
-   "_motif": "candles"
+   "motif": "candles"
   },
   {
    "id": "brewer_barrels",
@@ -1552,10 +1552,10 @@
      ]
     }
    ],
-   "_tags": [],
-   "_motif": "cask",
-   "_tale_only": "missing_brewer",
-   "_placement": {
+   "tags": [],
+   "motif": "cask",
+   "tale_only": "missing_brewer",
+   "placement": {
     "act": 1,
     "rows": [
      2,
@@ -1648,10 +1648,10 @@
      ]
     }
    ],
-   "_tags": [],
-   "_motif": "crown",
-   "_tale_only": "rat_court",
-   "_placement": {
+   "tags": [],
+   "motif": "crown",
+   "tale_only": "rat_court",
+   "placement": {
     "act": 1,
     "rows": [
      3,
@@ -1764,12 +1764,12 @@
      ]
     }
    ],
-   "_tags": [
+   "tags": [
     "song_eligible"
    ],
-   "_motif": "figure",
-   "_tale_only": "drowned_choir",
-   "_placement": {
+   "motif": "figure",
+   "tale_only": "drowned_choir",
+   "placement": {
     "act": 2,
     "rows": [
      2,
@@ -1875,10 +1875,10 @@
      ]
     }
    ],
-   "_tags": [],
-   "_motif": "notice",
-   "_tale_only": "debt_called_in",
-   "_placement": {
+   "tags": [],
+   "motif": "notice",
+   "tale_only": "debt_called_in",
+   "placement": {
     "act": 1,
     "rows": [
      2,
@@ -1971,10 +1971,10 @@
      ]
     }
    ],
-   "_tags": [],
-   "_motif": "table",
-   "_tale_only": "ember_wedding",
-   "_placement": {
+   "tags": [],
+   "motif": "table",
+   "tale_only": "ember_wedding",
+   "placement": {
     "act": 1,
     "rows": [
      3,
@@ -2067,10 +2067,10 @@
      ]
     }
    ],
-   "_tags": [],
-   "_motif": "glass",
-   "_tale_only": "ember_wedding",
-   "_placement": {
+   "tags": [],
+   "motif": "glass",
+   "tale_only": "ember_wedding",
+   "placement": {
     "act": 2,
     "rows": [
      2,
@@ -2145,10 +2145,10 @@
      ]
     }
    ],
-   "_tags": [],
-   "_motif": "pillar",
-   "_tale_only": "coalhand_lantern",
-   "_placement": {
+   "tags": [],
+   "motif": "pillar",
+   "tale_only": "coalhand_lantern",
+   "placement": {
     "act": 2,
     "rows": [
      2,
@@ -2191,7 +2191,7 @@
        "text": "The cards stay blank."
       }
      ],
-     "_round": 1
+     "round": 1
     },
     {
      "id": "fold_1",
@@ -2203,7 +2203,7 @@
        "text": "You fold the first hand."
       }
      ],
-     "_round": 1
+     "round": 1
     },
     {
      "id": "leave",
@@ -2218,7 +2218,7 @@
        "type": "nothing"
       }
      ],
-     "_round": 1
+     "round": 1
     },
     {
      "id": "call",
@@ -2243,7 +2243,7 @@
        "text": "It was no bluff."
       }
      ],
-     "_round": 2
+     "round": 2
     },
     {
      "id": "fold_2",
@@ -2255,7 +2255,7 @@
        "text": "You fold the second hand."
       }
      ],
-     "_round": 2
+     "round": 2
     },
     {
      "id": "palm",
@@ -2310,7 +2310,7 @@
        "id": "ysoldes_shaved_die"
       }
      ],
-     "_round": 3
+     "round": 3
     },
     {
      "id": "fold_3",
@@ -2335,13 +2335,13 @@
        "id": "ysoldes_shaved_die"
       }
      ],
-     "_round": 3
+     "round": 3
     }
    ],
-   "_tags": [],
-   "_motif": "table",
-   "_tale_only": "dealers_shadow",
-   "_placement": {
+   "tags": [],
+   "motif": "table",
+   "tale_only": "dealers_shadow",
+   "placement": {
     "act": 3,
     "rows": [
      3,
@@ -2424,10 +2424,10 @@
      ]
     }
    ],
-   "_tags": [],
-   "_motif": "cask",
-   "_tale_only": "founders_stake",
-   "_placement": {
+   "tags": [],
+   "motif": "cask",
+   "tale_only": "founders_stake",
+   "placement": {
     "act": 1,
     "rows": [
      2,
@@ -2482,10 +2482,10 @@
      ]
     }
    ],
-   "_tags": [],
-   "_motif": "desk",
-   "_tale_only": "founders_stake",
-   "_placement": {
+   "tags": [],
+   "motif": "desk",
+   "tale_only": "founders_stake",
+   "placement": {
     "act": 3,
     "rows": [
      4,
@@ -2540,11 +2540,11 @@
      ]
     }
    ],
-   "_tags": [
+   "tags": [
     "fallback"
    ],
-   "_motif": "candles",
-   "_text_by_tale": {
+   "motif": "candles",
+   "text_by_tale": {
     "drowned_choir": "A dry corner, out of the draught. Somewhere above, the choir hums. For once, the tune is gentle."
    }
   }

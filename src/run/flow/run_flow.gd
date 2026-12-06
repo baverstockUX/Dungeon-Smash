@@ -43,6 +43,11 @@ const FLAG_SHORTLIST: String = "perk_shortlist"
 const FLAG_ACT_INTRO: String = "act_intro"
 const FLAG_MAP_CONTENT: String = "map_content"
 const FLAG_EVENTS_BY_ACT: String = "events_by_act"
+## run_flags key set by the map_effect free_next_row event effect.
+const FLAG_FREE_ROW: String = "map.free_next_row"
+## run_stats keys read by the story (StoryRecorder).
+const STAT_KILLED_BY: String = "killed_by"
+const STAT_BOSSES: String = "bosses_beaten"
 ## node_state key set once on_room_cleared has been dispatched for the node.
 const STATE_ROOM_CLEARED: String = "room_cleared_notified"
 
@@ -219,7 +224,16 @@ func reachable_nodes() -> Array[MapNode]:
 	var run: RunData = _e().run()
 	if not run.is_active() or run.phase != RunData.PHASE_ON_MAP or not pending_choice().is_empty():
 		return []
-	return current_graph().reachable(run.node_id)
+	var graph: MapGraph = current_graph()
+	if bool(run.run_flags.get(FLAG_FREE_ROW, false)) and run.node_id != "":
+		# A forged pass (events.md map_effect free_next_row): any node of the
+		# next row, except across into the Boss row, which is reached as usual.
+		var next_row: Array[MapNode] = []
+		for n: Variant in graph.row_nodes(run.row + 1):
+			next_row.append(n as MapNode)
+		if not next_row.is_empty() and next_row[0].type != MapNode.BOSS and next_row[0].type != MapNode.FINAL:
+			return next_row
+	return graph.reachable(run.node_id)
 
 
 ## The player picked [param node_id] on the map. Writes node_state, saves
@@ -242,7 +256,9 @@ func choose_node(node_id: String) -> void:
 	run.visited.append(node_id)
 	run.phase = RunData.PHASE_NODE_ENTERED
 	run.node_state = _node_state(run, node)
+	run.run_flags.erase(FLAG_FREE_ROW)
 	run.run_stats["nodes"] = int(run.run_stats.get("nodes", 0)) + 1
+	_tracker(run).on_node_entered(node.type, run.act, node.row)
 	if node.type == MapNode.EVENT and str(node.content.get("event_id", "")) != "":
 		var by_act: Dictionary = run.run_flags.get(FLAG_EVENTS_BY_ACT, {})
 		var list: Array = by_act.get(str(run.act), [])
@@ -275,6 +291,10 @@ func _node_state(run: RunData, node: MapNode) -> Dictionary:
 	if run.tale_id != "":
 		state["room_tags"] = (db.tale(run.tale_id).get("room_tags", []) as Array).duplicate()
 	state["is_boss"] = node.type == MapNode.BOSS or node.type == MapNode.FINAL
+	# Fortune Bad Company: extra Cellar Grunts in the first Fight.
+	if node.type == MapNode.FIGHT and RunModifiers.is_active(run, "extra_grunt"):
+		state["extra_grunt"] = RunModifiers.value(run, "extra_grunt")
+		RunModifiers.clear(run, "extra_grunt")
 	# Relic rewards are rolled now from the run's loot stream (saved with the
 	# node), so reloading cannot reroll them.
 	if node.type == MapNode.ELITE or node.type == MapNode.TREASURE:
@@ -310,6 +330,7 @@ func complete_node(result: Dictionary = {}) -> void:
 		return
 	var db: GameDb = e.db()
 	var kind: String = str(run.node_state.get("kind", ""))
+	var event_fight: bool = bool(run.node_state.get("event_fight", false))
 	if result.get("hp") is int or result.get("hp") is float:
 		run.hp = clampi(int(result["hp"]), 0, run.max_hp)
 	if result.get("mana") is int or result.get("mana") is float:
@@ -332,7 +353,15 @@ func complete_node(result: Dictionary = {}) -> void:
 		_grant_xp(run, prog.source_xp("check_xp", run.act, xp_bonus) * int(result["checks_passed"]))
 	if int(result.get("xp", 0)) > 0:
 		_grant_xp(run, int(result["xp"]))
+	_spend_modifiers(run, kind, result)
 	run.embers_pending = EmberTally.accrued(run, db)
+	if kind == "event" and result.get("start_fight") is Dictionary and not (result["start_fight"] as Dictionary).is_empty():
+		_begin_event_fight(run, result["start_fight"])
+		return
+	var tracker: TaleTracker = _tracker(run)
+	tracker.on_node_completed(StringName("event" if event_fight else kind), run.act, run.row)
+	if tracker.check():
+		_grant_tale_reward(run)
 	e.emit(&"node_completed", [StringName(kind)])
 	if kind == "final":
 		_end_run(OUTCOME_VICTORY)
@@ -341,6 +370,64 @@ func complete_node(result: Dictionary = {}) -> void:
 		_after_boss(run)
 		return
 	_back_to_map(run, &"node_completed")
+
+
+## An event's start_fight {tag, budget} effect (events.md): the event node
+## becomes a Fight in place. A room of the act carrying the tag is used when
+## one exists (any Fight room otherwise), its budget replaces F1 and the tag
+## joins the room's enemy pool tags. The fight then completes the node.
+func _begin_event_fight(run: RunData, fight: Dictionary) -> void:
+	var e: RunFlowEnv = _e()
+	var db: GameDb = e.db()
+	var tag: String = str(fight.get("tag", ""))
+	var tagged: Array = []
+	var any: Array = []
+	for r: Dictionary in db.pool(&"rooms"):
+		if int(r.get("act", 0)) != run.act or str(r.get("kind", "")) != "fight":
+			continue
+		var rt: String = str(r.get("tale_id", ""))
+		if rt != "" and rt != run.tale_id:
+			continue
+		any.append(str(r["id"]))
+		if tag != "" and (r.get("tags", []) as Array).has(tag):
+			tagged.append(str(r["id"]))
+	var pool: Array = tagged if not tagged.is_empty() else any
+	var room_id: String = ""
+	if not pool.is_empty():
+		room_id = str(pool[e.streams().range_int(&"rooms", 0, pool.size() - 1)])
+	var state: Dictionary = run.node_state.duplicate()
+	state.erase(STATE_ROOM_CLEARED)
+	state["kind"] = "fight"
+	state["event_fight"] = true
+	state["room_id"] = room_id
+	state["fight_budget"] = maxi(1, int(fight.get("budget", 1)))
+	state["fight_tags"] = [tag] if tag != "" else []
+	state["is_boss"] = false
+	run.node_state = state
+	var hooks := RelicHooks.new(run, db)
+	hooks.reset_room()
+	_apply_heal(run, hooks.dispatch(&"on_room_entered", {"node_type": "fight"}))
+	run.rng = e.streams().get_state()
+	e.save(&"node_entered")
+	run_changed.emit()
+	e.route(&"combat_room")
+
+
+## Spends the one-shot and limited-use run modifiers a finished node used.
+func _spend_modifiers(run: RunData, kind: String, result: Dictionary) -> void:
+	if kind == "event" or kind == "treasure":
+		for i: int in int(result.get("checks_made", 0)):
+			RunModifiers.spend(run, "check_bonus")
+		if kind == "event":
+			RunModifiers.clear(run, "event_dc_bonus")
+	if kind == "hearth" and str(result.get("choice", "")) == "rest":
+		RunModifiers.clear(run, "hearth_heal_pct")
+
+
+## The run's Tale tracker (tales.md rules 6 and 7) over the live profile flags.
+func _tracker(run: RunData) -> TaleTracker:
+	var e: RunFlowEnv = _e()
+	return TaleTracker.new(e.db(), run, FlagStore.new(e.profile(), e.db()))
 
 
 func _back_to_map(run: RunData, reason: StringName) -> void:
@@ -430,6 +517,68 @@ func on_enemy_killed(enemy_id: String, xp: int, gold: int) -> void:
 	run_changed.emit()
 
 
+## A boss died in its room: recorded in run_stats.bosses_beaten (story flag
+## bosses_beaten.<id> at run end) and as Tale progress boss_<id>.
+func on_boss_killed(enemy_id: String) -> void:
+	var run: RunData = _e().run()
+	if not run.is_active() or enemy_id == "":
+		return
+	var beaten: Array = run.run_stats.get(STAT_BOSSES, [])
+	if not beaten.has(enemy_id):
+		beaten.append(enemy_id)
+	run.run_stats[STAT_BOSSES] = beaten
+	if _tracker(run).on_boss_killed(enemy_id):
+		_grant_tale_reward(run)
+	run_changed.emit()
+
+
+## tales.md rule 6: completing the Tale grants its in-run reward at once (a
+## relic, or the Cask for The Missing Brewer, which goes on the belt) and
+## shows a banner. A Debt Called In settled by force gives the Collector's
+## Ledger instead of the Receipt.
+func _grant_tale_reward(run: RunData) -> void:
+	var db: GameDb = _e().db()
+	var tale: Dictionary = db.tale(run.tale_id)
+	if tale.is_empty() or run.run_flags.has("tale_reward_granted"):
+		return
+	run.run_flags["tale_reward_granted"] = true
+	var reward: String = str(tale.get("reward_relic", ""))
+	var fought_reward: String = db.balance_string("progression", "tale_rewards.fought." + run.tale_id, "")
+	if fought_reward != "" and int(run.tale_progress.get("debt_fought", 0)) > 0 and int(run.tale_progress.get("debt_settled", 0)) == 0:
+		reward = fought_reward
+	if reward != "" and db.has_entry(&"relics", reward):
+		add_relic(reward)
+	elif reward != "" and db.has_entry(&"consumables", reward):
+		var belt := Belt.new(db, run, _e().profile().forge_level(db.balance_string("economy", "belt.pouch_forge_id")))
+		if not belt.add(reward):
+			# Belt full: the reward takes the first slot (the old item is left behind).
+			belt.remove(0)
+			belt.add(reward)
+	_e().emit(&"toast_requested", ["Tale complete: %s" % str(tale.get("name", run.tale_id))])
+
+
+## The Debt Collector's Collect (enemies.md): takes [param pct] of the gold
+## carried, at least [param minimum] (never more than carried). Returns the
+## gold taken.
+func take_gold(pct: float, minimum: int) -> int:
+	var run: RunData = _e().run()
+	if not run.is_active():
+		return 0
+	var amount: int = mini(run.gold, maxi(minimum, roundi(float(run.gold) * pct)))
+	run.gold -= amount
+	run_changed.emit()
+	return amount
+
+
+## Gives back gold the Collector took (exactly, no gold modifiers).
+func return_gold(amount: int) -> void:
+	var run: RunData = _e().run()
+	if not run.is_active() or amount <= 0:
+		return
+	run.gold += amount
+	run_changed.emit()
+
+
 ## Grants [param amount] XP from any source. With [param scale] the act
 ## multiplier and XP modifiers apply (events granting a base value).
 ## Returns the levels gained.
@@ -474,7 +623,12 @@ func _grant_xp(run: RunData, amount: int) -> int:
 # --- Run end -----------------------------------------------------------------
 
 ## The player died in a room: the run-end sequence with outcome death.
-func player_died() -> void:
+## [param killer_id] is the enemy id that dealt the last hit ("" when unknown;
+## the story reacts to it through deaths_by_enemy.<id>).
+func player_died(killer_id: String = "") -> void:
+	var run: RunData = _e().run()
+	if run.is_active():
+		run.run_stats[STAT_KILLED_BY] = killer_id if killer_id != "" else str(run.run_stats.get("last_hit_by", ""))
 	_end_run(OUTCOME_DEATH)
 
 
@@ -495,7 +649,9 @@ func _end_run(outcome: StringName) -> void:
 	var db: GameDb = e.db()
 	var profile: ProfileData = e.profile()
 	var won: bool = outcome == OUTCOME_VICTORY
-	var tale_done: bool = run.tale_id != "" and bool(run.run_flags.get("tale_completed", false))
+	var tracker: TaleTracker = _tracker(run)
+	tracker.check()
+	var tale_done: bool = run.tale_id != "" and tracker.is_complete()
 	var first_tale: bool = tale_done and int(profile.get_flag("tale_completed." + run.tale_id, 0)) == 0
 	var embers: int = EmberTally.final(run, db, won, first_tale)
 	run.embers_pending = embers
@@ -509,6 +665,8 @@ func _end_run(outcome: StringName) -> void:
 		"tale_id": run.tale_id, "tale_completed": tale_done, "first_tale_completion": first_tale,
 		"relic_ids": RelicSet.new(run, db).ids(), "perk_ids": run.perk_ids.duplicate(),
 		"bosses": EmberTally.rooms_cleared(run, 1, "boss") + EmberTally.rooms_cleared(run, 2, "boss") + EmberTally.rooms_cleared(run, 3, "boss"),
+		"bosses_beaten": (run.run_stats.get(STAT_BOSSES, []) as Array).duplicate(),
+		"killed_by": str(run.run_stats.get(STAT_KILLED_BY, "")),
 	}
 	e.end(result)
 	profile.add_embers(embers)
@@ -524,7 +682,10 @@ func _end_run(outcome: StringName) -> void:
 	e.emit(&"run_ended", [outcome])
 	e.save(&"run_end")
 	run_changed.emit()
-	e.route(&"ending" if won and e.is_built(&"ending") else &"run_results")
+	# Only the Final Hand plays the ending (dialogue-and-story.md Endings);
+	# every other win, and every loss, goes straight to the results.
+	var final_hand: bool = won and _final_hand_available(run)
+	e.route(&"ending" if final_hand and e.is_built(&"ending") else &"run_results")
 
 
 ## Banks a run that was saved as ended but never concluded (loaded with
@@ -628,6 +789,7 @@ func pending_choice() -> Dictionary:
 	if not run.is_active():
 		return {}
 	var db: GameDb = _e().db()
+	_promote_start_choices(run, db)
 	var prog := Progression.new(db)
 	if prog.has_pending(run):
 		var level: int = prog.next_pending_level(run)
@@ -693,6 +855,41 @@ func choose_boss_relic(relic_id: String) -> bool:
 	run.run_flags.erase("boss_skip_gold")
 	_after_choice(run)
 	return true
+
+
+## Turns the tavern's pending relic grants (Fortune Pick of the Pair and
+## Patron's Gift: run_flags pending.relic_choices, mod.patrons_gift) into a
+## relic choice on the map, one at a time, through the boss relic panel
+## (no skip gold). A pending spell scroll with the spell slot already filled
+## keeps the first spell (there is one slot) and is dropped.
+func _promote_start_choices(run: RunData, db: GameDb) -> void:
+	if run.run_flags.get(FLAG_BOSS_RELICS) is Array and not (run.run_flags[FLAG_BOSS_RELICS] as Array).is_empty():
+		return
+	if RunModifiers.is_active(run, "patrons_gift"):
+		var gift: Array = run.run_flags.get(NarrativeEffects.PENDING_RELICS, [])
+		gift.append({"rarity": "common", "choice": 2, "source": "fortune:patrons_gift"})
+		run.run_flags[NarrativeEffects.PENDING_RELICS] = gift
+		RunModifiers.clear(run, "patrons_gift")
+	if run.run_flags.has(NarrativeEffects.PENDING_SCROLL):
+		var scroll: String = str(run.run_flags[NarrativeEffects.PENDING_SCROLL])
+		run.run_flags.erase(NarrativeEffects.PENDING_SCROLL)
+		if run.spell_id == "" and db.has_entry(&"spells", scroll):
+			run.spell_id = scroll
+	var pending: Variant = run.run_flags.get(NarrativeEffects.PENDING_RELICS)
+	if not (pending is Array) or (pending as Array).is_empty():
+		return
+	var next: Dictionary = (pending as Array).pop_front()
+	if (pending as Array).is_empty():
+		run.run_flags.erase(NarrativeEffects.PENDING_RELICS)
+	var draw := RelicDraw.new(db, _e().streams())
+	var ids: Array[String] = []
+	for i: int in maxi(1, int(next.get("choice", 1))):
+		var id: String = draw.draw_rarity(str(next.get("rarity", "common")), run, PackedStringArray(ids))
+		if id != "" and not ids.has(id):
+			ids.append(id)
+	if not ids.is_empty():
+		run.run_flags[FLAG_BOSS_RELICS] = ids
+		run.run_flags["boss_skip_gold"] = 0
 
 
 func _after_choice(run: RunData) -> void:

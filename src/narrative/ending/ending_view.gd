@@ -40,9 +40,12 @@ func _ready() -> void:
 	profile = ProfileData.new() if not _demo.is_empty() else Profile.data
 	flags = FlagStore.new(profile, db)
 	if _demo.is_empty() and not _record_final_hand():
+		# Not the Final Hand (RunFlow only routes the Final Hand here; this is
+		# the safety net): straight on to the results once the router has
+		# finished fading this scene in, so the hand-off is never refused.
 		_build_black()
 		_black.color.a = 1.0
-		SceneRouter.go.call_deferred(&"run_results")
+		_leave_when_ready()
 		return
 	if not _demo.is_empty():
 		_seed_demo()
@@ -51,6 +54,12 @@ func _ready() -> void:
 	_build_stage()
 	_build_black()
 	_play()
+
+
+func _leave_when_ready() -> void:
+	while SceneRouter.is_transitioning():
+		await get_tree().process_frame
+	SceneRouter.go(&"run_results")
 
 
 ## Records the run (RunFlow already counted the Hand). Returns true when it

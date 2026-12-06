@@ -23,15 +23,15 @@
         }
       ],
       "completion_flag": "tale_completed.missing_brewer",
-      "_changes": [
+      "changes": [
         "Act 1, row 2: find Wendel behind the barrels",
         "Reach the Act 1 row 7 Hearth with him"
       ],
-      "_reward_relic": "cask_of_healing_ale",
-      "_reward_text": "Cask of Healing Ale: 3 draughts of 20 HP",
-      "_boss_line": "Come for the brewer? Too late. Or too early. Down here it's the same thing.",
-      "_planned_boss_overrides": {},
-      "_planned_events": {
+      "reward_relic": "cask_of_healing_ale",
+      "reward_text": "Cask of Healing Ale: 3 draughts of 20 HP",
+      "boss_line": "Come for the brewer? Too late. Or too early. Down here it's the same thing.",
+      "planned_boss_overrides": {},
+      "planned_events": {
         "brewer_barrels": {
           "act": 1,
           "rows": [
@@ -40,11 +40,11 @@
           ]
         }
       },
-      "_pinned": false,
-      "_requires_act": 1,
-      "_base_weight": 10,
-      "_on_complete": [],
-      "_on_first_complete": [
+      "pinned": false,
+      "requires_act": 1,
+      "base_weight": 10,
+      "on_complete": [],
+      "on_first_complete": [
         {
           "type": "add_story_flag",
           "flag": "brenna_clues",
@@ -75,18 +75,18 @@
         }
       ],
       "completion_flag": "tale_completed.rat_court",
-      "_changes": [
+      "changes": [
         "Twice the Rat Swarms in Act 1",
         "The Rat King replaces the Cellar Warden",
         "An audience with the court"
       ],
-      "_reward_relic": "gnawed_crown",
-      "_reward_text": "The Gnawed Crown: +1 Luck, rats deal 25% less damage",
-      "_boss_line": "Kneel, big thing. The court is in session, and you are the evidence.",
-      "_planned_boss_overrides": {
+      "reward_relic": "gnawed_crown",
+      "reward_text": "The Gnawed Crown: +1 Luck, rats deal 25% less damage",
+      "boss_line": "Kneel, big thing. The court is in session, and you are the evidence.",
+      "planned_boss_overrides": {
         "act1": "rat_king"
       },
-      "_planned_events": {
+      "planned_events": {
         "rat_court_audience": {
           "act": 1,
           "rows": [
@@ -95,12 +95,12 @@
           ]
         }
       },
-      "_pinned": false,
-      "_requires_act": 1,
-      "_base_weight": 10,
-      "_on_complete": [],
-      "_on_first_complete": [],
-      "_enemy_weight_mult": {
+      "pinned": false,
+      "requires_act": 1,
+      "base_weight": 10,
+      "on_complete": [],
+      "on_first_complete": [],
+      "enemy_weight_mult": {
         "rat_swarm": 2.0
       }
     },
@@ -141,16 +141,16 @@
         }
       ],
       "completion_flag": "tale_completed.debt_called_in",
-      "_changes": [
+      "changes": [
         "Start with 100 gold",
         "The Collector ambushes you in Acts 1 and 2",
         "Settle for 150 gold at any Merchant"
       ],
-      "_reward_relic": "receipt_in_full",
-      "_reward_text": "Receipt in Full or the Collector's Ledger",
-      "_boss_line": "The Collector's been asking after you. I said I'd keep you warm for him.",
-      "_planned_boss_overrides": {},
-      "_planned_events": {
+      "reward_relic": "receipt_in_full",
+      "reward_text": "Receipt in Full or the Collector's Ledger",
+      "boss_line": "The Collector's been asking after you. I said I'd keep you warm for him.",
+      "planned_boss_overrides": {},
+      "planned_events": {
         "collectors_notice": {
           "act": 1,
           "rows": [
@@ -159,12 +159,12 @@
           ]
         }
       },
-      "_pinned": false,
-      "_requires_act": 1,
-      "_base_weight": 10,
-      "_on_complete": [],
-      "_on_first_complete": [],
-      "_debt": {
+      "pinned": false,
+      "requires_act": 1,
+      "base_weight": 10,
+      "on_complete": [],
+      "on_first_complete": [],
+      "debt": {
         "amount": 150,
         "haggle_cut": 50,
         "collector_scale": [
@@ -196,16 +196,16 @@
         }
       ],
       "completion_flag": "tale_completed.drowned_choir",
-      "_changes": [
+      "changes": [
         "Act 2 events become songs (Wits checks)",
         "More Choir Wisps",
         "The Hollow Cantor leads the first Act 2 Elite"
       ],
-      "_reward_relic": "drowned_hymnal",
-      "_reward_text": "Drowned Hymnal: +1 Wits checks, +10% spell power",
-      "_boss_line": "One voice is missing from our verse. Yours will do.",
-      "_planned_boss_overrides": {},
-      "_planned_events": {
+      "reward_relic": "drowned_hymnal",
+      "reward_text": "Drowned Hymnal: +1 Wits checks, +10% spell power",
+      "boss_line": "One voice is missing from our verse. Yours will do.",
+      "planned_boss_overrides": {},
+      "planned_events": {
         "song_drowned_hymn": {
           "act": 2,
           "rows": [
@@ -214,24 +214,24 @@
           ]
         }
       },
-      "_pinned": false,
-      "_requires_act": 2,
-      "_base_weight": 10,
-      "_on_complete": [],
-      "_on_first_complete": [
+      "pinned": false,
+      "requires_act": 2,
+      "base_weight": 10,
+      "on_complete": [],
+      "on_first_complete": [
         {
           "type": "add_story_flag",
           "flag": "brenna_clues",
           "amount": 1
         }
       ],
-      "_enemy_weight_mult": {
+      "enemy_weight_mult": {
         "choir_wisp": 1.5
       },
-      "_event_pool": {
+      "event_pool": {
         "act2": "song"
       },
-      "_elite_overrides": {
+      "elite_overrides": {
         "act2_first": "hollow_cantor"
       }
     },
@@ -270,16 +270,16 @@
         }
       ],
       "completion_flag": "tale_completed.ember_wedding",
-      "_changes": [
+      "changes": [
         "Fire-themed rooms in Acts 1 and 2",
         "Cinder Guests replace Cellar Grunts",
         "Rescue the bride and the groom"
       ],
-      "_reward_relic": "ember_vow",
-      "_reward_text": "Ember Vow: crits set enemies burning",
-      "_boss_line": "Uninvited guest. There's always one.",
-      "_planned_boss_overrides": {},
-      "_planned_events": {
+      "reward_relic": "ember_vow",
+      "reward_text": "Ember Vow: crits set enemies burning",
+      "boss_line": "Uninvited guest. There's always one.",
+      "planned_boss_overrides": {},
+      "planned_events": {
         "brides_ring": {
           "act": 1,
           "rows": [
@@ -295,12 +295,12 @@
           ]
         }
       },
-      "_pinned": false,
-      "_requires_act": 2,
-      "_base_weight": 10,
-      "_on_complete": [],
-      "_on_first_complete": [],
-      "_enemy_swaps": {
+      "pinned": false,
+      "requires_act": 2,
+      "base_weight": 10,
+      "on_complete": [],
+      "on_first_complete": [],
+      "enemy_swaps": {
         "cellar_grunt": "cinder_guest"
       }
     },
@@ -332,17 +332,17 @@
         }
       ],
       "completion_flag": "tale_completed.coalhand_lantern",
-      "_changes": [
+      "changes": [
         "The Lantern-Keeper replaces the Act 2 boss",
         "Read Hal's hammer marks for an edge"
       ],
-      "_reward_relic": "hals_lantern",
-      "_reward_text": "Hal's Lantern: Hearth rests heal 45% and give 1 Luck",
-      "_boss_line": "Don't. Brenna's waiting, I know. That's why you have to beat me properly.",
-      "_planned_boss_overrides": {
+      "reward_relic": "hals_lantern",
+      "reward_text": "Hal's Lantern: Hearth rests heal 45% and give 1 Luck",
+      "boss_line": "Don't. Brenna's waiting, I know. That's why you have to beat me properly.",
+      "planned_boss_overrides": {
         "act2": "lantern_keeper"
       },
-      "_planned_events": {
+      "planned_events": {
         "smiths_mark": {
           "act": 2,
           "rows": [
@@ -351,17 +351,17 @@
           ]
         }
       },
-      "_pinned": true,
-      "_requires_act": 2,
-      "_base_weight": 10,
-      "_on_complete": [
+      "pinned": true,
+      "requires_act": 2,
+      "base_weight": 10,
+      "on_complete": [
         {
           "type": "set_story_flag",
           "flag": "brenna_brother_found",
           "value": true
         }
       ],
-      "_on_first_complete": []
+      "on_first_complete": []
     },
     {
       "id": "dealers_shadow",
@@ -391,15 +391,15 @@
         }
       ],
       "completion_flag": "tale_completed.dealers_shadow",
-      "_changes": [
+      "changes": [
         "Twice the Dice Imps in Act 3",
         "The Dealer's Table: three checks for Luck"
       ],
-      "_reward_relic": "ysoldes_shaved_die",
-      "_reward_text": "Ysolde's Shaved Die: the first natural 1 each act counts as 10",
-      "_boss_line": "Your dice-reader sends her regards. She always did deal from the bottom.",
-      "_planned_boss_overrides": {},
-      "_planned_events": {
+      "reward_relic": "ysoldes_shaved_die",
+      "reward_text": "Ysolde's Shaved Die: the first natural 1 each act counts as 10",
+      "boss_line": "Your dice-reader sends her regards. She always did deal from the bottom.",
+      "planned_boss_overrides": {},
+      "planned_events": {
         "dealers_table": {
           "act": 3,
           "rows": [
@@ -408,18 +408,18 @@
           ]
         }
       },
-      "_pinned": true,
-      "_requires_act": 3,
-      "_base_weight": 10,
-      "_on_complete": [
+      "pinned": true,
+      "requires_act": 3,
+      "base_weight": 10,
+      "on_complete": [
         {
           "type": "set_story_flag",
           "flag": "ysolde_truth",
           "value": true
         }
       ],
-      "_on_first_complete": [],
-      "_enemy_weight_mult": {
+      "on_first_complete": [],
+      "enemy_weight_mult": {
         "dice_imp": 2.0
       }
     },
@@ -456,15 +456,15 @@
         }
       ],
       "completion_flag": "tale_completed.founders_stake",
-      "_changes": [
+      "changes": [
         "Find Edric's journal in the Cellars",
         "Read the deed in the Vault"
       ],
-      "_reward_relic": "edrics_signet",
-      "_reward_text": "Edric's Signet: +2 to Charm checks and saves",
-      "_boss_line": "The Vell girl sent you? Her grandfather sat where you stand. He lost too, eventually.",
-      "_planned_boss_overrides": {},
-      "_planned_events": {
+      "reward_relic": "edrics_signet",
+      "reward_text": "Edric's Signet: +2 to Charm checks and saves",
+      "boss_line": "The Vell girl sent you? Her grandfather sat where you stand. He lost too, eventually.",
+      "planned_boss_overrides": {},
+      "planned_events": {
         "edrics_cellar": {
           "act": 1,
           "rows": [
@@ -480,11 +480,11 @@
           ]
         }
       },
-      "_pinned": true,
-      "_requires_act": 3,
-      "_base_weight": 10,
-      "_on_complete": [],
-      "_on_first_complete": []
+      "pinned": true,
+      "requires_act": 3,
+      "base_weight": 10,
+      "on_complete": [],
+      "on_first_complete": []
     }
   ]
 }

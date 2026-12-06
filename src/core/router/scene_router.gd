@@ -55,6 +55,15 @@ func _ready() -> void:
 	_fader.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shell.add_child(_fader)
 	input_service.scheme_changed.connect(func(s: StringName) -> void: Bus.input_scheme_changed.emit(s))
+	# Debug builds only: `-- --autoplay` attaches the QA bot that plays whole
+	# nights (src/debug/autoplay_bot.gd). Loaded by path so release exports
+	# never compile it into the shell.
+	if OS.is_debug_build() and OS.get_cmdline_user_args().has("--autoplay"):
+		var bot_script: Script = load("res://src/debug/autoplay_bot.gd") as Script
+		if bot_script != null:
+			var bot: Node = bot_script.new() as Node
+			bot.name = "AutoplayBot"
+			add_child(bot)
 
 
 func _input(event: InputEvent) -> void:

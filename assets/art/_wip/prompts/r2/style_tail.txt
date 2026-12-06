@@ -1,0 +1,3 @@
+Style: 2D side-scroller pixel art sprite sheet, strict side view, orthographic, hard-edged square pixels, limited palette, 1-pixel dark outline, flat cel shading with 3 tones per material, light from directly above, flat solid magenta background, no ground shadow.
+Background: flat solid pure magenta #FF00FF everywhere.
+Avoid: blurry, anti-aliasing, gradient, soft shading, glow halo, 3D render, painterly, perspective, front view, text, letters, numbers, watermark, signature, logo, frame, border, grid lines, drop shadow, dithering, mottled texture, noise, small specks, extra limbs, cropped, cut off, frames touching each other.

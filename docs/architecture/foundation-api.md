@@ -82,6 +82,7 @@ Adding a signal needs lead-programmer sign-off.
 ```gdscript
 signal reloaded(file: String)
 const DATA_DIR: String = "res://data"
+const LEGACY_UNDERSCORE_KEYS: Dictionary[StringName, PackedStringArray]   # transitional, see below
 var schemas: SchemaTable
 var effects: EffectRegistry          # null skips effect checks
 var check_paths: bool = true         # false skips res:// existence checks (unit tests)
@@ -132,6 +133,12 @@ Type ids: `&"enemies"`, `&"rooms"`, `&"acts"`, `&"weapons"`, `&"spells"`,
 `&"relics"`, `&"perks"`, `&"consumables"`, `&"events"`, `&"tales"`,
 `&"forge"`, `&"flags"`, `&"dialogue"`, `&"audio"` (lists) and `&"controls"`,
 `&"fortune"` (documents).
+
+Fields that modules once wrote as `"_name"` are declared schema fields under
+their plain names (enemies, events, tales, forge, fortune bands, dialogue
+lines). Until every reader is migrated, GameDb also mirrors the fields listed
+in `LEGACY_UNDERSCORE_KEYS` under their old `"_name"` after loading. New code
+reads the plain names; delete a type's line once its readers have moved.
 
 Returned dictionaries are the live data: never mutate them. Fields declared
 `int` in a schema are real `int`s. Balance sections are raw JSON, so every
@@ -633,7 +640,8 @@ func clear_cache() -> void
   `balance.ui.scene_fade_s`, `Profile.data.ember_cap` from
   `balance.meta.ember_cap`, `Profile.data.setting_defaults` from
   `balance.settings.defaults`, input thresholds from `balance.input`, builds
-  the InputMap, loads saves, applies settings, then routes to `title`.
+  the InputMap, loads saves, installs the UI shell (`UiShell.install(SceneRouter)`:
+  toasts, fader) so boot toasts are kept, applies settings, then routes to `title`.
   `static func start_scene(user_args: PackedStringArray, debug: bool) -> StringName`:
   in debug builds `godot --path . -- --route=<scene_id>` starts at that scene.
 - `Composition` (`src/app/composition.gd`):
@@ -683,8 +691,11 @@ Adding fields to an existing type: add them to that type's schema file only
   `economy`, `enemies` (empty, for their owners), `meta` (`ember_cap`), `ui`
   (`scene_fade_s`, `toast_s`), `input` (all `input-and-controls.md` knobs,
   `buffer_s.<action>`), `debug` (`reload_poll_s`, `max_errors_shown`,
-  `unknown_field`), `settings` (`defaults`, `hit_stop_reduced_factor`,
-  `corrupt_files_kept`, `write_retries`, `touch_base_px`).
+  `unknown_field`), `settings` (`defaults`, which also holds the UI-owned
+  keys `ui_scale_pct`, `show_all_rolls`, `damage_numbers`, `reduce_flashing`,
+  `roll_speed`; `hit_stop_reduced_factor`,
+  `corrupt_files_kept`, `write_retries`, `touch_base_px`), `rooms` (wave
+  pools, grammar, Tale hooks; owner P3).
 
 ### 10.3 Add a scene id
 

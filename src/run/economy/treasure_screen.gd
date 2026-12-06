@@ -49,6 +49,7 @@ func _ready() -> void:
 		_show_lock()
 	else:
 		_show_closed()
+	PauseMenu.attach(self)
 	NodeUiKit.schedule_shot(self)
 	var auto: String = str(args.get("auto", ""))
 	if OS.is_debug_build() and not auto.is_empty():

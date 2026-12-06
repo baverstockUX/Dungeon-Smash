@@ -6,7 +6,7 @@ extends Node
 ##
 ## Usage:
 ## [codeblock]
-## var ledger := EmberLedger.new(Profile.data, GameData.db)
+## Profile.data.add_embers(RunState.data.embers_pending)   # RunFlow, at run end
 ## [/codeblock]
 
 ## The live profile model.

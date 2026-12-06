@@ -1,153 +1,157 @@
 # Art manifest: characters (A1)
 
-Producer A1, 2026-12-05. Game files under `assets/art/sprites/<id>/` (strips plus `sprite.json` read by `SpriteLibrary`). Evidence per animation under `production/qa/evidence/art/<id>_<anim>/` (`raw.jpg` generator preview, processed strip, `preview_4x.png` on Umbra N3, `contact.png` frame sheet with the anchor marked, `anim_4x.gif` at the sprite.json timings); per entity `production/qa/evidence/art/<id>/contact_all.png` and `model_sheet_raw.jpg`; scale line-up `production/qa/evidence/art/lineup_act1_{1x,4x}.png`.
+Producer A1, round 2, 2026-12-06. Game files under `assets/art/sprites/<id>/` (one horizontal strip per animation plus `sprite.json`, read by `SpriteLibrary`). Evidence per animation under `production/qa/evidence/art/<id>_<anim>/`: `raw.jpg` (the generator preview the strip came from), the processed strip, `preview_4x.png` on Umbra N3 #2E2536, `contact.png` (frames side by side, 4x, Dusk baseline guide drawn outside the sprite), `anim_4x.gif` at the `frame_ms` timings. Per entity `production/qa/evidence/art/<id>/contact_all.png` (every animation) and `model_sheet_raw.jpg`. Line-up `production/qa/evidence/art/lineup_act1_{1x,4x}.png` and over the Act 1 far and mid layers `lineup_act1_on_bg_{1x,3x}.png`. Automated checks `production/qa/evidence/art/check_characters_round2.md`: 0 off-palette pixels, 0 semi-transparent pixels, every canvas equals cell x frames.
 
 ## Generation record
 
-- Flow `Ay2WVHoMn4j9cDIiTjGq`, model gpt-image-2.5-sunburst, `generations_count` 1 every time. **34 generations used of 45** (Newcomer 10, enemy model sheets 6, enemy action rows 18). No retries, no failures.
-- Newcomer reference: the existing model sheet, generation `cii5Bop6HxVc4z71688h`, node `nwl1gUblFd8KxpDlODcO`, pinned and passed as `connect_from` to every Newcomer edit. Each enemy sheet node was passed as `connect_from` to that enemy's three action rows.
-- Every prompt = "Change: <row below>" + "Preserve: identity, outfit/body, colours, proportions, pixel style, magenta background" + the Appendix B style block (`assets/art/_wip/prompts/style_block.txt`) + the subject block (`assets/art/_wip/prompts/<id>_subject.txt`) + "Background: flat solid pure magenta #FF00FF" + the Appendix B negatives. Sheets used text-to-image with the same blocks.
-- Previews fetched one generation per call come back at 1024 x 576 (four per call gives 512 x 288). Three generations ignored the magenta instruction and came back on white; the pipeline keys either.
+- Flow `Ay2WVHoMn4j9cDIiTjGq`, model gpt-image-2.5-sunburst, `generations_count` 1 every time. **Round 2: 29 generations of the 60 allowed** (Newcomer 10 including 2 idle tests, enemy model rows 6, enemy action rows 13). No retries, no failures. Full log with node, session and reference ids: `assets/art/_wip/a1_r2/gens_r2.log`.
+- Newcomer: R2-1 is an edit of the round 1 model sheet (node `nwl1gUblFd8KxpDlODcO`); R2-3 (node `auN35qofoae8Mn6O5LdI`) became the pinned reference, passed as `connect_from` to R2-4 to R2-10. Enemies: each model row (sheet a, text to image) is the `connect_from` reference for that enemy's action rows.
+- Prompt = "Change: <row below>" + "Preserve: identity, outfit, colours, proportions, pixel style, background" + the chunky block (`assets/art/_wip/prompts/r2/chunky_block.txt`; the enemies use `flat_block.txt`) + the subject block (`prompts/r2/<id>_subject.txt`) + `style_tail.txt` (style, magenta background, negatives). No names of games, studios or artists.
+- Root cause of round 1's mottle: the generator drew at high detail and the downscale averaged it into speckle. Round 2 asks for chunky, low-resolution pixel art with few flat shapes and three tones per material, so the source already sits near the target resolution.
 
 ## Pipeline (reproducible)
 
-`tools/asset-pipeline/sprite_strip.py` (new; imports `pixelize.py`) turns one generated row into one strip: border flood-fill keying (magenta or white, plus enclosed backdrop pockets such as the gap inside a bow), figure separation by connected components with per-figure label masks (a neighbour's club never leaks into a cell), fixed scale per row, palette quantise (redmean, or CIELAB with `--lab`), mode downscale, emissive preservation (Ember red eyes survive), 2 px minimum clusters, optional majority smoothing for big figures, Ink outline, rim light, island removal, feet on the baseline, torso centroid on the anchor x. `pixelize.py components` now never merges two full figures that sit a pixel apart (its CLI is unchanged). Scale per row: the Newcomer from body height and pose; enemies from silhouette area relative to the model sheet (`48/40/44/46/72/144 px` targets from art bible 5.1). Exact per-animation arguments: see "Settings" per entity.
+`tools/asset-pipeline/matpix.py` (new, material-aware): median filter at source resolution; CIELAB classification of every pixel into the entity's materials (`assets/art/_wip/a1_r2/<id>.json`: reference colours and a palette ramp per material); per-block majority vote (Ink and emissive win ties); tones from each material's median lightness, majority-smoothed, top light; 2 px minimum clusters; selective interior outline; Ink outer outline (drawn outside thin materials such as blades and bows); flat-run rim light in the bible's rim colour; island removal; optional head lock (a hand-drawn model head pasted on every upright Newcomer frame). Scale per sheet from a reference frame's height or from the median area of the torso material. `sprite_strip.py` now attaches detached fragments (orbs, sparks) to the nearest figure in x and y, and matpix keeps row membership from the row's first figure (an orb between rows no longer merges the rows). `pixelize.py` is unchanged.
+
+`assets/art/_wip/a1_r2/build.py <id>` runs matpix on every sheet in `specs.py`, cuts the animations, applies the effects (Candle flash frame, F3 glint star, crescent smear, streak, orb), writes the strips, `sprite.json` and the evidence. `evidence_r2.py` writes the checks, line-up and contact sheets; `manifest_r2.py` writes this file.
 
 ## Scoring key
 
-Own honest scores against Appendix A, criteria in order: P palette, S silhouette, T scale/technical, O outline, C cleanliness, L light/form, V value, St set consistency, A animation, Or originality. None of these reaches the 8.0 ship bar by my own reading; the critics decide.
+Own honest scores against Appendix A, criteria in order: P palette, S silhouette, T scale/technical, O outline, C cleanliness, L light/form, V value, St set consistency, A animation, Or originality. None reaches the 8.0 ship bar by my own reading except the Newcomer's palette and silhouette lines; the critics decide.
 
-## newcomer (The Newcomer)
+## newcomer (The Newcomer (player, about 46 px))
 
-Score **7.0** (P7 S8 T7 O6 C6.5 L6.5 V7.5 St7.5 A6 Or8).
+Score **7.8** (P8.5 S8 T8 O7.5 C7.5 L7.5 V8 St8 A7.5 Or8).
 
-Cell 128 x 80, anchor [64, 79] (feet, bottom centre; torso centred on x).
+Cell 128 x 80, anchor [64, 79] (feet, bottom centre). Config `assets/art/_wip/a1_r2/newcomer.json`.
 
 | Animation | File | Frames | fps | frame_ms | Loop | Generation | Prompt (Change part) |
 |:-|:-|:-|:-|:-|:-|:-|:-|
-| idle | `char_newcomer_idle_strip04.png` | 4 | 6.67 | [150, 150, 150, 150] | True | `fFpjlP13DMMy2Ct7D6Wk` | row of 4 idle breathing frames, sword sheathed at left hip, scarf tails drifting |
-| run | `char_newcomer_run_strip06.png` | 6 | 12.5 | [80, 80, 80, 80, 80, 80] | True | `cQj4vZsIunF1sryBVhas` | row of 6 run-cycle frames (contact, down, passing x2), scarf streaming back |
-| jump | `char_newcomer_jump_strip02.png` | 2 | 16.67 | [60, 60] | False | `oIYAJ824q00i2qTWHV7h` | row of 4 airborne frames: take-off, tuck (jump = frames 1-2) |
-| fall | `char_newcomer_fall_strip02.png` | 2 | 12.5 | [80, 80] | True | `oIYAJ824q00i2qTWHV7h` | same row: falling, legs extending, scarf flaring up (fall = frames 3-4) |
-| roll | `char_newcomer_roll_strip04.png` | 4 | 14.29 | [50, 90, 90, 50] | False | `TSqTju376KMewy4UOk7g` | row of 4: dive, tight ball, ball inverted, crouch exit |
-| attack_1 | `char_newcomer_shortsword-attack1_strip04.png` | 4 | 13.79 | [50, 80, 80, 80] | False | `yU9Ht84q8OG79SgKDRSk` | row of 4: wind-up behind shoulder, downward slash with flat cream crescent smear, follow-through, guard |
-| attack_2 | `char_newcomer_shortsword-attack2_strip04.png` | 4 | 13.79 | [50, 80, 80, 80] | False | `tfe5DiIa3oEaKXzvqahR` | row of 4: low guard, rising back-hand slash with crescent smear, sword high, guard |
-| attack_3 | `char_newcomer_shortsword-attack3_strip04.png` | 4 | 9.09 | [80, 100, 130, 130] | False | `GPLlBWzhJnSN7btjq8bl` | row of 4: crouched pull-back, lunge thrust with horizontal streak smear, held lunge, recovery |
-| heavy | `char_newcomer_shortsword-heavy_strip04.png` | 4 | 5.56 | [170, 90, 120, 340] | False | `YStCeeoY1VGpIkPAwuXy` | row of 4: two-handed overhead wind-up, bright blade at top, chop with crescent smear, impact crouch |
-| cast | `char_newcomer_cast_strip03.png` | 3 | 8.57 | [80, 120, 150] | False | `LujT5qQVWCutyqPuKjQp` | row of 3: gather light at chest, palm thrust with cream spark, hold |
-| hurt | `char_newcomer_hurt_strip02.png` | 2 | 8.0 | [100, 150] | False | `IeEIoYl6uzsnSHGx2xIJ` | row of 6: hurt x2 (struck, stagger) then death x4 (hurt = frames 1-2) |
-| death | `char_newcomer_death_strip04.png` | 4 | 4.0 | [150, 200, 250, 400] | False | `IeEIoYl6uzsnSHGx2xIJ` | same row: knees buckle, kneel, fall forward, face down (death = frames 3-6) |
+| idle | `char_newcomer_idle_strip06.png` | 6 | 6.67 | [150, 150, 150, 150, 150, 150] | True | `tOxoGN0Yb4lfzeQWt6lj` (R2-3) | row of 6 idle breathing frames, sword sheathed, narrow Honey scarf tails with fold stripes |
+| run | `char_newcomer_run_strip08.png` | 8 | 12.5 | [80, 80, 80, 80, 80, 80, 80, 80] | True | `u8e9nYYpZ0mPmNUQzcwj` (R2-4) | two rows of 4: 8-frame run cycle (contact, down, passing, up per leg), scarf streaming back |
+| jump | `char_newcomer_jump_strip04.png` | 4 | 14.29 | [60, 60, 80, 80] | False | `qv3RxgiA4PYIJvjWz7ym` (R2-5) | two rows of 4: crouch, take-off, rise, apex tuck; fall x2 legs extending, land x2 squash |
+| fall | `char_newcomer_fall_strip02.png` | 2 | 12.5 | [80, 80] | True | `qv3RxgiA4PYIJvjWz7ym` (R2-5) | two rows of 4: crouch, take-off, rise, apex tuck; fall x2 legs extending, land x2 squash |
+| land | `char_newcomer_land_strip02.png` | 2 | 20.0 | [50, 50] | False | `qv3RxgiA4PYIJvjWz7ym` (R2-5) | two rows of 4: crouch, take-off, rise, apex tuck; fall x2 legs extending, land x2 squash |
+| double_jump | `char_newcomer_double-jump_strip04.png` | 4 | 16.67 | [60, 60, 60, 60] | False | `UiTxZ1lTPGxyjJpX30uZ` (R2-9) | row of 6 roll (dive, tucked ball turning, exit crouch), row of 3 air dash, row of 4 double-jump flip |
+| air_dash | `char_newcomer_air-dash_strip03.png` | 3 | 21.43 | [40, 50, 50] | False | `UiTxZ1lTPGxyjJpX30uZ` (R2-9) | row of 6 roll (dive, tucked ball turning, exit crouch), row of 3 air dash, row of 4 double-jump flip |
+| roll | `char_newcomer_roll_strip06.png` | 6 | 21.43 | [50, 45, 45, 45, 45, 50] | False | `UiTxZ1lTPGxyjJpX30uZ` (R2-9) | row of 6 roll (dive, tucked ball turning, exit crouch), row of 3 air dash, row of 4 double-jump flip |
+| attack_1 | `char_newcomer_shortsword-attack1_strip04.png` | 4 | 13.79 | [50, 80, 80, 80] | False | `HczprWWIMMZfbttsDyMw` (R2-6) | two rows of 4: slash 1 (wind-up, downward slash, follow-through, guard); slash 2 (low guard, rising slash, sword high, guard) |
+| attack_2 | `char_newcomer_shortsword-attack2_strip04.png` | 4 | 13.79 | [50, 80, 80, 80] | False | `HczprWWIMMZfbttsDyMw` (R2-6) | two rows of 4: slash 1 (wind-up, downward slash, follow-through, guard); slash 2 (low guard, rising slash, sword high, guard) |
+| attack_3 | `char_newcomer_shortsword-attack3_strip05.png` | 5 | 11.36 | [80, 100, 90, 90, 80] | False | `3wX9eKU7kDMcZc0FEyKU` (R2-8) | row of 5 lunge thrust (pull-back, lunge, held lunge, recover x2) and row of 3 cast (gather at chest, palm thrust, hold) |
+| heavy | `char_newcomer_shortsword-heavy_strip08.png` | 8 | 11.11 | [90, 90, 80, 60, 60, 120, 110, 110] | False | `ltxlB8at6DXE2oJFE4tS` (R2-7) | two rows of 4: two-handed overhead heavy chop, 8 frames from crouch wind-up to recovery |
+| cast | `char_newcomer_cast_strip03.png` | 3 | 8.57 | [80, 120, 150] | False | `3wX9eKU7kDMcZc0FEyKU` (R2-8) | row of 5 lunge thrust (pull-back, lunge, held lunge, recover x2) and row of 3 cast (gather at chest, palm thrust, hold) |
+| hurt | `char_newcomer_hurt_strip03.png` | 3 | 12.0 | [50, 100, 100] | False | `t21eeoRQftD3zi3jfyiX` (R2-10) | row of 2 hurt (struck, stagger) and 8 death (buckle, kneel, topple, lie still) |
+| death | `char_newcomer_death_strip10.png` | 10 | 7.69 | [100, 100, 100, 100, 100, 100, 100, 100, 100, 400] | False | `t21eeoRQftD3zi3jfyiX` (R2-10) | row of 2 hurt (struck, stagger) and 8 death (buckle, kneel, topple, lie still) |
 
-Settings: master palette only, `--torso 2F5470,4C7F94,1F3550 --keep-ink --rim F2CF8C`; scales idle 0.144, run 0.2, jump/fall 0.156, roll 0.15, attack_1 0.178, attack_2 0.176, attack_3 0.218, heavy 0.188, cast 0.143, hurt/death 0.204.
-
-Known weaknesses: (1) frame counts follow this task (idle 4, run 6, roll 4, attack_3 4, heavy 4, hurt 2, death 4), below art bible 5.5 (6, 8, 6, 5, 8, 3, 10); totals for attacks, heavy, roll and hurt keep the 5.5 windows, so per-frame times are longer. (2) Every frame is a separate generated key pose, no hand-drawn in-betweens, so small volume drift between frames (head 1 px) and some boiling in the hair and belt. (3) The scarf quantises to Gold F5 with Flame F4 shadow, not Honey W5: Honey made it read as skin; Gold is otherwise reserved for crit and elite rims, so a critic may mark it. (4) Interior lines stay Ink (the selective-outline pass muddied a 48 px figure). (5) Hair reads cool purple-black in some sheets, warm brown in others. (6) Locomotion has the sword sheathed at the hip; no per-frame hand anchor. Strongest: run, roll, attack_1 and attack_2 smears, jump/fall scarf follow-through.
+Fixed since round 1: frame counts now meet art bible 5.5 (idle 6, run 8, roll 6, attack 3 5, heavy 8, hurt 3 with a Candle flash frame, death 10); the scarf is Honey W5 with Tan shadow and Straw tips (no Gold); one hand-drawn model head (`newcomer_head_hand.png`, Dusk hair, Straw rim) is pasted on every upright frame, so hair colour and head size no longer drift; mottle gone (median filter, per-material ramps, 2 px clusters). New: land, double_jump, air_dash. Weak: the run is a 4-pose cycle drawn twice (frames 4 to 7 near copies of 0 to 3); death holds two frames; the attack stances are 41 to 43 px against 46 idle; tumbling frames (roll, hurt, death) keep their own head, 2 to 3 px larger than the model head.
 
 ## cellar_grunt (Cellar Grunt (40 px))
 
-Score **6.6** (P7 S7 T7 O6 C6 L6 V7 St7 A6 Or7). Model sheet generation `eS3XAfHuchoTivhu9mmv` (text to image, 3 poses: idle, move, attack), raw in `production/qa/evidence/art/cellar_grunt/model_sheet_raw.jpg`.
+Score **7.2** (P8 S7.5 T7.5 O7 C7.5 L7 V7.5 St7.5 A6.5 Or7).
 
-Cell 96 x 80, anchor [48, 79] (feet, bottom centre; torso centred on x).
-
-| Animation | File | Frames | fps | frame_ms | Loop | Generation | Prompt (Change part) |
-|:-|:-|:-|:-|:-|:-|:-|:-|
-| idle | `enemy_cellar-grunt_idle_strip02.png` | 2 | 3.33 | [300, 300] | True | `Y9ZF116vbELJBO6lIU4A` | row of 6 (warden 5): idle x2 (breathing), then move cycle x4 (warden x3) |
-| move | `enemy_cellar-grunt_move_strip04.png` | 4 | 10.0 | [100, 100, 100, 100] | True | `Y9ZF116vbELJBO6lIU4A` | row of 6 (warden 5): idle x2 (breathing), then move cycle x4 (warden x3) |
-| windup | `enemy_cellar-grunt_windup_strip02.png` | 2 | 4.44 | [150, 300] | False | `5j2dPfNxdtwXYTTVgVKl` | row of 4: wind-up x2 (second frame carries a small red glint on the weapon), attack x2 (strike with flat cream crescent smear, impact) |
-| attack | `enemy_cellar-grunt_attack_strip02.png` | 2 | 9.09 | [70, 150] | False | `5j2dPfNxdtwXYTTVgVKl` | row of 4: wind-up x2 (second frame carries a small red glint on the weapon), attack x2 (strike with flat cream crescent smear, impact) |
-| hurt | `enemy_cellar-grunt_hurt_strip02.png` | 2 | 12.5 | [80, 80] | False | `zEgbS8iTnPd7Obo8QxG9` | row of 5: hurt x2 (recoil, stagger), death x3 (collapse to lying flat) |
-| death | `enemy_cellar-grunt_death_strip03.png` | 3 | 4.62 | [100, 150, 400] | False | `zEgbS8iTnPd7Obo8QxG9` | row of 5: hurt x2 (recoil, stagger), death x3 (collapse to lying flat) |
-
-Settings: Cellar Mould ramp, `--lab 1 --cluster --emissive B3322F --rim CBBFB8 --remap CBBFB8:8A8638,F4EDE1:CBBFB8,D9A066:B07444`, scales 0.252 / 0.184 / 0.211. Weak: busy mould blotches on a small body, small head reads weakly; sackcloth Tan is warm for Act 1. Club tell has a 1 px red glint only.
-
-## rat_swarm (Rat Swarm, one rat (10 px))
-
-Score **6.5** (P7 S7 T7 O6 C6 L5.5 V6.5 St7 A6 Or7). Model sheet generation `zVDIstpOhvkupYTD9U5c` (text to image, 3 poses: idle, move, attack), raw in `production/qa/evidence/art/rat_swarm/model_sheet_raw.jpg`.
-
-Cell 64 x 32, anchor [32, 31] (feet, bottom centre; torso centred on x).
+Cell 96 x 80, anchor [48, 79] (feet, bottom centre). Config `assets/art/_wip/a1_r2/cellar_grunt.json`.
 
 | Animation | File | Frames | fps | frame_ms | Loop | Generation | Prompt (Change part) |
 |:-|:-|:-|:-|:-|:-|:-|:-|
-| idle | `enemy_rat_idle_strip02.png` | 2 | 3.33 | [300, 300] | True | `V6uD1zZCrcT8MwFRtBIH` | row of 6 (warden 5): idle x2 (breathing), then move cycle x4 (warden x3) |
-| move | `enemy_rat_move_strip04.png` | 4 | 14.29 | [70, 70, 70, 70] | True | `V6uD1zZCrcT8MwFRtBIH` | row of 6 (warden 5): idle x2 (breathing), then move cycle x4 (warden x3) |
-| windup | `enemy_rat_windup_strip02.png` | 2 | 5.0 | [150, 250] | False | `yd8UWFzg18yGmqojWBNU` | row of 4: wind-up x2 (second frame carries a small red glint on the weapon), attack x2 (strike with flat cream crescent smear, impact) |
-| attack | `enemy_rat_attack_strip02.png` | 2 | 9.09 | [70, 150] | False | `yd8UWFzg18yGmqojWBNU` | row of 4: wind-up x2 (second frame carries a small red glint on the weapon), attack x2 (strike with flat cream crescent smear, impact) |
-| hurt | `enemy_rat_hurt_strip02.png` | 2 | 12.5 | [80, 80] | False | `IZzDcLIRAATS8wKfdn9o` | row of 5: hurt x2 (recoil, stagger), death x3 (collapse to lying flat) |
-| death | `enemy_rat_death_strip03.png` | 3 | 4.62 | [100, 150, 400] | False | `IZzDcLIRAATS8wKfdn9o` | row of 5: hurt x2 (recoil, stagger), death x3 (collapse to lying flat) |
+| idle | `enemy_cellar-grunt_idle_strip04.png` | 4 | 6.67 | [150, 150, 150, 150] | True | `Dso53Nx7qfQWf1IsGFFM` (R2-11) | row of 4 idle breathing frames, then 6-frame walk cycle |
+| move | `enemy_cellar-grunt_move_strip06.png` | 6 | 10.0 | [100, 100, 100, 100, 100, 100] | True | `Dso53Nx7qfQWf1IsGFFM` (R2-11) | row of 4 idle breathing frames, then 6-frame walk cycle |
+| windup | `enemy_cellar-grunt_windup_strip04.png` | 4 | 7.14 | [60, 100, 100, 300] | False | `rugqZH27Hr0IiFTSi36m` (R2-17) | row of 3 tell frames (wind-up, the third with a small red glint on the weapon), then 4 attack frames (strike with a flat cream crescent smear, impact, recovery x2) |
+| attack | `enemy_cellar-grunt_attack_strip04.png` | 4 | 13.33 | [70, 70, 80, 80] | False | `rugqZH27Hr0IiFTSi36m` (R2-17) | row of 3 tell frames (wind-up, the third with a small red glint on the weapon), then 4 attack frames (strike with a flat cream crescent smear, impact, recovery x2) |
+| hurt | `enemy_cellar-grunt_hurt_strip02.png` | 2 | 12.5 | [80, 80] | False | `3I7hSRgcZ988E9YfbFRH` (R2-18) | row of 2 hurt frames (recoil, stagger), then 7 death frames (collapse to lying still) |
+| death | `enemy_cellar-grunt_death_strip07.png` | 7 | 7.95 | [80, 80, 80, 80, 80, 80, 400] | False | `3I7hSRgcZ988E9YfbFRH` (R2-18) | row of 2 hurt frames (recoil, stagger), then 7 death frames (collapse to lying still) |
 
-Settings: M ramp, `--lab 1 --cluster --rim CBBFB8 --remap 988C94:6A5E6E,CBBFB8:988C94`, cell 64 x 32 (bible small-foe range), scales 0.151 / 0.103 / 0.110. One rat per sprite; code spawns the pack of 3. Weak: at 10 px the tail is a 1 px Ink line and the mould patches are 1 to 2 px; the windup squeak reads mostly through pose.
+Single club-carrying silhouette, Mould M3 to M5 skin with Bone rim on top. Tell: Candle flash, wind-up, club overhead, then the F3 glint frame held 300 ms (the generated sparkle plus a 2 px F3 star at the club's top). Attack frame 1 carries a tapered Candle and Bone crescent. Weak: the club-back tell pose is low and wide, so the flash frame reads as a crouch; the head is small for 40 px; idle breathing is subtle (four near frames).
 
 ## cellar_archer (Cellar Archer (44 px))
 
-Score **7.1** (P7.5 S8 T7.5 O6.5 C6.5 L6 V7 St7.5 A6.5 Or8). Model sheet generation `Etff3nSGsZ21jcuAmDf1` (text to image, 3 poses: idle, move, attack), raw in `production/qa/evidence/art/cellar_archer/model_sheet_raw.jpg`.
+Score **6.8** (P8 S6.5 T7 O7 C7 L6.5 V7 St7 A6.5 Or7).
 
-Cell 96 x 80, anchor [48, 79] (feet, bottom centre; torso centred on x).
+Cell 96 x 80, anchor [48, 79] (feet, bottom centre). Config `assets/art/_wip/a1_r2/cellar_archer.json`.
 
 | Animation | File | Frames | fps | frame_ms | Loop | Generation | Prompt (Change part) |
 |:-|:-|:-|:-|:-|:-|:-|:-|
-| idle | `enemy_cellar-archer_idle_strip02.png` | 2 | 3.33 | [300, 300] | True | `FHHFrB8nFe1heJhTUTic` | row of 6 (warden 5): idle x2 (breathing), then move cycle x4 (warden x3) |
-| move | `enemy_cellar-archer_move_strip04.png` | 4 | 10.0 | [100, 100, 100, 100] | True | `FHHFrB8nFe1heJhTUTic` | row of 6 (warden 5): idle x2 (breathing), then move cycle x4 (warden x3) |
-| windup | `enemy_cellar-archer_windup_strip02.png` | 2 | 2.67 | [300, 450] | False | `NbZV3Aa9HLrOViEicl9i` | row of 4: wind-up x2 (second frame carries a small red glint on the weapon), attack x2 (strike with flat cream crescent smear, impact) |
-| attack | `enemy_cellar-archer_attack_strip02.png` | 2 | 9.09 | [70, 150] | False | `NbZV3Aa9HLrOViEicl9i` | row of 4: wind-up x2 (second frame carries a small red glint on the weapon), attack x2 (strike with flat cream crescent smear, impact) |
-| hurt | `enemy_cellar-archer_hurt_strip02.png` | 2 | 12.5 | [80, 80] | False | `odm1SaLe6XgkrEXpEzFd` | row of 5: hurt x2 (recoil, stagger), death x3 (collapse to lying flat) |
-| death | `enemy_cellar-archer_death_strip03.png` | 3 | 4.62 | [100, 150, 400] | False | `odm1SaLe6XgkrEXpEzFd` | row of 5: hurt x2 (recoil, stagger), death x3 (collapse to lying flat) |
+| idle | `enemy_cellar-archer_idle_strip04.png` | 4 | 6.67 | [150, 150, 150, 150] | True | `80LnyCB24fxefubPxvPG` (R2-12) | row of 4 idle breathing frames, then 6-frame walk cycle |
+| move | `enemy_cellar-archer_move_strip06.png` | 6 | 10.0 | [100, 100, 100, 100, 100, 100] | True | `80LnyCB24fxefubPxvPG` (R2-12) | row of 4 idle breathing frames, then 6-frame walk cycle |
+| windup | `enemy_cellar-archer_windup_strip04.png` | 4 | 7.14 | [60, 100, 100, 300] | False | `2llPWHYN8toeu9gMQOh4` (R2-19) | row of 3 tell frames (wind-up, the third with a small red glint on the weapon), then 4 attack frames (strike with a flat cream crescent smear, impact, recovery x2) |
+| attack | `enemy_cellar-archer_attack_strip04.png` | 4 | 13.33 | [70, 70, 80, 80] | False | `2llPWHYN8toeu9gMQOh4` (R2-19) | row of 3 tell frames (wind-up, the third with a small red glint on the weapon), then 4 attack frames (strike with a flat cream crescent smear, impact, recovery x2) |
+| hurt | `enemy_cellar-archer_hurt_strip02.png` | 2 | 12.5 | [80, 80] | False | `EY1aZVqYgzCboFJKgft2` (R2-20) | row of 2 hurt frames (recoil, stagger), then 7 death frames (collapse to lying still) |
+| death | `enemy_cellar-archer_death_strip07.png` | 7 | 7.95 | [80, 80, 80, 80, 80, 80, 400] | False | `EY1aZVqYgzCboFJKgft2` (R2-20) | row of 2 hurt frames (recoil, stagger), then 7 death frames (collapse to lying still) |
 
-Settings: M ramp, `--lab 1 --cluster --emissive B3322F --rim CBBFB8`, scales 0.159 / 0.156 / 0.171. Tall bow survives as a thin Ink and Oak line; draw and release read well. The released arrow is the game's projectile, not baked in. Weak: cloak blotches, bow string is 1 px.
+Slender leather-clad archer with a Honey and Tan bow on the front side; the bow is present in every frame (round 1 lost it). Distinct from the caster in silhouette (thin, vertical bow line) and colour (brown and grey, against the green hooded caster). Weak: the body is only 19 to 23 px wide, so the face and quiver are 2 to 3 px details; the drawn bowstring is lost in processing (a thin pale line in the source), and the tell glint sits on the bow tip rather than an arrowhead; attack frames 3 and 4 bend the bow into short pieces.
 
 ## mould_caster (Mould Caster (46 px))
 
-Score **7.2** (P7.5 S8 T7.5 O6.5 C6.5 L6.5 V7.5 St7.5 A6 Or8). Model sheet generation `fcky9cQM20uY9AD6Wggb` (text to image, 3 poses: idle, move, attack), raw in `production/qa/evidence/art/mould_caster/model_sheet_raw.jpg`.
+Score **7.0** (P8 S7.5 T7 O7 C7 L6.5 V6.5 St7.5 A6.5 Or7.5).
 
-Cell 96 x 80, anchor [48, 79] (feet, bottom centre; torso centred on x).
+Cell 96 x 80, anchor [48, 79] (feet, bottom centre). Config `assets/art/_wip/a1_r2/mould_caster.json`.
 
 | Animation | File | Frames | fps | frame_ms | Loop | Generation | Prompt (Change part) |
 |:-|:-|:-|:-|:-|:-|:-|:-|
-| idle | `enemy_mould-caster_idle_strip02.png` | 2 | 3.33 | [300, 300] | True | `Aoyp2SdyBrPhk0QEfD7M` | row of 6 (warden 5): idle x2 (breathing), then move cycle x4 (warden x3) |
-| move | `enemy_mould-caster_move_strip04.png` | 4 | 10.0 | [100, 100, 100, 100] | True | `Aoyp2SdyBrPhk0QEfD7M` | row of 6 (warden 5): idle x2 (breathing), then move cycle x4 (warden x3) |
-| windup | `enemy_mould-caster_windup_strip02.png` | 2 | 2.0 | [400, 600] | False | `IxQfNT9VmjfnjqUwMoSp` | row of 4: wind-up x2 (second frame carries a small red glint on the weapon), attack x2 (strike with flat cream crescent smear, impact) |
-| attack | `enemy_mould-caster_attack_strip02.png` | 2 | 9.09 | [70, 150] | False | `IxQfNT9VmjfnjqUwMoSp` | row of 4: wind-up x2 (second frame carries a small red glint on the weapon), attack x2 (strike with flat cream crescent smear, impact) |
-| hurt | `enemy_mould-caster_hurt_strip02.png` | 2 | 12.5 | [80, 80] | False | `JWo5G8mXaQVyZWZx2Oh5` | row of 5: hurt x2 (recoil, stagger), death x3 (collapse to lying flat) |
-| death | `enemy_mould-caster_death_strip03.png` | 3 | 4.62 | [100, 150, 400] | False | `JWo5G8mXaQVyZWZx2Oh5` | row of 5: hurt x2 (recoil, stagger), death x3 (collapse to lying flat) |
+| idle | `enemy_mould-caster_idle_strip04.png` | 4 | 6.67 | [150, 150, 150, 150] | True | `fnzHgdOjiW40OhOZ6EXk` (R2-13) | row of 4 idle breathing frames, then 6-frame walk cycle |
+| move | `enemy_mould-caster_move_strip06.png` | 6 | 10.0 | [100, 100, 100, 100, 100, 100] | True | `fnzHgdOjiW40OhOZ6EXk` (R2-13) | row of 4 idle breathing frames, then 6-frame walk cycle |
+| windup | `enemy_mould-caster_windup_strip04.png` | 4 | 7.14 | [60, 100, 100, 300] | False | `2jb9Sa0OIFdDTa0JpvqI` (R2-21) | row of 3 tell frames (wind-up, the third with a small red glint on the weapon), then 4 attack frames (strike with a flat cream crescent smear, impact, recovery x2) |
+| attack | `enemy_mould-caster_attack_strip04.png` | 4 | 13.33 | [70, 70, 80, 80] | False | `2jb9Sa0OIFdDTa0JpvqI` (R2-21) | row of 3 tell frames (wind-up, the third with a small red glint on the weapon), then 4 attack frames (strike with a flat cream crescent smear, impact, recovery x2) |
+| hurt | `enemy_mould-caster_hurt_strip02.png` | 2 | 12.5 | [80, 80] | False | `6YFaA7H5zzkIgcJrCfXI` (R2-22) | row of 2 hurt frames (recoil, stagger), then 7 death frames (collapse to lying still) |
+| death | `enemy_mould-caster_death_strip07.png` | 7 | 7.95 | [80, 80, 80, 80, 80, 80, 400] | False | `6YFaA7H5zzkIgcJrCfXI` (R2-22) | row of 2 hurt frames (recoil, stagger), then 7 death frames (collapse to lying still) |
 
-Settings: M ramp, `--lab 1 --cluster --emissive B3322F,DCD98E,B8B254 --rim CBBFB8`, scales 0.192 / 0.157 / 0.177. Spore sacs keep M5/M6 as emissive. The spore burst puffs from the generation were smaller than the figure filter and are not baked into attack (leave the burst to VFX). Weak: hood shadow and sacs merge at 46 px.
+Hooded robe with glowing Mould sacs (emissive M4 to M6); arms raised for the tell, the glint is a 3 px F3 star on the top sac. Attack frame 2 throws a Mould orb with an F3 rim. The hurt recoil is scaled on its own (it was drawn larger). Weak: the robe is dark M1 to M3 and close in value to the Act 1 walls; the eye is a 3 x 4 F3 patch, larger than the bible's 1 to 2 px eye; walk cycle bobs little.
+
+## rat_swarm (Rat Swarm (a pack of 3, about 22 px))
+
+Score **6.3** (P8 S6 T6.5 O6.5 C6 L6 V6.5 St7 A6 Or6.5).
+
+Cell 128 x 48, anchor [64, 47] (feet, bottom centre). Config `assets/art/_wip/a1_r2/rat_swarm.json`.
+
+| Animation | File | Frames | fps | frame_ms | Loop | Generation | Prompt (Change part) |
+|:-|:-|:-|:-|:-|:-|:-|:-|
+| idle | `enemy_rat_idle_strip04.png` | 4 | 6.67 | [150, 150, 150, 150] | True | `J5eMtZ9NpTc8NxUS7GMC` (R2-14) | row of 4 idle breathing frames, then 6-frame walk cycle |
+| move | `enemy_rat_move_strip06.png` | 6 | 10.0 | [100, 100, 100, 100, 100, 100] | True | `J5eMtZ9NpTc8NxUS7GMC` (R2-14) | row of 4 idle breathing frames, then 6-frame walk cycle |
+| windup | `enemy_rat_windup_strip04.png` | 4 | 7.14 | [60, 100, 100, 300] | False | `uipBf9YhlX3culYwmi6w` (R2-23) | row of 3 tell frames (wind-up, the third with a small red glint on the weapon), then 4 attack frames (strike with a flat cream crescent smear, impact, recovery x2) |
+| attack | `enemy_rat_attack_strip04.png` | 4 | 13.33 | [70, 70, 80, 80] | False | `uipBf9YhlX3culYwmi6w` (R2-23) | row of 3 tell frames (wind-up, the third with a small red glint on the weapon), then 4 attack frames (strike with a flat cream crescent smear, impact, recovery x2) |
+| hurt | `enemy_rat_hurt_strip02.png` | 2 | 12.5 | [80, 80] | False | `TJSjqhxXgTeaoE2Jp0VI` (R2-24) | row of 2 hurt frames (recoil, stagger), then 7 death frames (collapse to lying still) |
+| death | `enemy_rat_death_strip07.png` | 7 | 7.95 | [80, 80, 80, 80, 80, 80, 400] | False | `TJSjqhxXgTeaoE2Jp0VI` (R2-24) | row of 2 hurt frames (recoil, stagger), then 7 death frames (collapse to lying still) |
+
+Now a pack of three overlapping rats as one sprite (round 1: one rat). Cell changed to 128 x 48, anchor [64, 47] (was 64 x 32); sprite.json updated. Idle and walk rows are scaled separately (the walk row was drawn smaller). Weak: at 22 px the three bodies merge into one brown mass with three heads, tails and F3 eyes; the eyes are 2 to 3 px blobs; the tell reads mostly through the flash and the snout glint.
 
 ## barrel_brute (Barrel Brute, Act 1 elite (72 px))
 
-Score **7.4** (P7.5 S8.5 T7.5 O7 C6.5 L7 V7.5 St7.5 A6.5 Or8). Model sheet generation `xqJG1eAaRI5PREw8bonu` (text to image, 3 poses: idle, move, attack), raw in `production/qa/evidence/art/barrel_brute/model_sheet_raw.jpg`.
+Score **7.4** (P8 S8 T7.5 O7 C7.5 L7.5 V7.5 St7.5 A6.5 Or7.5).
 
-Cell 160 x 112, anchor [80, 111] (feet, bottom centre; torso centred on x).
+Cell 160 x 112, anchor [80, 111] (feet, bottom centre). Config `assets/art/_wip/a1_r2/barrel_brute.json`.
 
 | Animation | File | Frames | fps | frame_ms | Loop | Generation | Prompt (Change part) |
 |:-|:-|:-|:-|:-|:-|:-|:-|
-| idle | `enemy_barrel-brute_idle_strip02.png` | 2 | 3.33 | [300, 300] | True | `3PGzAZUhUM7Ye2Rr6FQC` | row of 6 (warden 5): idle x2 (breathing), then move cycle x4 (warden x3) |
-| move | `enemy_barrel-brute_move_strip04.png` | 4 | 10.0 | [100, 100, 100, 100] | True | `3PGzAZUhUM7Ye2Rr6FQC` | row of 6 (warden 5): idle x2 (breathing), then move cycle x4 (warden x3) |
-| windup | `enemy_barrel-brute_windup_strip02.png` | 2 | 2.86 | [300, 400] | False | `AlKNNYWSGMB3Kxqtf9dn` | row of 4: wind-up x2 (second frame carries a small red glint on the weapon), attack x2 (strike with flat cream crescent smear, impact) |
-| attack | `enemy_barrel-brute_attack_strip02.png` | 2 | 9.09 | [70, 150] | False | `AlKNNYWSGMB3Kxqtf9dn` | row of 4: wind-up x2 (second frame carries a small red glint on the weapon), attack x2 (strike with flat cream crescent smear, impact) |
-| hurt | `enemy_barrel-brute_hurt_strip02.png` | 2 | 12.5 | [80, 80] | False | `mnaQ9TFSks5A2xUPPoZA` | row of 5: hurt x2 (recoil, stagger), death x3 (collapse to lying flat) |
-| death | `enemy_barrel-brute_death_strip03.png` | 3 | 4.62 | [100, 150, 400] | False | `mnaQ9TFSks5A2xUPPoZA` | row of 5: hurt x2 (recoil, stagger), death x3 (collapse to lying flat) |
+| idle | `enemy_barrel-brute_idle_strip04.png` | 4 | 6.67 | [150, 150, 150, 150] | True | `iX74TYTaLKundkhgUUhC` (R2-15) | row of 4 idle breathing frames, then 6-frame walk cycle |
+| move | `enemy_barrel-brute_move_strip06.png` | 6 | 10.0 | [100, 100, 100, 100, 100, 100] | True | `iX74TYTaLKundkhgUUhC` (R2-15) | row of 4 idle breathing frames, then 6-frame walk cycle |
+| windup | `enemy_barrel-brute_windup_strip04.png` | 4 | 7.14 | [60, 100, 100, 300] | False | `nTmUxa7sT2RQIIQnBcJB` (R2-25) | row of 3 tell frames (wind-up, the third with a small red glint on the weapon), then 4 attack frames (strike with a flat cream crescent smear, impact, recovery x2) |
+| attack | `enemy_barrel-brute_attack_strip04.png` | 4 | 13.33 | [70, 70, 80, 80] | False | `nTmUxa7sT2RQIIQnBcJB` (R2-25) | row of 3 tell frames (wind-up, the third with a small red glint on the weapon), then 4 attack frames (strike with a flat cream crescent smear, impact, recovery x2) |
+| hurt | `enemy_barrel-brute_hurt_strip02.png` | 2 | 12.5 | [80, 80] | False | `lsuntVMzvNOTnRC3fvUP` (R2-26) | row of 2 hurt frames (recoil, stagger), then 7 death frames (collapse to lying still) |
+| death | `enemy_barrel-brute_death_strip07.png` | 7 | 7.95 | [80, 80, 80, 80, 80, 80, 400] | False | `lsuntVMzvNOTnRC3fvUP` (R2-26) | row of 2 hurt frames (recoil, stagger), then 7 death frames (collapse to lying still) |
 
-Settings: M ramp, Gold F5 elite rim, `--lab 1 --cluster --smooth 1 --remap CBBFB8:8A8638,F4EDE1:CBBFB8`, scales 0.364 / 0.281 / 0.369. Dominant trait (walking barrel) clear at 1x. Barrel Slam tell = windup (barrel overhead). Barrel Roll and Charge have no dedicated rows (not in the six required animations).
+Mould-skinned brute wearing a hooped barrel, Gold F7A13B elite rim on the barrel top. Tell: Candle flash, fists raised, then a 3 px F3 star on the top fist held 300 ms (the generated red sparkle also stays on the chest). Death sheds staves and a hoop. Weak: no smear on the slam; hurt frame 1 and the first death frames are drawn a little smaller than the idle (scale set from the hurt frame); the barrel's grain is two flat tones.
 
 ## cellar_warden (The Cellar Warden, Act 1 boss (144 px))
 
-Score **6.9** (P7 S8 T7.5 O6.5 C6 L6.5 V7 St7 A6.5 Or8). Model sheet generation `6JyfB86XrJ9Dba8fWsYs` (text to image, 3 poses: idle, move, attack), raw in `production/qa/evidence/art/cellar_warden/model_sheet_raw.jpg`.
+Score **7.3** (P8 S8 T7.5 O7 C7 L7 V7.5 St7.5 A7 Or7.5).
 
-Cell 320 x 224, anchor [160, 223] (feet, bottom centre; torso centred on x).
+Cell 320 x 224, anchor [160, 223] (feet, bottom centre). Config `assets/art/_wip/a1_r2/cellar_warden.json`.
 
 | Animation | File | Frames | fps | frame_ms | Loop | Generation | Prompt (Change part) |
 |:-|:-|:-|:-|:-|:-|:-|:-|
-| idle | `boss_cellar-warden_idle_strip02.png` | 2 | 3.33 | [300, 300] | True | `xjIqWKEucwPEFXAdOJb0` | row of 6 (warden 5): idle x2 (breathing), then move cycle x4 (warden x3) |
-| move | `boss_cellar-warden_move_strip03.png` | 3 | 10.0 | [100, 100, 100] | True | `xjIqWKEucwPEFXAdOJb0` | row of 6 (warden 5): idle x2 (breathing), then move cycle x4 (warden x3) |
-| windup | `boss_cellar-warden_windup_strip02.png` | 2 | 3.33 | [250, 350] | False | `3Bw4C4OmuR9BFr9F5W8z` | row of 4: wind-up x2 (second frame carries a small red glint on the weapon), attack x2 (strike with flat cream crescent smear, impact) |
-| attack | `boss_cellar-warden_attack_strip02.png` | 2 | 9.09 | [70, 150] | False | `3Bw4C4OmuR9BFr9F5W8z` | row of 4: wind-up x2 (second frame carries a small red glint on the weapon), attack x2 (strike with flat cream crescent smear, impact) |
-| hurt | `boss_cellar-warden_hurt_strip02.png` | 2 | 12.5 | [80, 80] | False | `MVLYvhK2J4Xs82YK2LPP` | row of 5: hurt x2 (recoil, stagger), death x3 (collapse to lying flat) |
-| death | `boss_cellar-warden_death_strip03.png` | 3 | 4.62 | [100, 150, 400] | False | `MVLYvhK2J4Xs82YK2LPP` | row of 5: hurt x2 (recoil, stagger), death x3 (collapse to lying flat) |
+| idle | `boss_cellar-warden_idle_strip08.png` | 8 | 8.33 | [120, 120, 120, 120, 120, 120, 120, 120] | True | `GaAEyFPAPsDTXHBxsKa5` (R2-16) | row of 8 idle frames (breathing, key ring swaying in the front hand) |
+| move | `boss_cellar-warden_move_strip06.png` | 6 | 10.0 | [100, 100, 100, 100, 100, 100] | True | `3RqKVyh9t4bufQcEXVGq` (R2-28) | two rows of 4: 6-frame heavy walk, 2 hurt frames |
+| windup | `boss_cellar-warden_windup_strip04.png` | 4 | 6.45 | [60, 120, 140, 300] | False | `OwiWdE3ViyuTr0XJ1be2` (R2-27) | two rows of 4: tell (crouch, swing the key ring back, overhead, overhead with red glint), slam attack (smash down with smear, impact, drag, recover) |
+| attack | `boss_cellar-warden_attack_strip04.png` | 4 | 11.76 | [70, 70, 80, 120] | False | `OwiWdE3ViyuTr0XJ1be2` (R2-27) | two rows of 4: tell (crouch, swing the key ring back, overhead, overhead with red glint), slam attack (smash down with smear, impact, drag, recover) |
+| hurt | `boss_cellar-warden_hurt_strip02.png` | 2 | 12.5 | [80, 80] | False | `3RqKVyh9t4bufQcEXVGq` (R2-28) | two rows of 4: 6-frame heavy walk, 2 hurt frames |
+| death | `boss_cellar-warden_death_strip08.png` | 8 | 7.55 | [80, 80, 80, 80, 80, 80, 80, 500] | False | `qVJrocHoLjUSsh7bkS9R` (R2-29) | two rows of 4: 8-frame death (stagger, kneel, fall, lie still, keys dropped) |
 
-Settings: M ramp, Bone rim 2 px (`--rim-width 2`), redmean quantise, `--cluster --smooth 1 --remap B07444:988C94,D9A066:CBBFB8,85502F:6A5E6E` (mauve coat; Lab and plain quantising both turned it tan), scales 0.535 / 0.49 / 0.629. The attack row's swoosh touched the next figure: I drew a 5 px magenta separating line on the preview (`raw_separated.png` in evidence; `raw_original.jpg` beside it). Only Key Ring Sweep is drawn; Keg Toss, Shoulder Charge and Lockdown have no rows. Weak: coat texture noise at 144 px, coat value is high for a figure this large.
+Gaoler in a mouldy coat with a ring of keys; the keys stay in the front hand in every frame (round 1 swapped hands). Idle 8 at 120 ms; boss rim is 2 px M6. Tell (special attack): Candle flash, swing back, overhead, then a 4 px F3 star on the keys held 300 ms, 620 ms in total (bible: 500 ms or more). Slam frame 1 carries a large tapered crescent. Weak: one special move only (the bible asks a tell per special: more specials need more rows); coat folds are broad flat shapes, a little plain at 144 px; the death's final frames keep the bent key ring as a small grey tangle.
 
 ## Notes for code
 
-- Anchor = feet at bottom centre of every cell; `SpriteLibrary.offset()` already handles it. Art faces right.
-- `sprite.json` adds `frame_ms` per animation (art bible 5.5 timings). `SpriteLibrary` ignores it and uses the uniform `fps` (frames / total time); to honour uneven timings, set per-frame durations from `frame_ms`.
-- Non-looping animations (jump, roll, attacks, heavy, cast, hurt, death, windup, attack) should hold their last frame; enemy windup holds its last frame for the rest of the tell.
-- Hit flash (Candle) and the enemy tell flash are runtime modulation, not baked in.
-- Newcomer body heights per animation are 43 to 48 px (poses), cell 128 x 80. Hurtboxes per art bible 5.1 scale.
+- Anchor = feet at bottom centre of every cell; `SpriteLibrary.offset()` handles it. Art faces right.
+- `SpriteLibrary` reads only `fps` (frames / total time) and ignores `frame_ms`, so uneven timings play evenly: the tell's 300 ms glint frame plays at the average rate. To honour the bible's timings, set per-frame durations from `frame_ms` (SpriteFrames `add_frame(anim, tex, duration)` with duration = frame_ms / average).
+- The Candle flash frames (hurt frame 1, windup frame 1) and the F3 tell glint (last windup frame) are now baked into the strips. A runtime hit flash on top is optional.
+- Non-looping animations hold their last frame; the windup's last frame is the glint, hold it for the rest of the tell.
+- Rat swarm cell changed from 64 x 32 to 128 x 48 (anchor [64, 47]); hurtboxes sized from the old cell need widening. All other cells and anchors are unchanged. File names gained frame counts (for example `enemy_cellar-grunt_idle_strip04.png`); code reads them from sprite.json.
+- Extra Newcomer animations `land`, `double_jump`, `air_dash` are available; unused names are harmless.

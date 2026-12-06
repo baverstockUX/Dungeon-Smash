@@ -87,6 +87,7 @@
       "gold_act_mult": [1.0, 1.5, 2.0]
     },
     "hands_won_max": 3,
-    "final_hand_boss_id": "croupier"
+    "final_hand_boss_id": "croupier",
+    "tale_rewards": {"_comment": "tales.md rule 6: a Tale whose reward depends on how it was completed. fought: the relic when the debt was settled by force.", "fought": {"debt_called_in": "collectors_ledger"}}
   }
 }

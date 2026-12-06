@@ -12,6 +12,14 @@ static func schema() -> Dictionary:
 			"max_level": {"type": "int", "min": 1},
 			"cost_embers": {"type": "array", "of": {"type": "int", "min": 0}},
 			"effects_per_level": {"type": "effects"},
+			"category": {"type": "string", "optional": true},
+			"kind": {"type": "string", "optional": true},
+			"desc": {"type": "string", "optional": true},
+			"vendor": {"type": "ref", "to": "dialogue", "optional": true},
+			"unlock": {"type": "conditions", "optional": true},
+			"unlock_levels": {"type": "array", "of": {"type": "conditions"}, "optional": true},
+			"requires_any": {"type": "array", "of": {"type": "ref", "to": "forge"}, "optional": true},
+			"requires_all": {"type": "array", "of": {"type": "ref", "to": "forge"}, "optional": true},
 		},
 	}
 

@@ -18,24 +18,24 @@
       "embers": 0,
       "ai": "cellar_grunt",
       "sprite": "res://assets/art/sprites/cellar_grunt/sprite.json",
-      "_art_id": "cellar_grunt",
-      "_display_name": "Cellar Grunt",
-      "_base_xp": 6,
-      "_no_xp": false,
-      "_gold_tier": 3,
-      "_poise": 0,
-      "_knock_mult": 1.0,
-      "_damage_taken_mult": 1.0,
-      "_cost": 2,
-      "_spawn_weight": 40,
-      "_ranged": false,
-      "_requires_tag": "",
-      "_body": [
+      "art_id": "cellar_grunt",
+      "display_name": "Cellar Grunt",
+      "base_xp": 6,
+      "no_xp": false,
+      "gold_tier": 3,
+      "poise": 0,
+      "knock_mult": 1.0,
+      "damage_taken_mult": 1.0,
+      "cost": 2,
+      "spawn_weight": 40,
+      "ranged": false,
+      "requires_tag": "",
+      "body": [
         28,
         44
       ],
-      "_phases": [],
-      "_params": {
+      "phases": [],
+      "params": {
         "move": "walker",
         "stop_px": 36,
         "hop": true,
@@ -44,24 +44,24 @@
           -46
         ]
       },
-      "_variants": {},
+      "variants": {},
       "attacks": [
         {
           "id": "club_lunge",
-          "_kind": "melee",
+          "kind": "melee",
           "damage": 15,
           "telegraph_s": 0.45,
-          "_active_s": 0.14,
-          "_recover_s": 0.7,
+          "active_s": 0.14,
+          "recover_s": 0.7,
           "cooldown_s": 1.0,
-          "_range": [
+          "range": [
             0,
             60
           ],
-          "_range_dy": 56,
-          "_weight": 1,
+          "range_dy": 56,
+          "weight": 1,
           "save": null,
-          "_params": {
+          "params": {
             "box": [
               48,
               36
@@ -91,24 +91,24 @@
       "embers": 0,
       "ai": "rat_swarm",
       "sprite": "res://assets/art/sprites/rat_swarm/sprite.json",
-      "_art_id": "rat_swarm",
-      "_display_name": "Rat Swarm",
-      "_base_xp": 3,
-      "_no_xp": false,
-      "_gold_tier": 1,
-      "_poise": 0,
-      "_knock_mult": 1.0,
-      "_damage_taken_mult": 1.0,
-      "_cost": 3,
-      "_spawn_weight": 25,
-      "_ranged": false,
-      "_requires_tag": "",
-      "_body": [
+      "art_id": "rat_swarm",
+      "display_name": "Rat Swarm",
+      "base_xp": 3,
+      "no_xp": false,
+      "gold_tier": 1,
+      "poise": 0,
+      "knock_mult": 1.0,
+      "damage_taken_mult": 1.0,
+      "cost": 3,
+      "spawn_weight": 25,
+      "ranged": false,
+      "requires_tag": "",
+      "body": [
         24,
         16
       ],
-      "_phases": [],
-      "_params": {
+      "phases": [],
+      "params": {
         "move": "walker",
         "stop_px": 20,
         "hop": true,
@@ -120,24 +120,24 @@
           -20
         ]
       },
-      "_variants": {},
+      "variants": {},
       "attacks": [
         {
           "id": "leap",
-          "_kind": "melee",
+          "kind": "melee",
           "damage": 5,
           "telegraph_s": 0.4,
-          "_active_s": 0.22,
-          "_recover_s": 0.6,
+          "active_s": 0.22,
+          "recover_s": 0.6,
           "cooldown_s": 1.2,
-          "_range": [
+          "range": [
             0,
             80
           ],
-          "_range_dy": 40,
-          "_weight": 1,
+          "range_dy": 40,
+          "weight": 1,
           "save": null,
-          "_params": {
+          "params": {
             "box": [
               30,
               20
@@ -168,24 +168,24 @@
       "embers": 0,
       "ai": "cellar_archer",
       "sprite": "res://assets/art/sprites/cellar_archer/sprite.json",
-      "_art_id": "cellar_archer",
-      "_display_name": "Cellar Archer",
-      "_base_xp": 6,
-      "_no_xp": false,
-      "_gold_tier": 4,
-      "_poise": 0,
-      "_knock_mult": 1.0,
-      "_damage_taken_mult": 1.0,
-      "_cost": 2,
-      "_spawn_weight": 25,
-      "_ranged": true,
-      "_requires_tag": "",
-      "_body": [
+      "art_id": "cellar_archer",
+      "display_name": "Cellar Archer",
+      "base_xp": 6,
+      "no_xp": false,
+      "gold_tier": 4,
+      "poise": 0,
+      "knock_mult": 1.0,
+      "damage_taken_mult": 1.0,
+      "cost": 2,
+      "spawn_weight": 25,
+      "ranged": true,
+      "requires_tag": "",
+      "body": [
         26,
         48
       ],
-      "_phases": [],
-      "_params": {
+      "phases": [],
+      "params": {
         "move": "kiter",
         "near_px": 240,
         "far_px": 460,
@@ -196,24 +196,24 @@
           -30
         ]
       },
-      "_variants": {},
+      "variants": {},
       "attacks": [
         {
           "id": "arrow",
-          "_kind": "projectile",
+          "kind": "projectile",
           "damage": 10,
           "telegraph_s": 0.75,
-          "_active_s": 0.05,
-          "_recover_s": 1.1,
+          "active_s": 0.05,
+          "recover_s": 1.1,
           "cooldown_s": 1.5,
-          "_range": [
+          "range": [
             0,
             640
           ],
-          "_range_dy": 280,
-          "_weight": 1,
+          "range_dy": 280,
+          "weight": 1,
           "save": null,
-          "_params": {
+          "params": {
             "speed": 480,
             "style": "arrow",
             "cuttable": true,
@@ -244,24 +244,24 @@
       "embers": 0,
       "ai": "mould_caster",
       "sprite": "res://assets/art/sprites/mould_caster/sprite.json",
-      "_art_id": "mould_caster",
-      "_display_name": "Mould Caster",
-      "_base_xp": 8,
-      "_no_xp": false,
-      "_gold_tier": 4,
-      "_poise": 0,
-      "_knock_mult": 1.0,
-      "_damage_taken_mult": 1.0,
-      "_cost": 3,
-      "_spawn_weight": 10,
-      "_ranged": true,
-      "_requires_tag": "",
-      "_body": [
+      "art_id": "mould_caster",
+      "display_name": "Mould Caster",
+      "base_xp": 8,
+      "no_xp": false,
+      "gold_tier": 4,
+      "poise": 0,
+      "knock_mult": 1.0,
+      "damage_taken_mult": 1.0,
+      "cost": 3,
+      "spawn_weight": 10,
+      "ranged": true,
+      "requires_tag": "",
+      "body": [
         28,
         46
       ],
-      "_phases": [],
-      "_params": {
+      "phases": [],
+      "params": {
         "move": "kiter",
         "near_px": 320,
         "far_px": 520,
@@ -271,29 +271,29 @@
           -50
         ]
       },
-      "_variants": {},
+      "variants": {},
       "attacks": [
         {
           "id": "spores",
-          "_kind": "ground_aoe",
+          "kind": "ground_aoe",
           "damage": 12,
           "telegraph_s": 1.0,
-          "_active_s": 0.2,
-          "_recover_s": 0.8,
+          "active_s": 0.2,
+          "recover_s": 0.8,
           "cooldown_s": 4.0,
-          "_range": [
+          "range": [
             0,
             720
           ],
-          "_range_dy": 400,
-          "_weight": 1,
+          "range_dy": 400,
+          "weight": 1,
           "save": {
             "stat": "wits",
             "dc": 12,
-            "_on_save": "half",
-            "_success_damage": 6
+            "on_save": "half",
+            "success_damage": 6
           },
-          "_params": {
+          "params": {
             "radius": 80,
             "patch": {
               "kind": "mould",
@@ -320,24 +320,24 @@
       "embers": 0,
       "ai": "cinder_guest",
       "sprite": "res://assets/art/sprites/cellar_grunt/sprite.json",
-      "_art_id": "cellar_grunt",
-      "_display_name": "Cinder Guest",
-      "_base_xp": 6,
-      "_no_xp": false,
-      "_gold_tier": 3,
-      "_poise": 0,
-      "_knock_mult": 1.0,
-      "_damage_taken_mult": 1.0,
-      "_cost": 2,
-      "_spawn_weight": 0,
-      "_ranged": false,
-      "_requires_tag": "",
-      "_body": [
+      "art_id": "cellar_grunt",
+      "display_name": "Cinder Guest",
+      "base_xp": 6,
+      "no_xp": false,
+      "gold_tier": 3,
+      "poise": 0,
+      "knock_mult": 1.0,
+      "damage_taken_mult": 1.0,
+      "cost": 2,
+      "spawn_weight": 0,
+      "ranged": false,
+      "requires_tag": "",
+      "body": [
         28,
         44
       ],
-      "_phases": [],
-      "_params": {
+      "phases": [],
+      "params": {
         "move": "walker",
         "stop_px": 36,
         "hop": true,
@@ -360,24 +360,24 @@
           }
         }
       },
-      "_variants": {},
+      "variants": {},
       "attacks": [
         {
           "id": "club_lunge",
-          "_kind": "melee",
+          "kind": "melee",
           "damage": 15,
           "telegraph_s": 0.45,
-          "_active_s": 0.14,
-          "_recover_s": 0.7,
+          "active_s": 0.14,
+          "recover_s": 0.7,
           "cooldown_s": 1.0,
-          "_range": [
+          "range": [
             0,
             60
           ],
-          "_range_dy": 56,
-          "_weight": 1,
+          "range_dy": 56,
+          "weight": 1,
           "save": null,
-          "_params": {
+          "params": {
             "box": [
               48,
               36
@@ -407,24 +407,24 @@
       "embers": 0,
       "ai": "drowned_thrall",
       "sprite": "res://src/gameplay/enemies/visuals/procedural_enemy_art.gd",
-      "_art_id": "drowned_thrall",
-      "_display_name": "Drowned Thrall",
-      "_base_xp": 8,
-      "_no_xp": false,
-      "_gold_tier": 3,
-      "_poise": 0,
-      "_knock_mult": 0.6,
-      "_damage_taken_mult": 1.0,
-      "_cost": 3,
-      "_spawn_weight": 35,
-      "_ranged": false,
-      "_requires_tag": "",
-      "_body": [
+      "art_id": "drowned_thrall",
+      "display_name": "Drowned Thrall",
+      "base_xp": 8,
+      "no_xp": false,
+      "gold_tier": 3,
+      "poise": 0,
+      "knock_mult": 0.6,
+      "damage_taken_mult": 1.0,
+      "cost": 3,
+      "spawn_weight": 35,
+      "ranged": false,
+      "requires_tag": "",
+      "body": [
         32,
         46
       ],
-      "_phases": [],
-      "_params": {
+      "phases": [],
+      "params": {
         "move": "walker",
         "stop_px": 56,
         "hop": true,
@@ -435,24 +435,24 @@
           -40
         ]
       },
-      "_variants": {},
+      "variants": {},
       "attacks": [
         {
           "id": "swipe",
-          "_kind": "melee",
+          "kind": "melee",
           "damage": 19,
           "telegraph_s": 0.55,
-          "_active_s": 0.16,
-          "_recover_s": 0.8,
+          "active_s": 0.16,
+          "recover_s": 0.8,
           "cooldown_s": 1.4,
-          "_range": [
+          "range": [
             0,
             96
           ],
-          "_range_dy": 64,
-          "_weight": 1,
+          "range_dy": 64,
+          "weight": 1,
           "save": null,
-          "_params": {
+          "params": {
             "box": [
               96,
               48
@@ -482,24 +482,24 @@
       "embers": 0,
       "ai": "eel_lurker",
       "sprite": "res://src/gameplay/enemies/visuals/procedural_enemy_art.gd",
-      "_art_id": "eel_lurker",
-      "_display_name": "Eel Lurker",
-      "_base_xp": 6,
-      "_no_xp": false,
-      "_gold_tier": 4,
-      "_poise": 0,
-      "_knock_mult": 1.0,
-      "_damage_taken_mult": 1.0,
-      "_cost": 2,
-      "_spawn_weight": 25,
-      "_ranged": false,
-      "_requires_tag": "water",
-      "_body": [
+      "art_id": "eel_lurker",
+      "display_name": "Eel Lurker",
+      "base_xp": 6,
+      "no_xp": false,
+      "gold_tier": 4,
+      "poise": 0,
+      "knock_mult": 1.0,
+      "damage_taken_mult": 1.0,
+      "cost": 2,
+      "spawn_weight": 25,
+      "ranged": false,
+      "requires_tag": "water",
+      "body": [
         40,
         24
       ],
-      "_phases": [],
-      "_params": {
+      "phases": [],
+      "params": {
         "move": "swimmer",
         "submerged_s": 1.2,
         "glint": [
@@ -507,24 +507,24 @@
           -24
         ]
       },
-      "_variants": {},
+      "variants": {},
       "attacks": [
         {
           "id": "emerge",
-          "_kind": "emerge",
+          "kind": "emerge",
           "damage": 24,
           "telegraph_s": 0.6,
-          "_active_s": 0.25,
-          "_recover_s": 1.5,
+          "active_s": 0.25,
+          "recover_s": 1.5,
           "cooldown_s": 1.0,
-          "_range": [
+          "range": [
             0,
             9999
           ],
-          "_range_dy": 9999,
-          "_weight": 1,
+          "range_dy": 9999,
+          "weight": 1,
           "save": null,
-          "_params": {
+          "params": {
             "emerge_px": 128,
             "rise_px": 160,
             "box": [
@@ -551,24 +551,24 @@
       "embers": 0,
       "ai": "choir_wisp",
       "sprite": "res://src/gameplay/enemies/visuals/procedural_enemy_art.gd",
-      "_art_id": "choir_wisp",
-      "_display_name": "Choir Wisp",
-      "_base_xp": 6,
-      "_no_xp": false,
-      "_gold_tier": 4,
-      "_poise": 0,
-      "_knock_mult": 1.0,
-      "_damage_taken_mult": 1.0,
-      "_cost": 2,
-      "_spawn_weight": 40,
-      "_ranged": true,
-      "_requires_tag": "",
-      "_body": [
+      "art_id": "choir_wisp",
+      "display_name": "Choir Wisp",
+      "base_xp": 6,
+      "no_xp": false,
+      "gold_tier": 4,
+      "poise": 0,
+      "knock_mult": 1.0,
+      "damage_taken_mult": 1.0,
+      "cost": 2,
+      "spawn_weight": 40,
+      "ranged": true,
+      "requires_tag": "",
+      "body": [
         24,
         24
       ],
-      "_phases": [],
-      "_params": {
+      "phases": [],
+      "params": {
         "move": "flyer",
         "near_px": 200,
         "far_px": 400,
@@ -578,24 +578,24 @@
           -26
         ]
       },
-      "_variants": {},
+      "variants": {},
       "attacks": [
         {
           "id": "orb",
-          "_kind": "projectile",
+          "kind": "projectile",
           "damage": 12,
           "telegraph_s": 0.7,
-          "_active_s": 0.05,
-          "_recover_s": 0.9,
+          "active_s": 0.05,
+          "recover_s": 0.9,
           "cooldown_s": 2.2,
-          "_range": [
+          "range": [
             0,
             520
           ],
-          "_range_dy": 400,
-          "_weight": 1,
+          "range_dy": 400,
+          "weight": 1,
           "save": null,
-          "_params": {
+          "params": {
             "speed": 220,
             "homing_deg_s": 90,
             "life_s": 3.0,
@@ -626,24 +626,24 @@
       "embers": 0,
       "ai": "card_knight",
       "sprite": "res://src/gameplay/enemies/visuals/procedural_enemy_art.gd",
-      "_art_id": "card_knight",
-      "_display_name": "Card Knight",
-      "_base_xp": 8,
-      "_no_xp": false,
-      "_gold_tier": 4,
-      "_poise": 0,
-      "_knock_mult": 0.7,
-      "_damage_taken_mult": 1.0,
-      "_cost": 3,
-      "_spawn_weight": 35,
-      "_ranged": false,
-      "_requires_tag": "",
-      "_body": [
+      "art_id": "card_knight",
+      "display_name": "Card Knight",
+      "base_xp": 8,
+      "no_xp": false,
+      "gold_tier": 4,
+      "poise": 0,
+      "knock_mult": 0.7,
+      "damage_taken_mult": 1.0,
+      "cost": 3,
+      "spawn_weight": 35,
+      "ranged": false,
+      "requires_tag": "",
+      "body": [
         32,
         52
       ],
-      "_phases": [],
-      "_params": {
+      "phases": [],
+      "params": {
         "move": "walker",
         "stop_px": 64,
         "hop": true,
@@ -656,24 +656,24 @@
           -34
         ]
       },
-      "_variants": {},
+      "variants": {},
       "attacks": [
         {
           "id": "suit_thrust",
-          "_kind": "melee",
+          "kind": "melee",
           "damage": 27,
           "telegraph_s": 0.5,
-          "_active_s": 0.14,
-          "_recover_s": 0.7,
+          "active_s": 0.14,
+          "recover_s": 0.7,
           "cooldown_s": 1.4,
-          "_range": [
+          "range": [
             0,
             120
           ],
-          "_range_dy": 64,
-          "_weight": 1,
+          "range_dy": 64,
+          "weight": 1,
           "save": null,
-          "_params": {
+          "params": {
             "box": [
               120,
               24
@@ -703,24 +703,24 @@
       "embers": 0,
       "ai": "dice_imp",
       "sprite": "res://src/gameplay/enemies/visuals/procedural_enemy_art.gd",
-      "_art_id": "dice_imp",
-      "_display_name": "Dice Imp",
-      "_base_xp": 6,
-      "_no_xp": false,
-      "_gold_tier": 3,
-      "_poise": 0,
-      "_knock_mult": 1.0,
-      "_damage_taken_mult": 1.0,
-      "_cost": 2,
-      "_spawn_weight": 30,
-      "_ranged": true,
-      "_requires_tag": "",
-      "_body": [
+      "art_id": "dice_imp",
+      "display_name": "Dice Imp",
+      "base_xp": 6,
+      "no_xp": false,
+      "gold_tier": 3,
+      "poise": 0,
+      "knock_mult": 1.0,
+      "damage_taken_mult": 1.0,
+      "cost": 2,
+      "spawn_weight": 30,
+      "ranged": true,
+      "requires_tag": "",
+      "body": [
         24,
         28
       ],
-      "_phases": [],
-      "_params": {
+      "phases": [],
+      "params": {
         "move": "kiter",
         "near_px": 160,
         "far_px": 400,
@@ -730,44 +730,44 @@
           -34
         ]
       },
-      "_variants": {},
+      "variants": {},
       "attacks": [
         {
           "id": "blink",
-          "_kind": "blink",
+          "kind": "blink",
           "damage": 0,
           "telegraph_s": 0.4,
-          "_active_s": 0.05,
-          "_recover_s": 0.2,
+          "active_s": 0.05,
+          "recover_s": 0.2,
           "cooldown_s": 3.0,
-          "_range": [
+          "range": [
             0,
             9999
           ],
-          "_range_dy": 9999,
-          "_weight": 1,
+          "range_dy": 9999,
+          "weight": 1,
           "save": null,
-          "_params": {
+          "params": {
             "min_px": 160,
             "max_px": 400
           }
         },
         {
           "id": "die_throw",
-          "_kind": "die",
+          "kind": "die",
           "damage": 12,
           "telegraph_s": 0.6,
-          "_active_s": 0.1,
-          "_recover_s": 0.8,
+          "active_s": 0.1,
+          "recover_s": 0.8,
           "cooldown_s": 2.0,
-          "_range": [
+          "range": [
             0,
             480
           ],
-          "_range_dy": 300,
-          "_weight": 1,
+          "range_dy": 300,
+          "weight": 1,
           "save": null,
-          "_params": {
+          "params": {
             "face_damage": 2,
             "radius": 48,
             "face_radius": 16,
@@ -793,24 +793,24 @@
       "embers": 10,
       "ai": "barrel_brute",
       "sprite": "res://assets/art/sprites/barrel_brute/sprite.json",
-      "_art_id": "barrel_brute",
-      "_display_name": "Barrel Brute",
-      "_base_xp": 40,
-      "_no_xp": false,
-      "_gold_tier": 20,
-      "_poise": 60,
-      "_knock_mult": 1.0,
-      "_damage_taken_mult": 1.0,
-      "_cost": 0,
-      "_spawn_weight": 0,
-      "_ranged": false,
-      "_requires_tag": "",
-      "_body": [
+      "art_id": "barrel_brute",
+      "display_name": "Barrel Brute",
+      "base_xp": 40,
+      "no_xp": false,
+      "gold_tier": 20,
+      "poise": 60,
+      "knock_mult": 1.0,
+      "damage_taken_mult": 1.0,
+      "cost": 0,
+      "spawn_weight": 0,
+      "ranged": false,
+      "requires_tag": "",
+      "body": [
         64,
         72
       ],
-      "_phases": [],
-      "_params": {
+      "phases": [],
+      "params": {
         "move": "walker",
         "stop_px": 80,
         "hop": false,
@@ -820,24 +820,24 @@
           -80
         ]
       },
-      "_variants": {},
+      "variants": {},
       "attacks": [
         {
           "id": "barrel_slam",
-          "_kind": "melee",
+          "kind": "melee",
           "damage": 25,
           "telegraph_s": 0.7,
-          "_active_s": 0.15,
-          "_recover_s": 0.9,
+          "active_s": 0.15,
+          "recover_s": 0.9,
           "cooldown_s": 2.0,
-          "_range": [
+          "range": [
             0,
             120
           ],
-          "_range_dy": 80,
-          "_weight": 40,
+          "range_dy": 80,
+          "weight": 40,
           "save": null,
-          "_params": {
+          "params": {
             "box": [
               96,
               64
@@ -857,20 +857,20 @@
         },
         {
           "id": "barrel_roll",
-          "_kind": "projectile",
+          "kind": "projectile",
           "damage": 18,
           "telegraph_s": 0.6,
-          "_active_s": 0.1,
-          "_recover_s": 0.8,
+          "active_s": 0.1,
+          "recover_s": 0.8,
           "cooldown_s": 3.0,
-          "_range": [
+          "range": [
             0,
             900
           ],
-          "_range_dy": 80,
-          "_weight": 35,
+          "range_dy": 80,
+          "weight": 35,
           "save": null,
-          "_params": {
+          "params": {
             "speed": 360,
             "style": "barrel",
             "floor": true,
@@ -884,20 +884,20 @@
         },
         {
           "id": "charge",
-          "_kind": "charge",
+          "kind": "charge",
           "damage": 20,
           "telegraph_s": 0.8,
-          "_active_s": 1.2,
-          "_recover_s": 0.6,
+          "active_s": 1.2,
+          "recover_s": 0.6,
           "cooldown_s": 4.0,
-          "_range": [
+          "range": [
             120,
             900
           ],
-          "_range_dy": 80,
-          "_weight": 25,
+          "range_dy": 80,
+          "weight": 25,
           "save": null,
-          "_params": {
+          "params": {
             "speed": 440,
             "wall_stun_s": 1.2,
             "box": [
@@ -924,24 +924,24 @@
       "embers": 10,
       "ai": "siren_matron",
       "sprite": "res://src/gameplay/enemies/visuals/procedural_enemy_art.gd",
-      "_art_id": "siren_matron",
-      "_display_name": "Siren Matron",
-      "_base_xp": 40,
-      "_no_xp": false,
-      "_gold_tier": 20,
-      "_poise": 80,
-      "_knock_mult": 1.0,
-      "_damage_taken_mult": 1.0,
-      "_cost": 0,
-      "_spawn_weight": 0,
-      "_ranged": false,
-      "_requires_tag": "",
-      "_body": [
+      "art_id": "siren_matron",
+      "display_name": "Siren Matron",
+      "base_xp": 40,
+      "no_xp": false,
+      "gold_tier": 20,
+      "poise": 80,
+      "knock_mult": 1.0,
+      "damage_taken_mult": 1.0,
+      "cost": 0,
+      "spawn_weight": 0,
+      "ranged": false,
+      "requires_tag": "",
+      "body": [
         48,
         80
       ],
-      "_phases": [],
-      "_params": {
+      "phases": [],
+      "params": {
         "move": "flyer",
         "near_px": 96,
         "far_px": 260,
@@ -957,24 +957,24 @@
           "count": 2
         }
       },
-      "_variants": {},
+      "variants": {},
       "attacks": [
         {
           "id": "tidal_slap",
-          "_kind": "melee",
+          "kind": "melee",
           "damage": 32,
           "telegraph_s": 0.6,
-          "_active_s": 0.15,
-          "_recover_s": 0.8,
+          "active_s": 0.15,
+          "recover_s": 0.8,
           "cooldown_s": 1.8,
-          "_range": [
+          "range": [
             0,
             112
           ],
-          "_range_dy": 96,
-          "_weight": 40,
+          "range_dy": 96,
+          "weight": 40,
           "save": null,
-          "_params": {
+          "params": {
             "box": [
               112,
               56
@@ -988,20 +988,20 @@
         },
         {
           "id": "wave",
-          "_kind": "shockwave",
+          "kind": "shockwave",
           "damage": 22,
           "telegraph_s": 0.7,
-          "_active_s": 0.1,
-          "_recover_s": 0.8,
+          "active_s": 0.1,
+          "recover_s": 0.8,
           "cooldown_s": 3.0,
-          "_range": [
+          "range": [
             0,
             700
           ],
-          "_range_dy": 120,
-          "_weight": 35,
+          "range_dy": 120,
+          "weight": 35,
           "save": null,
-          "_params": {
+          "params": {
             "speed": 300,
             "height": 28,
             "dirs": "forward",
@@ -1010,25 +1010,25 @@
         },
         {
           "id": "lure_song",
-          "_kind": "cone",
+          "kind": "cone",
           "damage": 0,
           "telegraph_s": 1.0,
-          "_active_s": 0.2,
-          "_recover_s": 0.9,
+          "active_s": 0.2,
+          "recover_s": 0.9,
           "cooldown_s": 7.0,
-          "_range": [
+          "range": [
             0,
             400
           ],
-          "_range_dy": 200,
-          "_weight": 25,
+          "range_dy": 200,
+          "weight": 25,
           "save": {
             "stat": "wits",
             "dc": 12,
-            "_on_save": "negate",
-            "_success_damage": 0
+            "on_save": "negate",
+            "success_damage": 0
           },
-          "_params": {
+          "params": {
             "length": 400,
             "half_angle_deg": 24,
             "effect": "pull",
@@ -1054,24 +1054,24 @@
       "embers": 10,
       "ai": "hollow_cantor",
       "sprite": "res://src/gameplay/enemies/visuals/procedural_enemy_art.gd",
-      "_art_id": "hollow_cantor",
-      "_display_name": "Hollow Cantor",
-      "_base_xp": 40,
-      "_no_xp": false,
-      "_gold_tier": 20,
-      "_poise": 80,
-      "_knock_mult": 1.0,
-      "_damage_taken_mult": 1.0,
-      "_cost": 0,
-      "_spawn_weight": 0,
-      "_ranged": false,
-      "_requires_tag": "",
-      "_body": [
+      "art_id": "hollow_cantor",
+      "display_name": "Hollow Cantor",
+      "base_xp": 40,
+      "no_xp": false,
+      "gold_tier": 20,
+      "poise": 80,
+      "knock_mult": 1.0,
+      "damage_taken_mult": 1.0,
+      "cost": 0,
+      "spawn_weight": 0,
+      "ranged": false,
+      "requires_tag": "",
+      "body": [
         40,
         76
       ],
-      "_phases": [],
-      "_params": {
+      "phases": [],
+      "params": {
         "move": "walker",
         "stop_px": 96,
         "hop": true,
@@ -1086,24 +1086,24 @@
           "count": 2
         }
       },
-      "_variants": {},
+      "variants": {},
       "attacks": [
         {
           "id": "toll",
-          "_kind": "melee",
+          "kind": "melee",
           "damage": 30,
           "telegraph_s": 0.65,
-          "_active_s": 0.15,
-          "_recover_s": 0.8,
+          "active_s": 0.15,
+          "recover_s": 0.8,
           "cooldown_s": 1.8,
-          "_range": [
+          "range": [
             0,
             128
           ],
-          "_range_dy": 96,
-          "_weight": 40,
+          "range_dy": 96,
+          "weight": 40,
           "save": null,
-          "_params": {
+          "params": {
             "box": [
               128,
               56
@@ -1117,45 +1117,45 @@
         },
         {
           "id": "hollow_note",
-          "_kind": "ring",
+          "kind": "ring",
           "damage": 22,
           "telegraph_s": 0.7,
-          "_active_s": 0.6,
-          "_recover_s": 0.8,
+          "active_s": 0.6,
+          "recover_s": 0.8,
           "cooldown_s": 3.5,
-          "_range": [
+          "range": [
             0,
             260
           ],
-          "_range_dy": 200,
-          "_weight": 35,
+          "range_dy": 200,
+          "weight": 35,
           "save": null,
-          "_params": {
+          "params": {
             "radius": 192,
             "band_px": 20
           }
         },
         {
           "id": "echo",
-          "_kind": "ground_aoe",
+          "kind": "ground_aoe",
           "damage": 24,
           "telegraph_s": 1.0,
-          "_active_s": 0.2,
-          "_recover_s": 0.9,
+          "active_s": 0.2,
+          "recover_s": 0.9,
           "cooldown_s": 6.0,
-          "_range": [
+          "range": [
             0,
             800
           ],
-          "_range_dy": 400,
-          "_weight": 25,
+          "range_dy": 400,
+          "weight": 25,
           "save": {
             "stat": "wits",
             "dc": 12,
-            "_on_save": "half",
-            "_success_damage": 12
+            "on_save": "half",
+            "success_damage": 12
           },
-          "_params": {
+          "params": {
             "radius": 64
           }
         }
@@ -1177,24 +1177,24 @@
       "embers": 10,
       "ai": "debt_collector",
       "sprite": "res://src/gameplay/enemies/visuals/procedural_enemy_art.gd",
-      "_art_id": "debt_collector",
-      "_display_name": "Debt Collector",
-      "_base_xp": 40,
-      "_no_xp": false,
-      "_gold_tier": 20,
-      "_poise": 110,
-      "_knock_mult": 1.0,
-      "_damage_taken_mult": 1.0,
-      "_cost": 0,
-      "_spawn_weight": 0,
-      "_ranged": false,
-      "_requires_tag": "",
-      "_body": [
+      "art_id": "debt_collector",
+      "display_name": "Debt Collector",
+      "base_xp": 40,
+      "no_xp": false,
+      "gold_tier": 20,
+      "poise": 110,
+      "knock_mult": 1.0,
+      "damage_taken_mult": 1.0,
+      "cost": 0,
+      "spawn_weight": 0,
+      "ranged": false,
+      "requires_tag": "",
+      "body": [
         44,
         76
       ],
-      "_phases": [],
-      "_params": {
+      "phases": [],
+      "params": {
         "move": "walker",
         "stop_px": 88,
         "hop": true,
@@ -1204,24 +1204,24 @@
           -82
         ]
       },
-      "_variants": {},
+      "variants": {},
       "attacks": [
         {
           "id": "ledger_slam",
-          "_kind": "melee",
+          "kind": "melee",
           "damage": 37,
           "telegraph_s": 0.65,
-          "_active_s": 0.15,
-          "_recover_s": 0.8,
+          "active_s": 0.15,
+          "recover_s": 0.8,
           "cooldown_s": 1.8,
-          "_range": [
+          "range": [
             0,
             104
           ],
-          "_range_dy": 96,
-          "_weight": 40,
+          "range_dy": 96,
+          "weight": 40,
           "save": null,
-          "_params": {
+          "params": {
             "box": [
               104,
               64
@@ -1235,20 +1235,20 @@
         },
         {
           "id": "chain_hook",
-          "_kind": "hook",
+          "kind": "hook",
           "damage": 26,
           "telegraph_s": 0.7,
-          "_active_s": 0.25,
-          "_recover_s": 0.8,
+          "active_s": 0.25,
+          "recover_s": 0.8,
           "cooldown_s": 3.0,
-          "_range": [
+          "range": [
             96,
             320
           ],
-          "_range_dy": 96,
-          "_weight": 35,
+          "range_dy": 96,
+          "weight": 35,
           "save": null,
-          "_params": {
+          "params": {
             "reach_px": 320,
             "pull_px": 160,
             "box": [
@@ -1263,25 +1263,25 @@
         },
         {
           "id": "collect",
-          "_kind": "cone",
+          "kind": "cone",
           "damage": 0,
           "telegraph_s": 1.0,
-          "_active_s": 0.2,
-          "_recover_s": 0.9,
+          "active_s": 0.2,
+          "recover_s": 0.9,
           "cooldown_s": 8.0,
-          "_range": [
+          "range": [
             0,
             320
           ],
-          "_range_dy": 200,
-          "_weight": 25,
+          "range_dy": 200,
+          "weight": 25,
           "save": {
             "stat": "charm",
             "dc": 12,
-            "_on_save": "negate",
-            "_success_damage": 0
+            "on_save": "negate",
+            "success_damage": 0
           },
-          "_params": {
+          "params": {
             "length": 320,
             "half_angle_deg": 28,
             "effect": "collect",
@@ -1308,26 +1308,26 @@
       "embers": 25,
       "ai": "cellar_warden",
       "sprite": "res://assets/art/sprites/cellar_warden/sprite.json",
-      "_art_id": "cellar_warden",
-      "_display_name": "The Cellar Warden",
-      "_base_xp": 120,
-      "_no_xp": false,
-      "_gold_tier": 50,
-      "_poise": 0,
-      "_knock_mult": 0.0,
-      "_damage_taken_mult": 1.0,
-      "_cost": 0,
-      "_spawn_weight": 0,
-      "_ranged": false,
-      "_requires_tag": "",
-      "_body": [
+      "art_id": "cellar_warden",
+      "display_name": "The Cellar Warden",
+      "base_xp": 120,
+      "no_xp": false,
+      "gold_tier": 50,
+      "poise": 0,
+      "knock_mult": 0.0,
+      "damage_taken_mult": 1.0,
+      "cost": 0,
+      "spawn_weight": 0,
+      "ranged": false,
+      "requires_tag": "",
+      "body": [
         80,
         144
       ],
-      "_phases": [
+      "phases": [
         0.5
       ],
-      "_params": {
+      "params": {
         "move": "walker",
         "stop_px": 120,
         "hop": false,
@@ -1336,7 +1336,7 @@
           -150
         ]
       },
-      "_variants": {
+      "variants": {
         "ember_wedding": {
           "keg_patch": {
             "kind": "fire",
@@ -1356,20 +1356,20 @@
       "attacks": [
         {
           "id": "key_sweep",
-          "_kind": "melee",
+          "kind": "melee",
           "damage": 18,
           "telegraph_s": 0.6,
-          "_active_s": 0.18,
-          "_recover_s": 0.7,
+          "active_s": 0.18,
+          "recover_s": 0.7,
           "cooldown_s": 2.0,
-          "_range": [
+          "range": [
             0,
             150
           ],
-          "_range_dy": 120,
-          "_weight": 35,
+          "range_dy": 120,
+          "weight": 35,
           "save": null,
-          "_params": {
+          "params": {
             "box": [
               150,
               96
@@ -1384,20 +1384,20 @@
         },
         {
           "id": "keg_toss",
-          "_kind": "lob",
+          "kind": "lob",
           "damage": 16,
           "telegraph_s": 0.7,
-          "_active_s": 0.1,
-          "_recover_s": 0.7,
+          "active_s": 0.1,
+          "recover_s": 0.7,
           "cooldown_s": 3.5,
-          "_range": [
+          "range": [
             0,
             900
           ],
-          "_range_dy": 400,
-          "_weight": 30,
+          "range_dy": 400,
+          "weight": 30,
           "save": null,
-          "_params": {
+          "params": {
             "count": 2,
             "count_by_phase": [
               2,
@@ -1411,20 +1411,20 @@
         },
         {
           "id": "shoulder_charge",
-          "_kind": "charge",
+          "kind": "charge",
           "damage": 22,
           "telegraph_s": 0.8,
-          "_active_s": 1.0,
-          "_recover_s": 0.8,
+          "active_s": 1.0,
+          "recover_s": 0.8,
           "cooldown_s": 4.0,
-          "_range": [
+          "range": [
             160,
             900
           ],
-          "_range_dy": 120,
-          "_weight": 25,
+          "range_dy": 120,
+          "weight": 25,
           "save": null,
-          "_params": {
+          "params": {
             "speed": 520,
             "wall_stun_s": 0.8,
             "box": [
@@ -1436,25 +1436,25 @@
         },
         {
           "id": "lockdown",
-          "_kind": "lanes",
+          "kind": "lanes",
           "damage": 30,
           "telegraph_s": 1.0,
-          "_active_s": 0.35,
-          "_recover_s": 1.0,
+          "active_s": 0.35,
+          "recover_s": 1.0,
           "cooldown_s": 12.0,
-          "_range": [
+          "range": [
             0,
             9999
           ],
-          "_range_dy": 9999,
-          "_weight": 30,
+          "range_dy": 9999,
+          "weight": 30,
           "save": {
             "stat": "wits",
             "dc": 12,
-            "_on_save": "half",
-            "_success_damage": 15
+            "on_save": "half",
+            "success_damage": 15
           },
-          "_params": {
+          "params": {
             "lanes": 5,
             "lit": 3,
             "safe_height_px": 40
@@ -1462,21 +1462,21 @@
         },
         {
           "id": "summon_grunts",
-          "_kind": "summon",
+          "kind": "summon",
           "damage": 0,
           "telegraph_s": 0.6,
-          "_active_s": 0.1,
-          "_recover_s": 0.6,
+          "active_s": 0.1,
+          "recover_s": 0.6,
           "cooldown_s": 20.0,
-          "_range": [
+          "range": [
             0,
             9999
           ],
-          "_range_dy": 9999,
-          "_weight": 100,
+          "range_dy": 9999,
+          "weight": 100,
           "save": null,
-          "_phase": 2,
-          "_params": {
+          "phase": 2,
+          "params": {
             "enemy": "cellar_grunt",
             "count": 2,
             "max_alive": 2
@@ -1500,26 +1500,26 @@
       "embers": 25,
       "ai": "rat_king",
       "sprite": "res://src/gameplay/enemies/visuals/procedural_enemy_art.gd",
-      "_art_id": "rat_king",
-      "_display_name": "The Rat King",
-      "_base_xp": 120,
-      "_no_xp": false,
-      "_gold_tier": 50,
-      "_poise": 0,
-      "_knock_mult": 0.0,
-      "_damage_taken_mult": 1.0,
-      "_cost": 0,
-      "_spawn_weight": 0,
-      "_ranged": false,
-      "_requires_tag": "",
-      "_body": [
+      "art_id": "rat_king",
+      "display_name": "The Rat King",
+      "base_xp": 120,
+      "no_xp": false,
+      "gold_tier": 50,
+      "poise": 0,
+      "knock_mult": 0.0,
+      "damage_taken_mult": 1.0,
+      "cost": 0,
+      "spawn_weight": 0,
+      "ranged": false,
+      "requires_tag": "",
+      "body": [
         96,
         112
       ],
-      "_phases": [
+      "phases": [
         0.5
       ],
-      "_params": {
+      "params": {
         "move": "walker",
         "stop_px": 110,
         "hop": false,
@@ -1529,24 +1529,24 @@
           -120
         ]
       },
-      "_variants": {},
+      "variants": {},
       "attacks": [
         {
           "id": "tail_lash",
-          "_kind": "melee",
+          "kind": "melee",
           "damage": 18,
           "telegraph_s": 0.6,
-          "_active_s": 0.16,
-          "_recover_s": 0.7,
+          "active_s": 0.16,
+          "recover_s": 0.7,
           "cooldown_s": 1.8,
-          "_range": [
+          "range": [
             0,
             140
           ],
-          "_range_dy": 96,
-          "_weight": 35,
+          "range_dy": 96,
+          "weight": 35,
           "save": null,
-          "_params": {
+          "params": {
             "box": [
               140,
               40
@@ -1560,20 +1560,20 @@
         },
         {
           "id": "crown_toss",
-          "_kind": "projectile",
+          "kind": "projectile",
           "damage": 16,
           "telegraph_s": 0.7,
-          "_active_s": 0.1,
-          "_recover_s": 0.8,
+          "active_s": 0.1,
+          "recover_s": 0.8,
           "cooldown_s": 3.5,
-          "_range": [
+          "range": [
             0,
             700
           ],
-          "_range_dy": 200,
-          "_weight": 30,
+          "range_dy": 200,
+          "weight": 30,
           "save": null,
-          "_params": {
+          "params": {
             "speed": 420,
             "style": "crown",
             "boomerang": true,
@@ -1588,20 +1588,20 @@
         },
         {
           "id": "rat_tide",
-          "_kind": "shockwave",
+          "kind": "shockwave",
           "damage": 14,
           "telegraph_s": 1.0,
-          "_active_s": 0.1,
-          "_recover_s": 0.8,
+          "active_s": 0.1,
+          "recover_s": 0.8,
           "cooldown_s": 7.0,
-          "_range": [
+          "range": [
             0,
             9999
           ],
-          "_range_dy": 9999,
-          "_weight": 20,
+          "range_dy": 9999,
+          "weight": 20,
           "save": null,
-          "_params": {
+          "params": {
             "speed": 360,
             "height": 24,
             "dirs": "from_wall",
@@ -1611,45 +1611,45 @@
         },
         {
           "id": "plague_cough",
-          "_kind": "half_arena",
+          "kind": "half_arena",
           "damage": 20,
           "telegraph_s": 1.0,
-          "_active_s": 0.4,
-          "_recover_s": 1.0,
+          "active_s": 0.4,
+          "recover_s": 1.0,
           "cooldown_s": 11.0,
-          "_range": [
+          "range": [
             0,
             9999
           ],
-          "_range_dy": 9999,
-          "_weight": 25,
+          "range_dy": 9999,
+          "weight": 25,
           "save": {
             "stat": "might",
             "dc": 12,
-            "_on_save": "half",
-            "_success_damage": 10
+            "on_save": "half",
+            "success_damage": 10
           },
-          "_params": {
+          "params": {
             "poison_dps": 4,
             "poison_s": 3.0
           }
         },
         {
           "id": "summon_rats",
-          "_kind": "summon",
+          "kind": "summon",
           "damage": 0,
           "telegraph_s": 0.6,
-          "_active_s": 0.1,
-          "_recover_s": 0.6,
+          "active_s": 0.1,
+          "recover_s": 0.6,
           "cooldown_s": 15.0,
-          "_range": [
+          "range": [
             0,
             9999
           ],
-          "_range_dy": 9999,
-          "_weight": 100,
+          "range_dy": 9999,
+          "weight": 100,
           "save": null,
-          "_params": {
+          "params": {
             "phase_max": 1,
             "enemy": "rat_swarm",
             "count": 3,
@@ -1674,27 +1674,27 @@
       "embers": 25,
       "ai": "drowned_choirmaster",
       "sprite": "res://src/gameplay/enemies/visuals/procedural_enemy_art.gd",
-      "_art_id": "drowned_choirmaster",
-      "_display_name": "The Drowned Choirmaster",
-      "_base_xp": 120,
-      "_no_xp": false,
-      "_gold_tier": 50,
-      "_poise": 0,
-      "_knock_mult": 0.0,
-      "_damage_taken_mult": 1.0,
-      "_cost": 0,
-      "_spawn_weight": 0,
-      "_ranged": false,
-      "_requires_tag": "",
-      "_body": [
+      "art_id": "drowned_choirmaster",
+      "display_name": "The Drowned Choirmaster",
+      "base_xp": 120,
+      "no_xp": false,
+      "gold_tier": 50,
+      "poise": 0,
+      "knock_mult": 0.0,
+      "damage_taken_mult": 1.0,
+      "cost": 0,
+      "spawn_weight": 0,
+      "ranged": false,
+      "requires_tag": "",
+      "body": [
         96,
         176
       ],
-      "_phases": [
+      "phases": [
         0.6,
         0.25
       ],
-      "_params": {
+      "params": {
         "move": "pulpit",
         "stop_px": 120,
         "hop": false,
@@ -1708,7 +1708,7 @@
           3
         ]
       },
-      "_variants": {
+      "variants": {
         "drowned_choir": {
           "wisp_max_alive": 4,
           "special_on_phase": [
@@ -1720,20 +1720,20 @@
       "attacks": [
         {
           "id": "baton_wave",
-          "_kind": "shockwave",
+          "kind": "shockwave",
           "damage": 22,
           "telegraph_s": 0.7,
-          "_active_s": 0.1,
-          "_recover_s": 0.8,
+          "active_s": 0.1,
+          "recover_s": 0.8,
           "cooldown_s": 3.0,
-          "_range": [
+          "range": [
             0,
             9999
           ],
-          "_range_dy": 9999,
-          "_weight": 35,
+          "range_dy": 9999,
+          "weight": 35,
           "save": null,
-          "_params": {
+          "params": {
             "speed": 200,
             "height": 28,
             "dirs": "both",
@@ -1742,20 +1742,20 @@
         },
         {
           "id": "summon_wisps",
-          "_kind": "summon",
+          "kind": "summon",
           "damage": 0,
           "telegraph_s": 0.7,
-          "_active_s": 0.1,
-          "_recover_s": 0.6,
+          "active_s": 0.1,
+          "recover_s": 0.6,
           "cooldown_s": 9.0,
-          "_range": [
+          "range": [
             0,
             9999
           ],
-          "_range_dy": 9999,
-          "_weight": 40,
+          "range_dy": 9999,
+          "weight": 40,
           "save": null,
-          "_params": {
+          "params": {
             "phase_max": 1,
             "enemy": "choir_wisp",
             "count": 1,
@@ -1764,20 +1764,20 @@
         },
         {
           "id": "undertow",
-          "_kind": "flood",
+          "kind": "flood",
           "damage": 6,
           "telegraph_s": 1.0,
-          "_active_s": 4.0,
-          "_recover_s": 0.6,
+          "active_s": 4.0,
+          "recover_s": 0.6,
           "cooldown_s": 12.0,
-          "_range": [
+          "range": [
             0,
             9999
           ],
-          "_range_dy": 9999,
-          "_weight": 25,
+          "range_dy": 9999,
+          "weight": 25,
           "save": null,
-          "_params": {
+          "params": {
             "phase_max": 1,
             "depth_px": 32,
             "interval_s": 0.5
@@ -1785,21 +1785,21 @@
         },
         {
           "id": "crescendo_slam",
-          "_kind": "melee",
+          "kind": "melee",
           "damage": 34,
           "telegraph_s": 0.8,
-          "_active_s": 0.18,
-          "_recover_s": 0.9,
+          "active_s": 0.18,
+          "recover_s": 0.9,
           "cooldown_s": 2.2,
-          "_range": [
+          "range": [
             0,
             150
           ],
-          "_range_dy": 120,
-          "_weight": 45,
+          "range_dy": 120,
+          "weight": 45,
           "save": null,
-          "_phase": 2,
-          "_params": {
+          "phase": 2,
+          "params": {
             "box": [
               150,
               80
@@ -1814,26 +1814,26 @@
         },
         {
           "id": "final_verse",
-          "_kind": "zone_safe",
+          "kind": "zone_safe",
           "damage": 40,
           "telegraph_s": 1.2,
-          "_active_s": 0.35,
-          "_recover_s": 1.0,
+          "active_s": 0.35,
+          "recover_s": 1.0,
           "cooldown_s": 20.0,
-          "_range": [
+          "range": [
             0,
             9999
           ],
-          "_range_dy": 9999,
-          "_weight": 0,
+          "range_dy": 9999,
+          "weight": 0,
           "save": {
             "stat": "wits",
             "dc": 12,
-            "_on_save": "half",
-            "_success_damage": 20
+            "on_save": "half",
+            "success_damage": 20
           },
-          "_phase": 3,
-          "_params": {
+          "phase": 3,
+          "params": {
             "alcove_half_width": 48,
             "alcoves": [
               0.1,
@@ -1859,27 +1859,27 @@
       "embers": 25,
       "ai": "lantern_keeper",
       "sprite": "res://src/gameplay/enemies/visuals/procedural_enemy_art.gd",
-      "_art_id": "lantern_keeper",
-      "_display_name": "The Lantern-Keeper",
-      "_base_xp": 120,
-      "_no_xp": false,
-      "_gold_tier": 50,
-      "_poise": 0,
-      "_knock_mult": 0.0,
-      "_damage_taken_mult": 1.0,
-      "_cost": 0,
-      "_spawn_weight": 0,
-      "_ranged": false,
-      "_requires_tag": "",
-      "_body": [
+      "art_id": "lantern_keeper",
+      "display_name": "The Lantern-Keeper",
+      "base_xp": 120,
+      "no_xp": false,
+      "gold_tier": 50,
+      "poise": 0,
+      "knock_mult": 0.0,
+      "damage_taken_mult": 1.0,
+      "cost": 0,
+      "spawn_weight": 0,
+      "ranged": false,
+      "requires_tag": "",
+      "body": [
         72,
         150
       ],
-      "_phases": [
+      "phases": [
         0.6667,
         0.3334
       ],
-      "_params": {
+      "params": {
         "move": "walker",
         "stop_px": 110,
         "hop": false,
@@ -1899,24 +1899,24 @@
           -160
         ]
       },
-      "_variants": {},
+      "variants": {},
       "attacks": [
         {
           "id": "hammer_fall",
-          "_kind": "melee",
+          "kind": "melee",
           "damage": 28,
           "telegraph_s": 0.7,
-          "_active_s": 0.16,
-          "_recover_s": 0.9,
+          "active_s": 0.16,
+          "recover_s": 0.9,
           "cooldown_s": 2.0,
-          "_range": [
+          "range": [
             0,
             120
           ],
-          "_range_dy": 120,
-          "_weight": 40,
+          "range_dy": 120,
+          "weight": 40,
           "save": null,
-          "_params": {
+          "params": {
             "box": [
               112,
               72
@@ -1936,20 +1936,20 @@
         },
         {
           "id": "chain_lash",
-          "_kind": "melee",
+          "kind": "melee",
           "damage": 24,
           "telegraph_s": 0.65,
-          "_active_s": 0.18,
-          "_recover_s": 0.8,
+          "active_s": 0.18,
+          "recover_s": 0.8,
           "cooldown_s": 2.0,
-          "_range": [
+          "range": [
             0,
             240
           ],
-          "_range_dy": 120,
-          "_weight": 40,
+          "range_dy": 120,
+          "weight": 40,
           "save": null,
-          "_params": {
+          "params": {
             "box": [
               240,
               28
@@ -1962,26 +1962,26 @@
         },
         {
           "id": "banked_fire",
-          "_kind": "bands",
+          "kind": "bands",
           "damage": 40,
           "telegraph_s": 1.1,
-          "_active_s": 0.35,
-          "_recover_s": 1.0,
+          "active_s": 0.35,
+          "recover_s": 1.0,
           "cooldown_s": 9.0,
-          "_range": [
+          "range": [
             0,
             9999
           ],
-          "_range_dy": 9999,
-          "_weight": 30,
+          "range_dy": 9999,
+          "weight": 30,
           "save": {
             "stat": "finesse",
             "dc": 12,
-            "_on_save": "half",
-            "_success_damage": 20
+            "on_save": "half",
+            "success_damage": 20
           },
-          "_phase": 2,
-          "_params": {
+          "phase": 2,
+          "params": {
             "bands": 2,
             "band_half_width": 64
           }
@@ -2004,27 +2004,27 @@
       "embers": 25,
       "ai": "croupiers_champion",
       "sprite": "res://src/gameplay/enemies/visuals/procedural_enemy_art.gd",
-      "_art_id": "croupiers_champion",
-      "_display_name": "The Croupier's Champion",
-      "_base_xp": 120,
-      "_no_xp": false,
-      "_gold_tier": 50,
-      "_poise": 0,
-      "_knock_mult": 0.0,
-      "_damage_taken_mult": 1.0,
-      "_cost": 0,
-      "_spawn_weight": 0,
-      "_ranged": false,
-      "_requires_tag": "",
-      "_body": [
+      "art_id": "croupiers_champion",
+      "display_name": "The Croupier's Champion",
+      "base_xp": 120,
+      "no_xp": false,
+      "gold_tier": 50,
+      "poise": 0,
+      "knock_mult": 0.0,
+      "damage_taken_mult": 1.0,
+      "cost": 0,
+      "spawn_weight": 0,
+      "ranged": false,
+      "requires_tag": "",
+      "body": [
         64,
         160
       ],
-      "_phases": [
+      "phases": [
         0.6,
         0.25
       ],
-      "_params": {
+      "params": {
         "move": "walker",
         "stop_px": 140,
         "hop": false,
@@ -2038,7 +2038,7 @@
           0.85
         ]
       },
-      "_variants": {
+      "variants": {
         "debt_called_in": {
           "extra_red": 1
         },
@@ -2061,20 +2061,20 @@
       "attacks": [
         {
           "id": "deal",
-          "_kind": "projectile",
+          "kind": "projectile",
           "damage": 24,
           "telegraph_s": 0.6,
-          "_active_s": 0.1,
-          "_recover_s": 0.7,
+          "active_s": 0.1,
+          "recover_s": 0.7,
           "cooldown_s": 2.4,
-          "_range": [
+          "range": [
             0,
             800
           ],
-          "_range_dy": 300,
-          "_weight": 40,
+          "range_dy": 300,
+          "weight": 40,
           "save": null,
-          "_params": {
+          "params": {
             "speed": 520,
             "count": 3,
             "spread_deg": 14,
@@ -2090,20 +2090,20 @@
         },
         {
           "id": "cut",
-          "_kind": "line_dash",
+          "kind": "line_dash",
           "damage": 34,
           "telegraph_s": 0.8,
-          "_active_s": 0.45,
-          "_recover_s": 0.9,
+          "active_s": 0.45,
+          "recover_s": 0.9,
           "cooldown_s": 4.0,
-          "_range": [
+          "range": [
             0,
             9999
           ],
-          "_range_dy": 9999,
-          "_weight": 35,
+          "range_dy": 9999,
+          "weight": 35,
           "save": null,
-          "_params": {
+          "params": {
             "speed": 1400,
             "box": [
               96,
@@ -2113,26 +2113,26 @@
         },
         {
           "id": "roulette_floor",
-          "_kind": "segments",
+          "kind": "segments",
           "damage": 45,
           "telegraph_s": 1.2,
-          "_active_s": 0.35,
-          "_recover_s": 1.0,
+          "active_s": 0.35,
+          "recover_s": 1.0,
           "cooldown_s": 10.0,
-          "_range": [
+          "range": [
             0,
             9999
           ],
-          "_range_dy": 9999,
-          "_weight": 30,
+          "range_dy": 9999,
+          "weight": 30,
           "save": {
             "stat": "finesse",
             "dc": 12,
-            "_on_save": "half",
-            "_success_damage": 22
+            "on_save": "half",
+            "success_damage": 22
           },
-          "_phase": 2,
-          "_params": {
+          "phase": 2,
+          "params": {
             "segments": 8,
             "min_safe": 2
           }
@@ -2155,27 +2155,27 @@
       "embers": 25,
       "ai": "croupier",
       "sprite": "res://src/gameplay/enemies/visuals/procedural_enemy_art.gd",
-      "_art_id": "croupier",
-      "_display_name": "The Croupier",
-      "_base_xp": 0,
-      "_no_xp": true,
-      "_gold_tier": 0,
-      "_poise": 0,
-      "_knock_mult": 0.0,
-      "_damage_taken_mult": 1.0,
-      "_cost": 0,
-      "_spawn_weight": 0,
-      "_ranged": false,
-      "_requires_tag": "",
-      "_body": [
+      "art_id": "croupier",
+      "display_name": "The Croupier",
+      "base_xp": 0,
+      "no_xp": true,
+      "gold_tier": 0,
+      "poise": 0,
+      "knock_mult": 0.0,
+      "damage_taken_mult": 1.0,
+      "cost": 0,
+      "spawn_weight": 0,
+      "ranged": false,
+      "requires_tag": "",
+      "body": [
         72,
         192
       ],
-      "_phases": [
+      "phases": [
         0.6667,
         0.3334
       ],
-      "_params": {
+      "params": {
         "move": "walker",
         "stop_px": 140,
         "hop": false,
@@ -2192,24 +2192,24 @@
         "special_once_per_phase": true,
         "assist_chime_s": 0.3
       },
-      "_variants": {},
+      "variants": {},
       "attacks": [
         {
           "id": "die_burst",
-          "_kind": "die",
+          "kind": "die",
           "damage": 26,
           "telegraph_s": 0.7,
-          "_active_s": 0.1,
-          "_recover_s": 0.8,
+          "active_s": 0.1,
+          "recover_s": 0.8,
           "cooldown_s": 2.4,
-          "_range": [
+          "range": [
             0,
             600
           ],
-          "_range_dy": 400,
-          "_weight": 40,
+          "range_dy": 400,
+          "weight": 40,
           "save": null,
-          "_params": {
+          "params": {
             "phase_max": 1,
             "face_damage": 0,
             "radius": 64,
@@ -2221,21 +2221,21 @@
         },
         {
           "id": "card_deal",
-          "_kind": "projectile",
+          "kind": "projectile",
           "damage": 30,
           "telegraph_s": 0.6,
-          "_active_s": 0.1,
-          "_recover_s": 0.7,
+          "active_s": 0.1,
+          "recover_s": 0.7,
           "cooldown_s": 2.4,
-          "_range": [
+          "range": [
             0,
             800
           ],
-          "_range_dy": 300,
-          "_weight": 40,
+          "range_dy": 300,
+          "weight": 40,
           "save": null,
-          "_phase": 2,
-          "_params": {
+          "phase": 2,
+          "params": {
             "phase_max": 2,
             "speed": 540,
             "count": 5,
@@ -2252,21 +2252,21 @@
         },
         {
           "id": "wheel_sweep",
-          "_kind": "line_dash",
+          "kind": "line_dash",
           "damage": 40,
           "telegraph_s": 0.8,
-          "_active_s": 0.45,
-          "_recover_s": 0.9,
+          "active_s": 0.45,
+          "recover_s": 0.9,
           "cooldown_s": 4.0,
-          "_range": [
+          "range": [
             0,
             9999
           ],
-          "_range_dy": 9999,
-          "_weight": 35,
+          "range_dy": 9999,
+          "weight": 35,
           "save": null,
-          "_phase": 3,
-          "_params": {
+          "phase": 3,
+          "params": {
             "speed": 1300,
             "box": [
               110,
@@ -2276,51 +2276,51 @@
         },
         {
           "id": "roulette",
-          "_kind": "segments",
+          "kind": "segments",
           "damage": 40,
           "telegraph_s": 1.2,
-          "_active_s": 0.35,
-          "_recover_s": 1.0,
+          "active_s": 0.35,
+          "recover_s": 1.0,
           "cooldown_s": 9.0,
-          "_range": [
+          "range": [
             0,
             9999
           ],
-          "_range_dy": 9999,
-          "_weight": 30,
+          "range_dy": 9999,
+          "weight": 30,
           "save": {
             "stat": "finesse",
             "dc": 12,
-            "_on_save": "half",
-            "_success_damage": 20
+            "on_save": "half",
+            "success_damage": 20
           },
-          "_phase": 3,
-          "_params": {
+          "phase": 3,
+          "params": {
             "segments": 8,
             "min_safe": 2
           }
         },
         {
           "id": "last_wager",
-          "_kind": "wager",
+          "kind": "wager",
           "damage": 50,
           "telegraph_s": 1.2,
-          "_active_s": 0.3,
-          "_recover_s": 1.2,
+          "active_s": 0.3,
+          "recover_s": 1.2,
           "cooldown_s": 999.0,
-          "_range": [
+          "range": [
             0,
             9999
           ],
-          "_range_dy": 9999,
-          "_weight": 0,
+          "range_dy": 9999,
+          "weight": 0,
           "save": {
             "stat": "charm",
             "dc": 12,
-            "_on_save": "special",
-            "_success_damage": 0
+            "on_save": "special",
+            "success_damage": 0
           },
-          "_params": {
+          "params": {
             "fixed_dc": 16,
             "fold_radius": 56,
             "fold_heal_pct": 0.03,

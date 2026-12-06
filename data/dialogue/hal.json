@@ -34,7 +34,7 @@
           ],
           "once": true,
           "effects": [],
-          "_chain": true
+          "chain": true
         },
         {
           "id": "hal_final",

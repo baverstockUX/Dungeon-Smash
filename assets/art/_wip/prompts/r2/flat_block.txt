@@ -1,0 +1,1 @@
+Draw it as a chunky low-detail game sprite blown up large: few, large, flat colour shapes; each material is one flat base colour with one darker shadow tone underneath and one lighter tone on top (light from directly above); no texture, no noise, no small specks, no gradients; hands are simple solid mitten shapes; the face is a simple shape with one small dark eye.

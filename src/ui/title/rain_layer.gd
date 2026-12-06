@@ -123,6 +123,17 @@ func configure(cfg: Dictionary, reduced: bool, flashes: bool, rng: RandomNumberG
 		_rng = rng
 
 
+## The wind now: the slant with its gust (horizontal px per px of fall,
+## positive leaning left). The title smoke drifts with it.
+func wind() -> float:
+	return _wind
+
+
+## How far lightning lifts the sky now (0 none, 1 half a step, 2 a step).
+func lift_level() -> int:
+	return _lift
+
+
 ## Starts a lightning strike now (if flashes are allowed).
 func strike_now() -> void:
 	if _storm != null:

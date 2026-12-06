@@ -1,0 +1,84 @@
+{
+ "materials": {
+  "robe": {
+   "colours": [
+    "1B1A10",
+    "36341C",
+    "5C5A2A",
+    "8A8638"
+   ],
+   "ramp": [
+    "36341C",
+    "5C5A2A",
+    "8A8638",
+    "B8B254"
+   ],
+   "highlight": false
+  },
+  "sac": {
+   "colours": [
+    "8A8638",
+    "B8B254",
+    "DCD98E"
+   ],
+   "ramp": [
+    "8A8638",
+    "B8B254",
+    "DCD98E"
+   ],
+   "emissive": true
+  },
+  "hand": {
+   "colours": [
+    "6A5E6E",
+    "988C94"
+   ],
+   "ramp": [
+    "6A5E6E",
+    "988C94",
+    "CBBFB8"
+   ],
+   "cap": 2
+  },
+  "eye": {
+   "colours": [
+    "B3322F"
+   ],
+   "ramp": [
+    "B3322F"
+   ],
+   "emissive": true
+  }
+ },
+ "old_rim": [
+  "CBBFB8"
+ ],
+ "rim": "CBBFB8",
+ "rim_mats": [
+  "robe",
+  "hand"
+ ],
+ "rim_depth": 0.6,
+ "rim_side": -0.1,
+ "light": {
+  "z": 0.55,
+  "cap": 6,
+  "fig_k": 0.35,
+  "sigma": 1.2,
+  "vert": 0.08,
+  "normal_k": 0.6,
+  "col_k": 0.5,
+  "col_sigma": 2.5,
+  "th": [
+   -0.1,
+   0.1,
+   0.24
+  ]
+ },
+ "pairs": [
+  [
+   "robe",
+   "sac"
+  ]
+ ]
+}

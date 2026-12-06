@@ -414,6 +414,15 @@ def finish(gm, gl, cfg, norm):
             if gm[y, x] in cfg.emissive:
                 out[y, x] = gm[y, x]
     img = render(out, tone, cfg)
+    if cfg.raw.get("lock_colours"):
+        # optional: selective interior lines in a per-material marker colour,
+        # so a later pass (volshade.py) can keep them where they were drawn
+        lpx = img.load()
+        for y in range(h):
+            for x in range(w):
+                m = out[y, x]
+                if lock[y, x] and m >= 0 and cfg.names[m] in cfg.raw["lock_colours"]:
+                    lpx[x, y] = hx(cfg.raw["lock_colours"][cfg.names[m]]) + (255,)
     # 6. rim light: first material pixel under the top outline, upper part
     if cfg.rim:
         px = img.load()

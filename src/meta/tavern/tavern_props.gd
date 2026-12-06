@@ -11,6 +11,8 @@ extends Node2D
 ## front of them (table tops, the ghost table). Purely visual.
 
 const P = preload("res://src/meta/tavern/tavern_palette.gd")
+## The cork of the notice board painted on near.png (first wall tile).
+const PAINTED_BOARD: Rect2 = Rect2(553, 131, 61, 40)
 
 ## Front layer (drawn over the patrons).
 var front: bool = false
@@ -27,6 +29,9 @@ var hands: int = 0
 var card: bool = false
 ## The ghost regulars have come back.
 var ghosts: bool = false
+## near.png paints the notice board (manifest-environments.md, note 2): the
+## Tale notes are pinned to it instead of a second, free-standing board.
+var painted_board: bool = false
 
 var _t: float = 0.0
 
@@ -45,7 +50,10 @@ func _draw() -> void:
 		_dresser(Rect2(656, 130, 74, 132))
 		_kegs(Vector2(1131, 262))
 		_portrait(Vector2(865, 56))
-		_tale_board(Rect2(566, 168, 54, 70))
+		if painted_board:
+			_tale_notes(PAINTED_BOARD)
+		else:
+			_tale_board(Rect2(566, 168, 54, 70))
 		_cellar_door(Rect2(1210, 187, 46, 75))
 		_bell(Vector2(1196, 168))
 
@@ -135,10 +143,20 @@ func _tale_board(r: Rect2) -> void:
 	_box(r, P.W3)
 	draw_rect(r.grow(-3), P.W4.lerp(P.W3, 0.4))
 	draw_rect(Rect2(r.position.x - 3, r.position.y - 5, r.size.x + 6, 5), P.W2)
+	_tale_notes(Rect2(r.position + Vector2(5, 8), Vector2(r.size.x - 10, r.size.y - 22)))
+	# A chalked line at the bottom.
+	draw_rect(Rect2(r.position.x + 6, r.end.y - 14, r.size.x - 12, 1), P.N7)
+	draw_rect(Rect2(r.position.x + 6, r.end.y - 10, r.size.x - 20, 1), P.N7)
+
+
+## Tonight's Tale notes pinned inside [param area]: up to three, staggered,
+## the chosen one lit underneath and new ones with a red pin.
+func _tale_notes(area: Rect2) -> void:
 	var n: int = clampi(tale_notes, 0, 3)
+	var step: float = floorf((area.size.x - 13.0) / 2.0)
 	for i: int in n:
-		var x: float = r.position.x + 5.0 + float(i) * 16.0
-		var y: float = r.position.y + 8.0 + float(i % 2) * 6.0
+		var x: float = area.position.x + float(i) * step
+		var y: float = area.position.y + float(i % 2) * 6.0
 		var note := Rect2(x, y, 13, 18)
 		draw_rect(note.grow(1.0), P.N1)
 		draw_rect(note, P.N8 if i == tale_chosen else P.W6)
@@ -147,9 +165,6 @@ func _tale_board(r: Rect2) -> void:
 		draw_circle(Vector2(x + 6.5, y + 1), 1.5, P.F3 if tale_new.has(i) else P.N5)
 		if i == tale_chosen:
 			draw_rect(Rect2(x - 1, y + 18, 15, 2), P.H5)
-	# A chalked line at the bottom.
-	draw_rect(Rect2(r.position.x + 6, r.end.y - 14, r.size.x - 12, 1), P.N7)
-	draw_rect(Rect2(r.position.x + 6, r.end.y - 10, r.size.x - 20, 1), P.N7)
 
 
 func _cellar_door(r: Rect2) -> void:

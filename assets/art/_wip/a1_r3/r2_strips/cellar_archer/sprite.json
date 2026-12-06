@@ -1,0 +1,87 @@
+{
+  "cell": [
+    96,
+    80
+  ],
+  "anchor": [
+    48,
+    79
+  ],
+  "anims": {
+    "idle": {
+      "file": "enemy_cellar-archer_idle_strip04.png",
+      "frames": 4,
+      "fps": 6.67,
+      "loop": true,
+      "frame_ms": [
+        150,
+        150,
+        150,
+        150
+      ]
+    },
+    "move": {
+      "file": "enemy_cellar-archer_move_strip06.png",
+      "frames": 6,
+      "fps": 10.0,
+      "loop": true,
+      "frame_ms": [
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
+      ]
+    },
+    "windup": {
+      "file": "enemy_cellar-archer_windup_strip04.png",
+      "frames": 4,
+      "fps": 7.14,
+      "loop": false,
+      "frame_ms": [
+        60,
+        100,
+        100,
+        300
+      ]
+    },
+    "attack": {
+      "file": "enemy_cellar-archer_attack_strip04.png",
+      "frames": 4,
+      "fps": 13.33,
+      "loop": false,
+      "frame_ms": [
+        70,
+        70,
+        80,
+        80
+      ]
+    },
+    "hurt": {
+      "file": "enemy_cellar-archer_hurt_strip02.png",
+      "frames": 2,
+      "fps": 12.5,
+      "loop": false,
+      "frame_ms": [
+        80,
+        80
+      ]
+    },
+    "death": {
+      "file": "enemy_cellar-archer_death_strip07.png",
+      "frames": 7,
+      "fps": 7.95,
+      "loop": false,
+      "frame_ms": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        400
+      ]
+    }
+  }
+}

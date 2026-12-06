@@ -116,14 +116,17 @@ func _layer(root: Node2D, layer_name: String, z: int) -> TileMapLayer:
 	return l
 
 
-## Solid cells: lit top variant where open above, fill elsewhere. Row -1 and
-## row H repeat the ceiling and add bedrock so the 8 px camera band and the
-## bottom of water channels read as stone. One-way runs get end caps.
+## Solid cells: with a blob terrain set every cell takes the tile of its
+## 8-neighbour mask; otherwise a lit top variant where open above, a fill
+## elsewhere, and the row 3 edge pieces when the atlas has them. Row -1 and
+## rows H and H + 1 repeat the stone so the 8 px camera band and the bottom of
+## water channels read as stone (cells outside the grid count as solid, so
+## they meet the room without a seam). One-way runs get end caps.
 func _paint_tiles(layout: RoomLayout, solid: TileMapLayer, oneway: TileMapLayer) -> void:
 	for cell: Vector2i in layout.cells:
 		match layout.cells[cell]:
 			RoomLayout.TILE_SOLID:
-				solid.set_cell(cell, RoomTileset.SOURCE_ID, solid_coords(layout, cell, _tiles.has_edges))
+				solid.set_cell(cell, RoomTileset.SOURCE_ID, solid_coords(layout, cell, _tiles.has_edges, _tiles.blob))
 			RoomLayout.TILE_ONEWAY:
 				var left: bool = not layout.is_oneway(cell + Vector2i.LEFT)
 				var right: bool = not layout.is_oneway(cell + Vector2i.RIGHT)
@@ -134,20 +137,35 @@ func _paint_tiles(layout: RoomLayout, solid: TileMapLayer, oneway: TileMapLayer)
 					coords = RoomTileset.ONEWAY_RIGHT
 				oneway.set_cell(cell, RoomTileset.SOURCE_ID, coords)
 	for x: int in range(-1, layout.width + 1):
-		var v: int = RoomPalette.hash3(x, 99, 3) % RoomTileset.COLS
-		solid.set_cell(Vector2i(x, -1), RoomTileset.SOURCE_ID, Vector2i(v, RoomTileset.ROW_FILL))
-		solid.set_cell(Vector2i(x, layout.height), RoomTileset.SOURCE_ID, Vector2i(v, RoomTileset.ROW_FILL))
-		solid.set_cell(Vector2i(x, layout.height + 1), RoomTileset.SOURCE_ID, Vector2i((v + 3) % RoomTileset.COLS, RoomTileset.ROW_FILL))
+		for y: int in [-1, layout.height, layout.height + 1]:
+			solid.set_cell(Vector2i(x, y), RoomTileset.SOURCE_ID, band_coords(layout, Vector2i(x, y), _tiles.blob))
 
 
-## Atlas coordinates for the solid [param cell]: a lit top variant where open
-## above, a fill variant elsewhere. With [param edges] (the atlas has row 3)
-## the exposed ends of a ledge get caps, open side faces get a shadowed face
-## and open undersides get the ceiling pieces. Cells outside the grid count
-## as solid, so the room's outer walls never show an edge to the void.
-static func solid_coords(layout: RoomLayout, cell: Vector2i, edges: bool) -> Vector2i:
-	var top: bool = not layout.is_solid(cell + Vector2i.UP) and cell.y > 0
+## Atlas coordinates for a stone cell outside the grid (the camera band above
+## row 0 and the bedrock below the last row). With [param blob] it follows the
+## room's openings (a gap in the ceiling row shows an underside above it);
+## without, a fill variant.
+static func band_coords(layout: RoomLayout, cell: Vector2i, blob: BlobTerrain = null) -> Vector2i:
+	var v: int = RoomPalette.hash3(cell.x, 99, 3) % RoomTileset.COLS
+	if cell.y > layout.height:
+		v = (v + 3) % RoomTileset.COLS
+	if blob == null:
+		return Vector2i(v, RoomTileset.ROW_FILL)
+	return blob.lookup(BlobTerrain.mask_at(cell, layout.is_solid), v)
+
+
+## Atlas coordinates for the solid [param cell]. With [param blob] (the biome
+## ships the 47-tile set) the tile is looked up by the cell's reduced
+## 8-neighbour mask. Otherwise a lit top variant where open above, a fill
+## variant elsewhere, and with [param edges] (the atlas has row 3) the exposed
+## ends of a ledge get caps, open side faces get a shadowed face and open
+## undersides get the ceiling pieces. Cells outside the grid count as solid,
+## so the room's outer walls never show an edge to the void.
+static func solid_coords(layout: RoomLayout, cell: Vector2i, edges: bool, blob: BlobTerrain = null) -> Vector2i:
 	var v: int = RoomPalette.hash3(cell.x, cell.y, 1) % RoomTileset.COLS
+	if blob != null:
+		return blob.lookup(BlobTerrain.mask_at(cell, layout.is_solid), v)
+	var top: bool = not layout.is_solid(cell + Vector2i.UP) and cell.y > 0
 	var plain := Vector2i(v, RoomTileset.ROW_TOP if top else RoomTileset.ROW_FILL)
 	if not edges:
 		return plain

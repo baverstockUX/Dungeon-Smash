@@ -14,6 +14,9 @@ extends RefCounted
 ## Row 3 is the art manifest's extra edge row (manifest-environments.md, note
 ## 4): "left" means the side open to the air is the left one. When the atlas
 ## has it, [member has_edges] is true and [RoomBuilder] dresses exposed edges.
+## Rows 4 to 9 (art atlases with a blob47.json beside them) are the 47-tile
+## blob terrain set: [member blob] is then set and [RoomBuilder] picks every
+## solid tile by its neighbour mask instead (see [BlobTerrain]).
 ## Physics layer 0 is world_solid, physics layer 1 is world_oneway (one-way
 ## collision on the plank tiles), set from [PhysicsLayers].
 
@@ -55,6 +58,9 @@ var tileset: TileSet
 var from_art: bool = false
 ## True when the atlas carries the optional row 3 of edge pieces.
 var has_edges: bool = false
+## The blob terrain table, or null when the biome has no blob47.json (or the
+## atlas is too short for it); solid tiles then use rows 0 to 3.
+var blob: BlobTerrain = null
 
 
 ## Builds the tileset for [param biome] ("act1"...), falling back to a
@@ -69,7 +75,15 @@ func _init(biome: String, ramp_id: String) -> void:
 			_painted[ramp_id] = ImageTexture.create_from_image(paint_atlas(ramp_id))
 		texture = _painted[ramp_id]
 	has_edges = from_art and texture.get_height() >= CELL * (ROW_EDGE + 1)
-	tileset = _build_tileset(texture, ROW_EDGE + 1 if has_edges else ROWS)
+	var rows: int = ROW_EDGE + 1 if has_edges else ROWS
+	if has_edges:
+		blob = BlobTerrain.load_biome(biome)
+		if blob != null and texture.get_height() < CELL * (blob.last_row + 1):
+			push_warning("RoomTileset: %s atlas is shorter than its blob47.json; using rows 0 to 3" % biome)
+			blob = null
+		if blob != null:
+			rows = blob.last_row + 1
+	tileset = _build_tileset(texture, rows)
 
 
 ## A region of the atlas as its own texture (hazard and prop sprites).
@@ -101,7 +115,7 @@ static func _build_tileset(tex: Texture2D, rows: int) -> TileSet:
 			var c := Vector2i(x, y)
 			src.create_tile(c)
 			var td: TileData = src.get_tile_data(c, 0)
-			if y == ROW_TOP or y == ROW_FILL or y == ROW_EDGE:
+			if y == ROW_TOP or y == ROW_FILL or y >= ROW_EDGE:
 				td.add_collision_polygon(PHYSICS_SOLID)
 				td.set_collision_polygon_points(PHYSICS_SOLID, 0, full)
 			elif c == ONEWAY_LEFT or c == ONEWAY_MID or c == ONEWAY_RIGHT:

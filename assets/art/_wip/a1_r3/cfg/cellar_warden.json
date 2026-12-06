@@ -1,0 +1,94 @@
+{
+ "materials": {
+  "coat": {
+   "colours": [
+    "2E2536",
+    "463B4F",
+    "6A5E6E",
+    "988C94"
+   ],
+   "ramp": [
+    "1C1622",
+    "2E2536",
+    "6A5E6E",
+    "988C94"
+   ]
+  },
+  "leather": {
+   "colours": [
+    "3A1F1A",
+    "5C3324",
+    "85502F"
+   ],
+   "ramp": [
+    "3A1F1A",
+    "5C3324",
+    "85502F",
+    "B07444"
+   ]
+  },
+  "metal": {
+   "colours": [
+    "6A5E6E",
+    "988C94",
+    "CBBFB8",
+    "F4EDE1"
+   ],
+   "ramp": [
+    "6A5E6E",
+    "988C94",
+    "CBBFB8",
+    "F4EDE1"
+   ]
+  },
+  "mould": {
+   "colours": [
+    "5C5A2A",
+    "8A8638",
+    "B8B254"
+   ],
+   "ramp": [
+    "5C5A2A",
+    "8A8638",
+    "B8B254"
+   ]
+  },
+  "eye": {
+   "colours": [
+    "B3322F"
+   ],
+   "ramp": [
+    "B3322F"
+   ],
+   "emissive": true
+  }
+ },
+ "old_rim": [
+  "DCD98E"
+ ],
+ "rim": "DCD98E",
+ "rim_width": 2,
+ "rim_mats": [
+  "coat",
+  "leather",
+  "metal"
+ ],
+ "rim_depth": 0.45,
+ "rim_side": 0.1,
+ "light": {
+  "z": 0.55,
+  "cap": 10,
+  "fig_k": 0.6,
+  "sigma": 2.5,
+  "vert": 0.08,
+  "normal_k": 0.6,
+  "col_k": 0.5,
+  "col_sigma": 7.0,
+  "th": [
+   -0.1,
+   0.1,
+   0.26
+  ]
+ },
+ "keep_lines": false
+}

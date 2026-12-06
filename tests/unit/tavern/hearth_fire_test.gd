@@ -25,14 +25,61 @@ func test_resolve_does_not_touch_the_presets() -> void:
 	assert_int(int((HearthFire.PRESETS["hearth"]["flame"] as Array)[0])).is_not_equal(999)
 
 
-func test_reduced_motion_lowers_spawn_rates() -> void:
+func test_reduced_motion_stops_sparks_and_embers_and_thins_smoke() -> void:
+	# Reduce motion (Settings): no sparks or embers at all, a little smoke.
 	var c: Dictionary = HearthFire.resolve("hearth", {"spark_rate": 10.0, "ember_rate": 4.0, "smoke_rate": 2.0, "reduced_scale": 0.25})
 	var full: Dictionary = HearthFire.rates_for(c, false)
 	var calm: Dictionary = HearthFire.rates_for(c, true)
 	assert_float(float(full["spark"])).is_equal(10.0)
-	assert_float(float(calm["spark"])).is_equal(2.5)
-	assert_float(float(calm["ember"])).is_equal(1.0)
+	assert_float(float(full["ember"])).is_equal(4.0)
+	assert_float(float(calm["spark"])).is_equal(0.0)
+	assert_float(float(calm["ember"])).is_equal(0.0)
 	assert_float(float(calm["smoke"])).is_equal(0.5)
+
+
+func test_reduced_motion_flicker_is_slower_shallower_and_smoother() -> void:
+	for preset: String in HearthFire.PRESETS:
+		var c: Dictionary = HearthFire.resolve(preset, {})
+		var full: Vector3 = HearthFire.flicker_for(c, false)
+		var calm: Vector3 = HearthFire.flicker_for(c, true)
+		assert_float(calm.x).is_less(full.x)
+		assert_float(calm.y).is_less(full.y)
+		assert_float(calm.z).is_greater(full.z)
+	var tuned: Dictionary = HearthFire.resolve("forge", {"flicker": [3.0, 0.2, 0.1], "reduced_flicker": [0.5, 0.25, 2.0]})
+	assert_vector(HearthFire.flicker_for(tuned, true)).is_equal_approx(Vector3(1.5, 0.05, 0.2), Vector3(0.0001, 0.0001, 0.0001))
+
+
+func test_reduce_motion_applies_live_to_a_burning_fire() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var fire: HearthFire = auto_free(HearthFire.new())
+	fire.setup("hearth", {}, false, rng)
+	var full: Vector3 = HearthFire.flicker_for(fire.cfg, false)
+	assert_float(fire.flicker.rate_hz).is_equal_approx(full.x, 0.0001)
+	fire.set_reduced_motion(true)
+	var calm: Vector3 = HearthFire.flicker_for(fire.cfg, true)
+	assert_bool(fire.reduced_motion).is_true()
+	assert_float(fire.flicker.rate_hz).is_equal_approx(calm.x, 0.0001)
+	assert_float(fire.flicker.depth).is_equal_approx(calm.y, 0.0001)
+	assert_float(fire.flicker.smoothing_s).is_equal_approx(calm.z, 0.0001)
+	assert_float(float(fire.spawn_rates()["spark"])).is_equal(0.0)
+	assert_float(float(fire.spawn_rates()["ember"])).is_equal(0.0)
+	assert_float(float(fire.spawn_rates()["smoke"])).is_greater(0.0)
+	fire.set_reduced_motion(false)
+	assert_float(fire.flicker.rate_hz).is_equal_approx(full.x, 0.0001)
+	assert_float(float(fire.spawn_rates()["spark"])).is_equal(float(fire.cfg["spark_rate"]))
+
+
+func test_a_reduced_fire_flares_without_sparks() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var fire: HearthFire = auto_free(HearthFire.new())
+	fire.setup("campfire", {}, true, rng)
+	fire.flare(1.0)
+	assert_int(fire.mote_count()).is_equal(0)
+	fire.set_reduced_motion(false)
+	fire.flare(1.0)
+	assert_int(fire.mote_count()).is_greater(0)
 
 
 func test_reduced_motion_lowers_the_cap_but_keeps_a_few() -> void:
@@ -89,3 +136,12 @@ func test_palette_lookup() -> void:
 
 func test_reduce_motion_setting_is_read() -> void:
 	assert_bool(HearthFire.reduced_motion_from({"reduce_motion": true})).is_true()
+
+
+func test_an_unknown_system_preference_does_not_reduce_motion() -> void:
+	# accessibility_should_reduce_animation() is an int: -1 unknown, 0 no,
+	# 1 yes. Unknown must not count as yes (it did, through bool(-1)).
+	assert_bool(HearthFire.reduced_motion_from({"reduce_motion": false}, -1)).is_false()
+	assert_bool(HearthFire.reduced_motion_from({"reduce_motion": false}, 0)).is_false()
+	assert_bool(HearthFire.reduced_motion_from({"reduce_motion": false}, 1)).is_true()
+	assert_bool(HearthFire.reduced_motion_from({"reduce_motion": true}, -1)).is_true()

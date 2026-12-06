@@ -50,3 +50,24 @@ func test_from_dict_clamps_and_ignores_garbage() -> void:
 	assert_int(p.embers).is_equal(0)
 	assert_dict(p.forge).is_empty()
 	assert_dict(p.flags).is_empty()
+
+
+func test_reduce_motion_defaults_off_and_survives_a_save_and_load() -> void:
+	var p := ProfileData.new()
+	p.setting_defaults = {"reduce_flashing": false, "reduce_motion": false}
+	assert_bool(p.get_setting("reduce_motion")).is_false()
+	p.set_setting("reduce_motion", true)
+	var copy := ProfileData.new()
+	copy.setting_defaults = p.setting_defaults
+	copy.from_dict(SaveCodec.decode(SaveCodec.encode(p.to_dict())))
+	assert_bool(copy.get_setting("reduce_motion")).is_true()
+	assert_bool(copy.effective_settings()["reduce_motion"]).is_true()
+	assert_bool(copy.get_setting("reduce_flashing")).is_false()
+
+
+func test_reduce_motion_change_is_announced() -> void:
+	var p := ProfileData.new()
+	var seen: Array = []
+	p.setting_changed.connect(func(key: String, value: Variant) -> void: seen.append([key, value]))
+	p.set_setting("reduce_motion", true)
+	assert_array(seen).is_equal([["reduce_motion", true]])

@@ -50,6 +50,18 @@ func _init() -> void:
 
 
 
+## The animated fire (null on the drawn fallback): its light level, its
+## crackle pops and the place its sound comes from.
+func fire() -> HearthFire:
+	return _fire
+
+
+## Reduce motion was toggled: the fire calms down or wakes up at once.
+func set_reduced_motion(on: bool) -> void:
+	if _fire != null:
+		_fire.set_reduced_motion(on)
+
+
 ## A brief roar and a burst of sparks.
 func flare() -> void:
 	_flare = 1.0

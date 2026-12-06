@@ -38,6 +38,7 @@ const SPECS: Array[Dictionary] = [
 		"options": [["auto", "Auto"], [true, "On"], [false, "Off"]]},
 	{"key": "colourblind_palette", "tab": &"display", "kind": &"toggle", "label": "Colour-blind palette"},
 	{"key": "reduce_flashing", "tab": &"display", "kind": &"toggle", "label": "Reduce flashing"},
+	{"key": "reduce_motion", "tab": &"display", "kind": &"toggle", "label": "Reduce motion"},
 	{"key": "volume_master", "tab": &"audio", "kind": &"slider", "label": "Master",
 		"min": 0, "max": 100, "step": 5, "suffix": "%"},
 	{"key": "volume_music", "tab": &"audio", "kind": &"slider", "label": "Music",

@@ -51,6 +51,7 @@ func _ready() -> void:
 	_rain.configure(cfg, reduced_motion(settings), flashes_allowed(settings), Rng.streams.cosmetic() if Rng.streams != null else null)
 	_rain.sky_art = _art
 	_rain.lightning_struck.connect(_on_lightning)
+	Bus.settings_changed.connect(_on_settings_changed)
 	if ResourceLoader.exists(ART_PATH):
 		_art.texture = load(ART_PATH)
 	_build_glows()
@@ -111,10 +112,23 @@ func _build_glows() -> void:
 	_logo_glow.material = add
 
 
-## Reduced motion: the settings' "reduce_motion" key when it exists, or
-## the system's reduce-animation preference.
+## Reduced motion: the Reduce motion setting, or the system's
+## reduce-animation preference.
 static func reduced_motion(settings: Dictionary) -> bool:
-	return bool(settings.get("reduce_motion", false)) or DisplayServer.accessibility_should_reduce_animation()
+	return AccessibilityApplier.motion_reduced(settings)
+
+
+## Reduce motion or Reduce flashing toggled in Settings: the rain follows
+## at once, behind the open settings screen.
+func _on_settings_changed(key: StringName) -> void:
+	if key != &"reduce_motion" and key != &"reduce_flashing":
+		return
+	var settings: Dictionary = Profile.data.effective_settings() if Profile.data != null else {}
+	# Each setter rebuilds the rain, so only a real change is passed on.
+	if _rain.reduced_motion != reduced_motion(settings):
+		_rain.reduced_motion = reduced_motion(settings)
+	if _rain.allow_flashes != flashes_allowed(settings):
+		_rain.allow_flashes = flashes_allowed(settings)
 
 
 ## Lightning may flicker unless Reduce flashing (or a photosensitivity
@@ -125,7 +139,8 @@ static func flashes_allowed(settings: Dictionary) -> bool:
 
 ## Distant thunder a moment after the flicker, as far-off storms sound.
 func _on_lightning() -> void:
-	get_tree().create_timer(randf_range(1.2, 2.6)).timeout.connect(func() -> void: AudioDirector.play_sfx(&"thunder"))
+	var delay_s: float = Rng.streams.cosmetic().randf_range(1.2, 2.6) if Rng.streams != null else 1.8
+	get_tree().create_timer(delay_s).timeout.connect(func() -> void: AudioDirector.play_sfx(&"thunder"))
 
 
 ## A soft round light texture (runtime lights may be soft: art bible 4.6 rule 5).

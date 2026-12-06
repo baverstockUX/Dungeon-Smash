@@ -48,6 +48,7 @@
       "rain_speed_px_s": 260,
       "rain_slant": 0.24,
       "rain_reduced_scale": 0.4,
+      "rain_reduced_speed_scale": 0.55,
       "rain_drip_spacing_px": 9,
       "lightning_s": [22, 55],
       "glow_flicker_hz": 0.7,

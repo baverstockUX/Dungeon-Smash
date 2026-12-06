@@ -11,9 +11,10 @@ extends Control
 ## eaves and fall, puddle ripples, a faint dithered mist band along the
 ## ground, drops that turn warm as they pass the lit windows, and a rare
 ## distant lightning flicker that lifts the night colours of the art by
-## palette steps ([StormClock], [RainModel]). Reduced motion thins the
-## rain and stills the gusts; Reduce flashing (or the system's reduced
-## motion) turns the lightning off.
+## palette steps ([StormClock], [RainModel]). Reduced motion (Settings,
+## Reduce motion, or the system's preference) thins and slows the rain,
+## drops the splashes and stills the gusts ([method RainModel.motion]);
+## Reduce flashing turns the lightning off. Both apply live.
 ##
 ## Debug builds take [code]--title-shot=<png prefix>[/code],
 ## [code]--title-shot-frames=<n>[/code] and [code]--title-lightning[/code]
@@ -56,7 +57,7 @@ var drops: int = 300:
 var speed: float = 260.0
 ## Horizontal drift per px of fall (the wind).
 var slant: float = 0.28
-## Fewer drops, no gusts.
+## Fewer, slower drops, no splashes, no gusts.
 var reduced_motion: bool = false:
 	set(v):
 		reduced_motion = v
@@ -70,6 +71,8 @@ var allow_flashes: bool = true:
 var lightning_s: Vector2 = Vector2(22.0, 55.0)
 ## Share of the drops kept under reduced motion.
 var reduced_scale: float = 0.4
+## Fall speed multiplier under reduced motion.
+var reduced_speed: float = 0.55
 ## Distance between eave drips in px.
 var drip_spacing: float = 9.0
 ## The title art the lightning lifts (a TextureRect showing far.png at 1:1).
@@ -99,6 +102,7 @@ var _splashes: Array[Dictionary] = []
 var _drips: Array[Dictionary] = []
 var _shot: Dictionary = {}
 var _demo_strike_s: float = -1.0
+var _motion: Dictionary = RainModel.motion(false)
 
 
 ## Applies balance.ui.title [param cfg] and the accessibility flags.
@@ -108,6 +112,7 @@ func configure(cfg: Dictionary, reduced: bool, flashes: bool, rng: RandomNumberG
 	speed = float(cfg.get("rain_speed_px_s", speed))
 	slant = float(cfg.get("rain_slant", slant))
 	reduced_scale = float(cfg.get("rain_reduced_scale", reduced_scale))
+	reduced_speed = float(cfg.get("rain_reduced_speed_scale", reduced_speed))
 	drip_spacing = float(cfg.get("rain_drip_spacing_px", drip_spacing))
 	var ls: Variant = cfg.get("lightning_s", [])
 	if ls is Array and (ls as Array).size() >= 2:
@@ -167,6 +172,7 @@ func _rebuild() -> void:
 	if _rng == null:
 		_rng = RandomNumberGenerator.new()
 		_rng.seed = 1234567
+	_motion = RainModel.motion(reduced_motion, reduced_scale, reduced_speed)
 	var counts: Array[int] = RainModel.layer_counts(drops, reduced_motion, reduced_scale)
 	var n: int = counts[0] + counts[1] + counts[2]
 	# Packed arrays are values: each is resized in place.
@@ -197,7 +203,7 @@ func _respawn(i: int, scatter: bool) -> void:
 	var x: float = _rng.randf_range(-16.0, RainModel.SCREEN.x + RainModel.SCREEN.y * slant)
 	_x[i] = x
 	_y[i] = y
-	_v[i] = speed * SPEEDS[layer] * _rng.randf_range(0.9, 1.12)
+	_v[i] = speed * float(_motion["speed"]) * SPEEDS[layer] * _rng.randf_range(0.9, 1.12)
 	var x_land: float = x - (300.0 - y) * slant
 	if layer == RainModel.Layer.FAR:
 		_end[i] = -RainModel.fade_y(x_land, _rng.randf())
@@ -215,8 +221,7 @@ func _process(delta: float) -> void:
 		_rebuild()
 	_t += delta
 	# Gusts: the wind leans a little harder now and then.
-	var gust: float = 0.0 if reduced_motion else (sin(_t * 0.37) + 0.5 * sin(_t * 0.83 + 1.3)) / 1.5 * 0.25
-	_wind = slant * (1.0 + gust)
+	_wind = slant * (1.0 + RainModel.gust(_t, not bool(_motion["gusts"])))
 	for i: int in _x.size():
 		var dy: float = _v[i] * delta
 		var y: float = _y[i] + dy
@@ -262,7 +267,7 @@ func _splash_life(kind: int) -> float:
 
 
 func _splash(at: Vector2, layer: int) -> void:
-	if _splashes.size() >= 90:
+	if _splashes.size() >= 90 or not bool(_motion["splashes"]):
 		return
 	var kind: int = Splash.HEAVY if layer == RainModel.Layer.NEAR else Splash.SMALL
 	if at.y > 305.0 and _rng.randf() < 0.45:

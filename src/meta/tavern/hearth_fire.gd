@@ -34,26 +34,28 @@ enum Kind { SPARK, EMBER, SMOKE }
 ## glow_colours: palette ids of the backing bands, hottest first.
 ## bed: "logs", "coals" or "none"; bed_w: its width. ceiling: px above the
 ## base where motes vanish (the lintel or the hood). pop_s: seconds between
-## crackle pops [min, max]. reduced_scale: rate multiplier under reduced
-## motion. flicker: [rate Hz, depth, smoothing s].
+## crackle pops [min, max]. reduced_scale: smoke rate and mote cap
+## multiplier under reduced motion (sparks and embers stop). flicker:
+## [rate Hz, depth, smoothing s]; reduced_flicker: multipliers for those
+## three under reduced motion (a gentle, slow flicker).
 const PRESETS: Dictionary = {
 	"hearth": {
 		"flame": [26, 27], "glow": [17, 22], "glow_colours": ["H2", "W1", "H1"], "bed": "logs", "bed_w": 26, "ceiling": 64,
 		"spark_rate": 6.0, "ember_rate": 2.5, "smoke_rate": 2.6, "cap": 44,
 		"pop_s": [1.2, 3.8], "fps": 12.0, "lean": 1.0, "shimmer": true,
-		"flicker": [2.4, 0.2, 0.09], "reduced_scale": 0.35,
+		"flicker": [2.4, 0.2, 0.09], "reduced_scale": 0.35, "reduced_flicker": [0.4, 0.4, 2.5],
 	},
 	"forge": {
 		"flame": [16, 14], "glow": [12, 14], "glow_colours": ["H2", "H1", "H1"], "bed": "coals", "bed_w": 20, "ceiling": 30,
 		"spark_rate": 4.0, "ember_rate": 1.2, "smoke_rate": 1.2, "cap": 28,
 		"pop_s": [1.6, 4.5], "fps": 12.0, "lean": 0.5, "shimmer": false,
-		"flicker": [3.2, 0.24, 0.07], "reduced_scale": 0.35,
+		"flicker": [3.2, 0.24, 0.07], "reduced_scale": 0.35, "reduced_flicker": [0.4, 0.4, 2.5],
 	},
 	"campfire": {
 		"flame": [40, 50], "glow": [0, 0], "glow_colours": ["H2", "W1", "H1"], "bed": "logs", "bed_w": 44, "ceiling": 150,
 		"spark_rate": 9.0, "ember_rate": 3.5, "smoke_rate": 3.0, "cap": 60,
 		"pop_s": [1.0, 3.2], "fps": 12.0, "lean": 2.0, "shimmer": false,
-		"flicker": [2.2, 0.18, 0.1], "reduced_scale": 0.35,
+		"flicker": [2.2, 0.18, 0.1], "reduced_scale": 0.35, "reduced_flicker": [0.4, 0.4, 2.5],
 	},
 }
 ## Spark colours by age (young first): Spark, Gold, Flame, Ember red.
@@ -63,7 +65,9 @@ const EMBER_RAMP: Array[Color] = [P.F5, P.F4, P.F3, P.F1]
 
 ## The resolved settings (preset plus overrides).
 var cfg: Dictionary = {}
-## Reduced motion: fewer motes, gentler flicker, slower flame, no pops or shimmer.
+## Reduced motion (Settings, Reduce motion): a gentle slow flicker, a slower
+## flame, thin smoke only; no sparks, embers, crackle pops or heat shimmer.
+## Change it live with [method set_reduced_motion].
 var reduced_motion: bool = false
 ## The flicker that drives flame, glow and light.
 var flicker: FireFlicker
@@ -77,6 +81,7 @@ var _flame_rect: ColorRect
 var _flame_mat: ShaderMaterial
 var _shimmer_rect: ColorRect
 var _shimmer_mat: ShaderMaterial
+var _shimmer_bbc: BackBufferCopy
 var _smoke_layer: Node2D
 var _front: Node2D
 var _motes: Array[Dictionary] = []
@@ -101,13 +106,42 @@ func setup(preset: String, overrides: Dictionary = {}, reduced: bool = false, rn
 	reduced_motion = reduced
 	_rng = rng if rng != null else RandomNumberGenerator.new()
 	_seed = _rng.randf() * 100.0
-	var fl: Array = cfg["flicker"]
-	var calm: float = 0.4 if reduced else 1.0
-	flicker = FireFlicker.new(_rng.randi() % 100000, float(fl[0]) * (0.6 if reduced else 1.0), float(fl[2]) * (2.0 if reduced else 1.0), float(fl[1]) * calm)
+	var fp: Vector3 = flicker_for(cfg, reduced)
+	flicker = FireFlicker.new(_rng.randi() % 100000, fp.x, fp.z, fp.y)
 	var rates: Dictionary = rates_for(cfg, reduced)
 	for k: String in rates:
 		_meters[k] = SpawnMeter.new(float(rates[k]))
 	_pop_in = _next_pop()
+
+
+## Turns reduced motion on or off while the fire burns (the Settings toggle
+## applies at once): the flicker eases to its new pace, sparks and embers
+## stop or start, and the heat shimmer goes or comes back. Motes already in
+## the air finish their short lives.
+func set_reduced_motion(on: bool) -> void:
+	if cfg.is_empty() or on == reduced_motion:
+		reduced_motion = on
+		return
+	reduced_motion = on
+	var fp: Vector3 = flicker_for(cfg, on)
+	flicker.rate_hz = fp.x
+	flicker.depth = fp.y
+	flicker.smoothing_s = fp.z
+	var rates: Dictionary = rates_for(cfg, on)
+	for k: String in rates:
+		var m: SpawnMeter = _meters.get(k)
+		if m != null:
+			m.rate = float(rates[k])
+			m.reset()
+	if _flame_mat != null:
+		_flame_mat.set_shader_parameter("turbulence", 0.6 if on else 1.0)
+		_frame = -1
+	if on:
+		_pops.clear()
+		_free_shimmer()
+	elif is_inside_tree() and bool(cfg["shimmer"]) and _shimmer_rect == null:
+		var fsz: Array = cfg["flame"]
+		_build_shimmer(Vector2(float(fsz[0]), float(fsz[1])))
 
 
 ## [constant PRESETS][param preset] (the hearth when unknown) with every
@@ -122,12 +156,28 @@ static func resolve(preset: String, overrides: Dictionary) -> Dictionary:
 	return base
 
 
-## Spawn rates per second for [param c] (spark, ember, smoke), scaled by
-## its reduced_scale under reduced motion.
+## Spawn rates per second for [param c] (spark, ember, smoke). Under
+## reduced motion sparks and embers stop and smoke is scaled by its
+## reduced_scale.
 static func rates_for(c: Dictionary, reduced: bool) -> Dictionary:
-	var k: float = float(c.get("reduced_scale", 0.35)) if reduced else 1.0
-	return {"spark": float(c.get("spark_rate", 0.0)) * k, "ember": float(c.get("ember_rate", 0.0)) * k,
-		"smoke": float(c.get("smoke_rate", 0.0)) * k}
+	if reduced:
+		return {"spark": 0.0, "ember": 0.0, "smoke": float(c.get("smoke_rate", 0.0)) * float(c.get("reduced_scale", 0.35))}
+	return {"spark": float(c.get("spark_rate", 0.0)), "ember": float(c.get("ember_rate", 0.0)),
+		"smoke": float(c.get("smoke_rate", 0.0))}
+
+
+## The flicker for [param c]: (rate Hz, depth, smoothing s) from its
+## flicker key, each multiplied by its reduced_flicker entry under reduced
+## motion (slower, shallower and smoother: a gentle breathing).
+static func flicker_for(c: Dictionary, reduced: bool) -> Vector3:
+	var fl: Array = c.get("flicker", [2.4, 0.2, 0.09])
+	var v := Vector3(float(fl[0]), float(fl[1]), float(fl[2]))
+	if not reduced:
+		return v
+	var k: Array = c.get("reduced_flicker", [0.4, 0.4, 2.5])
+	if k.size() < 3:
+		return v
+	return Vector3(v.x * float(k[0]), v.y * float(k[1]), v.z * float(k[2]))
 
 
 ## Live mote cap for [param c] under the accessibility flag.
@@ -150,10 +200,11 @@ static func mote_colour(kind: Kind, age01: float) -> Color:
 
 
 ## Reduced motion from [param settings] (a profile's effective settings):
-## its "reduce_motion" key when present, or the system's reduce-animation
-## preference.
-static func reduced_motion_from(settings: Dictionary) -> bool:
-	return bool(settings.get("reduce_motion", false)) or DisplayServer.accessibility_should_reduce_animation()
+## the Reduce motion setting, or the system's reduce-animation preference
+## ([method AccessibilityApplier.motion_reduced]; [param system] stands in
+## for the system query in tests).
+static func reduced_motion_from(settings: Dictionary, system: int = -2) -> bool:
+	return AccessibilityApplier.motion_reduced(settings, system)
 
 
 ## The palette colour named [param id] (an art bible id such as "H2" or
@@ -161,6 +212,19 @@ static func reduced_motion_from(settings: Dictionary) -> bool:
 static func palette(id: String) -> Color:
 	var v: Variant = (P as Script).get_script_constant_map().get(id) if id.length() == 2 else null
 	return v if v is Color else P.N1
+
+
+## The live spawn rates per second (spark, ember, smoke).
+func spawn_rates() -> Dictionary:
+	var out: Dictionary = {}
+	for k: String in _meters:
+		out[k] = (_meters[k] as SpawnMeter).rate
+	return out
+
+
+## Motes (sparks, embers, smoke) in the air now.
+func mote_count() -> int:
+	return _motes.size()
 
 
 ## The fire's light level (about 0.8 to 1.3), smoothed; feed it to the light.
@@ -182,7 +246,9 @@ func light_offset() -> Vector2:
 func flare(strength: float = 1.0) -> void:
 	_flare = maxf(_flare, strength)
 	flicker.kick(0.25 * strength * (0.5 if reduced_motion else 1.0))
-	for i: int in int(round((4.0 if reduced_motion else 12.0) * strength)):
+	if reduced_motion:
+		return
+	for i: int in int(round(12.0 * strength)):
 		_spawn(Kind.SPARK, true)
 
 
@@ -243,6 +309,7 @@ func _build_shimmer(flame: Vector2) -> void:
 	bbc.copy_mode = BackBufferCopy.COPY_MODE_RECT
 	bbc.rect = r.grow(2.0)
 	add_child(bbc)
+	_shimmer_bbc = bbc
 	_shimmer_rect = ColorRect.new()
 	_shimmer_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shimmer_rect.position = r.position
@@ -253,6 +320,19 @@ func _build_shimmer(flame: Vector2) -> void:
 	_shimmer_mat.set_shader_parameter("seed", _seed)
 	_shimmer_rect.material = _shimmer_mat
 	add_child(_shimmer_rect)
+	if _smoke_layer != null:
+		# Rebuilt live: keep the shimmer under the smoke and the front, as at start.
+		move_child(_shimmer_bbc, _smoke_layer.get_index())
+		move_child(_shimmer_rect, _smoke_layer.get_index())
+
+
+func _free_shimmer() -> void:
+	for n: Node in [_shimmer_rect, _shimmer_bbc]:
+		if n != null and is_instance_valid(n):
+			n.queue_free()
+	_shimmer_rect = null
+	_shimmer_bbc = null
+	_shimmer_mat = null
 
 
 func _process(delta: float) -> void:

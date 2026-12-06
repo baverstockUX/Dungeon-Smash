@@ -1,8 +1,8 @@
 class_name MusicProximity
 extends RefCounted
-## Volume by distance for music played from a place in the world (Tobin's lute
-## in the tavern): loud and present beside the source, quieter across the
-## room, never silent.
+## Volume by distance for sound played from a place in the world (Tobin's
+## lute in the tavern, and the fires through [AmbienceField]): loud and
+## present beside the source, quieter across the room, never silent.
 ##
 ## Gain (linear amplitude) for a listener [code]d[/code] pixels away:
 ## [codeblock]

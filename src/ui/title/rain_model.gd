@@ -103,6 +103,25 @@ static func layer_counts(total: int, reduced: bool = false, reduced_scale: float
 	return out
 
 
+## How the rain moves with or without reduced motion: [code]{"drops":
+## share of drops kept, "speed": fall speed multiplier, "splashes": bool,
+## "gusts": bool}[/code]. Reduced motion keeps [param reduced_scale] of the
+## drops falling at [param reduced_speed] of the speed, with no splashes
+## and no gusts (the wind holds steady).
+static func motion(reduced: bool, reduced_scale: float = 0.4, reduced_speed: float = 0.55) -> Dictionary:
+	if not reduced:
+		return {"drops": 1.0, "speed": 1.0, "splashes": true, "gusts": true}
+	return {"drops": clampf(reduced_scale, 0.0, 1.0), "speed": clampf(reduced_speed, 0.05, 1.0), "splashes": false, "gusts": false}
+
+
+## The wind's gust at [param t] seconds as a share of the slant (about
+## -0.25 to 0.25: a gentle lean now and then); 0 under reduced motion.
+static func gust(t: float, reduced: bool) -> float:
+	if reduced:
+		return 0.0
+	return (sin(t * 0.37) + 0.5 * sin(t * 0.83 + 1.3)) / 1.5 * 0.25
+
+
 ## The splash frame shown [param age_s] seconds after impact (0, 1, 2), or
 ## -1 once the splash is over.
 static func splash_frame(age_s: float) -> int:

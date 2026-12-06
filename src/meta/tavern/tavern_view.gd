@@ -154,7 +154,9 @@ var _ambience: TavernAmbience
 var _modulate: CanvasModulate
 var _lights: Array[Dictionary] = []
 var _fires: Array[HearthFire] = []
-## Reduced motion, read once when the room is built.
+## The fires' crackle: one loop that follows the loudest fire.
+var _fire_sound: PositionalAmbience
+## Reduced motion: read when the room is built, then on every change.
 var _motion_reduced: bool = false
 var _cosmetic: RandomNumberGenerator
 var _t: float = 0.0
@@ -191,6 +193,7 @@ func _ready() -> void:
 	_walk.configure(_tap_cfg)
 	_touch_ui = _touch_first()
 	Bus.input_scheme_changed.connect(_on_scheme_changed)
+	Bus.settings_changed.connect(_on_settings_changed)
 	if not _is_demo():
 		_record_last_run()
 	director = TavernDirector.new(db, profile, flags)
@@ -377,6 +380,35 @@ func _reduced_motion() -> bool:
 	return HearthFire.reduced_motion_from(profile.effective_settings() if profile != null else {})
 
 
+## Reduce motion toggled in Settings (the pause menu): the fires and the
+## lights calm down or wake up at once.
+func _on_settings_changed(key: StringName) -> void:
+	if key != &"reduce_motion":
+		return
+	_motion_reduced = _reduced_motion()
+	for f: HearthFire in _fires:
+		f.set_reduced_motion(_motion_reduced)
+
+
+## The fires' sound ([PositionalAmbience], balance.audio.ambience.fire): one
+## loop on the Ambience bus for both hearths and the forge, as loud as the
+## fire nearest the Newcomer, swelling a little with its crackle pops.
+func _build_fire_sound() -> void:
+	var amb: Dictionary = db.balance("audio").get("ambience", {}) if db.balance("audio").get("ambience") is Dictionary else {}
+	var cfg: Dictionary = amb.get("fire", {}) if amb.get("fire") is Dictionary else {}
+	var weights: Dictionary = cfg.get("weights_db", {}) if cfg.get("weights_db") is Dictionary else {}
+	_fire_sound = PositionalAmbience.new()
+	_fire_sound.name = "FireSound"
+	_fire_sound.configure(cfg, AudioDirector, _player)
+	add_child(_fire_sound)
+	for i: int in _fires.size():
+		var f: HearthFire = _fires[i]
+		var w: Variant = weights.get(str(FIRES[i]["preset"]), 0.0)
+		var idx: int = _fire_sound.add_source(f, float(w) if (w is float or w is int) else 0.0)
+		f.crackled.connect(_fire_sound.crackle.bind(idx))
+	_fire_sound.start(AmbienceBed.load_loop(str(cfg.get("stream", ""))), float(cfg.get("fade_in_s", 2.0)))
+
+
 ## The night road behind the wall (seen only through the window glass),
 ## or flat night blue when the art is missing.
 func _build_road(tiles: int) -> void:
@@ -524,6 +556,7 @@ func _build_people() -> void:
 	if _patrons.get("tobin") is LutePlayer:
 		(_patrons["tobin"] as LutePlayer).setup_music(db.balance("audio").get("lute", {}), AudioDirector, _player,
 			AudioDirector.cues.stream(&"music_tavern"), float(AudioDirector.cues.entry(&"music_tavern").get("volume_db", 0.0)))
+	_build_fire_sound()
 	_camera = Camera2D.new()
 	_camera.limit_left = 0
 	_camera.limit_right = int(_room_w)
@@ -1121,6 +1154,8 @@ func _refresh() -> void:
 	var rain: Array = _cfg.get("rain_intensity_by_hands", [1.0])
 	var minutes: Array = _cfg.get("clock_minutes_by_hands", [57])
 	_ambience.rain_intensity = 0.0 if dawn else float(rain[clampi(hands, 0, rain.size() - 1)])
+	# The rain heard through the windows eases with the rain seen on them.
+	AudioDirector.set_rain_intensity(_ambience.rain_intensity)
 	_ambience.clock_minutes = int(minutes[clampi(hands, 0, minutes.size() - 1)])
 	_ambience.dawn = dawn
 	_ambience.clock_running = dawn or hands >= db.balance_int("meta", "tavern.clock_starts_hands", 2)

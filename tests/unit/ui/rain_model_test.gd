@@ -86,3 +86,28 @@ func test_drip_points_sit_on_the_eaves() -> void:
 			if p.y == e.z and p.x >= e.x and p.x <= e.y:
 				on_eave = true
 		assert_bool(on_eave).is_true()
+
+
+func test_reduced_motion_rain_is_fewer_slower_with_no_splashes_or_gusts() -> void:
+	var full: Dictionary = RainModel.motion(false)
+	assert_dict(full).is_equal({"drops": 1.0, "speed": 1.0, "splashes": true, "gusts": true})
+	var calm: Dictionary = RainModel.motion(true, 0.4, 0.55)
+	assert_float(float(calm["drops"])).is_equal(0.4)
+	assert_float(float(calm["speed"])).is_equal(0.55)
+	assert_bool(calm["splashes"]).is_false()
+	assert_bool(calm["gusts"]).is_false()
+	# Bad data stays inside sane bounds: never faster, never frozen.
+	assert_float(float(RainModel.motion(true, 2.0, 3.0)["speed"])).is_equal(1.0)
+	assert_float(float(RainModel.motion(true, 0.4, 0.0)["speed"])).is_greater(0.0)
+
+
+func test_gusts_lean_gently_and_hold_still_under_reduced_motion() -> void:
+	var moved: bool = false
+	for i: int in 200:
+		var t: float = float(i) * 0.25
+		var g: float = RainModel.gust(t, false)
+		assert_float(g).is_between(-0.25, 0.25)
+		if absf(g) > 0.05:
+			moved = true
+		assert_float(RainModel.gust(t, true)).is_equal(0.0)
+	assert_bool(moved).is_true()

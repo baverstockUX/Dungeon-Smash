@@ -45,3 +45,23 @@ func test_content_stretch_auto_uses_project_mode() -> void:
 	assert_int(AccessibilityApplier.content_stretch("auto", "integer")).is_equal(Window.CONTENT_SCALE_STRETCH_INTEGER)
 	assert_int(AccessibilityApplier.content_stretch("auto", "fractional")).is_equal(Window.CONTENT_SCALE_STRETCH_FRACTIONAL)
 	assert_int(AccessibilityApplier.content_stretch(null, "fractional")).is_equal(Window.CONTENT_SCALE_STRETCH_FRACTIONAL)
+
+
+func test_reduce_motion_reads_its_own_key_only() -> void:
+	assert_bool(AccessibilityApplier.reduce_motion({"reduce_motion": true})).is_true()
+	assert_bool(AccessibilityApplier.reduce_motion({"reduce_motion": false})).is_false()
+	assert_bool(AccessibilityApplier.reduce_motion({})).is_false()
+	# Independent of Reduce flashing and of the shake slider.
+	assert_bool(AccessibilityApplier.reduce_motion({"reduce_flashing": true})).is_false()
+	assert_bool(AccessibilityApplier.reduce_flashing({"reduce_motion": true})).is_false()
+	assert_float(AccessibilityApplier.shake_multiplier({"reduce_motion": true, "screen_shake_pct": 75})).is_equal(0.75)
+
+
+func test_only_a_definite_system_preference_reduces_motion() -> void:
+	# The DisplayServer answers 1 yes, 0 no, -1 unknown.
+	assert_bool(AccessibilityApplier.system_reduces_motion(1)).is_true()
+	assert_bool(AccessibilityApplier.system_reduces_motion(0)).is_false()
+	assert_bool(AccessibilityApplier.system_reduces_motion(-1)).is_false()
+	assert_bool(AccessibilityApplier.motion_reduced({}, -1)).is_false()
+	assert_bool(AccessibilityApplier.motion_reduced({"reduce_motion": true}, 0)).is_true()
+	assert_bool(AccessibilityApplier.motion_reduced({}, 1)).is_true()

@@ -9,7 +9,9 @@ extends Node
 ## rebind, rebind_swap, toasts, errors, fader. Options: --text=125|150,
 ## --hud-scale=125|150, --touch, --settle=<seconds> (wait before the shot),
 ## --pixel-perfect=auto|on|off (window stretch; "off" is what the browser
-## build does on a phone).
+## build does on a phone), --on=<setting>[,<setting>] (switch toggles on
+## first, e.g. reduce_motion), --focus=<setting> (focus that row on a
+## settings tab, so it is scrolled into view and highlighted).
 
 const DUMMY: Script = preload("res://src/ui/dev/dummy_body.gd")
 
@@ -58,6 +60,9 @@ func _boot() -> void:
 		Profile.data.set_setting("text_scale_pct", int(_args["text"]))
 	if _args.has("hud-scale"):
 		Profile.data.set_setting("ui_scale_pct", int(_args["hud-scale"]))
+	if _args.has("on"):
+		for key: String in str(_args["on"]).split(",", false):
+			Profile.data.set_setting(key, true)
 	AccessibilityApplier.new(preload("res://assets/ui/theme.tres")).apply(Profile.data.effective_settings())
 	var run := RunData.new()
 	run.run_id = 7
@@ -110,6 +115,11 @@ func _show(screen: String) -> void:
 			var tab: int = ["settings", "settings_display", "settings_audio", "settings_controls"].find(screen)
 			if tab > 0:
 				s.call(&"_show_tab", tab)
+			if _args.has("focus"):
+				var row: Variant = (s.get(&"_rows") as Dictionary).get(str(_args["focus"]))
+				if row is Control:
+					await get_tree().process_frame
+					(row as Control).grab_focus()
 		"rebind", "rebind_swap":
 			_title_backdrop()
 			var layer := CanvasLayer.new()

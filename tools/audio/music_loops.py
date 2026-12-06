@@ -34,6 +34,10 @@ LOOPS = {
     "title": {"S": 2234656, "E": 6605731, "xfade_s": 0.75},
     "tavern_lute": {"S": 2702448, "E": 7107999, "xfade_s": 0.5},
     "cellar": {"S": 2561440, "E": 6660621, "xfade_s": 0.75},
+    # Elites has no literal repeat, so S and E pair the best onset-envelope
+    # (beat phase) and timbre match, with a longer seam crossfade. Fights
+    # rarely outlast the first pass (about 182 s).
+    "elites": {"S": 5740032, "E": 8721312, "xfade_s": 1.5},
 }
 
 

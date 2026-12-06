@@ -19,6 +19,7 @@
       "show_all_rolls": false,
       "damage_numbers": true,
       "reduce_flashing": false,
+      "reduce_motion": false,
       "roll_speed": "normal",
       "bindings": {}
     },

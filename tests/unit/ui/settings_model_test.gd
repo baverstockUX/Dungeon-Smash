@@ -92,3 +92,27 @@ func test_pixel_perfect_is_auto_on_off_on_display_tab() -> void:
 func test_pixel_perfect_keeps_saved_bool_and_drops_junk() -> void:
 	assert_str(SettingsModel.new({"pixel_perfect": false}).display("pixel_perfect")).is_equal("Off")
 	assert_str(str(SettingsModel.new({"pixel_perfect": "sharp"}).value("pixel_perfect"))).is_equal("auto")
+
+
+func test_reduce_motion_sits_next_to_reduce_flashing_on_display() -> void:
+	var keys: PackedStringArray = SettingsModel.keys_in_tab(&"display", true, false)
+	assert_int(keys.find("reduce_motion")).is_equal(keys.find("reduce_flashing") + 1)
+	# Shown on every platform, like Reduce flashing.
+	assert_bool(SettingsModel.keys_in_tab(&"display", false, false).has("reduce_motion")).is_true()
+	assert_str(str(SettingsModel.spec("reduce_motion")["kind"])).is_equal("toggle")
+
+
+func test_reduce_motion_toggles_and_cancel_reverts_it() -> void:
+	var m := SettingsModel.new({"reduce_motion": false})
+	assert_str(m.display("reduce_motion")).is_equal("Off")
+	assert_bool(m.step("reduce_motion", 1)).is_true()
+	assert_bool(m.value("reduce_motion")).is_true()
+	assert_str(m.display("reduce_motion")).is_equal("On")
+	m.revert(&"display")
+	assert_bool(m.value("reduce_motion")).is_false()
+
+
+func test_reduce_motion_keeps_a_saved_value_and_drops_junk() -> void:
+	assert_bool(SettingsModel.new({"reduce_motion": true}).value("reduce_motion")).is_true()
+	assert_bool(SettingsModel.new({"reduce_motion": "yes"}).value("reduce_motion")).is_false()
+	assert_bool(SettingsModel.new({}).value("reduce_motion")).is_false()

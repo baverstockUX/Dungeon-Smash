@@ -5,7 +5,8 @@ extends Node2D
 ## [Forge], [DialogueRunner], [StoryRecorder]) to the drawn room.
 ##
 ## A side-on room twice the screen's width with a following camera,
-## firelight (CanvasModulate plus flickering PointLight2Ds), rain on the
+## firelight (CanvasModulate plus PointLight2Ds that breathe with the animated
+## hearth and forge fires, [HearthFire]), rain on the
 ## windows, idle regulars, prompts at every station, the dialogue box and
 ## the service panels. The room changes with story progress: the rain eases,
 ## the clock creeps past midnight and dawn breaks after the Final Hand.
@@ -111,6 +112,15 @@ const LIGHTS: Array[Dictionary] = [
 	{"pos": Vector2(982, 262), "scale": 0.6, "energy": 0.45, "colour": "candle"},
 	{"pos": Vector2(1233, 262), "scale": 0.9, "energy": 0.0, "colour": "door"},
 ]
+## Animated fires over the painted ones ([HearthFire]): preset, the bottom
+## centre of the flames against near.png, and the [constant LIGHTS] entry
+## each one drives, so the light breathes with its flame. The wall repeats
+## every 640 px, so the hearth burns twice; the second forge is cold.
+const FIRES: Array[Dictionary] = [
+	{"preset": "hearth", "pos": Vector2(370, 243), "light": 0},
+	{"preset": "hearth", "pos": Vector2(1010, 243), "light": 1},
+	{"preset": "forge", "pos": Vector2(486, 226), "light": 2},
+]
 
 var db: GameDb
 var profile: ProfileData
@@ -143,6 +153,11 @@ var _props_front: TavernProps
 var _ambience: TavernAmbience
 var _modulate: CanvasModulate
 var _lights: Array[Dictionary] = []
+var _fires: Array[HearthFire] = []
+## The fires' crackle: one loop that follows the loudest fire.
+var _fire_sound: PositionalAmbience
+## Reduced motion: read when the room is built, then on every change.
+var _motion_reduced: bool = false
 var _cosmetic: RandomNumberGenerator
 var _t: float = 0.0
 var _flash: float = 0.0
@@ -178,6 +193,7 @@ func _ready() -> void:
 	_walk.configure(_tap_cfg)
 	_touch_ui = _touch_first()
 	Bus.input_scheme_changed.connect(_on_scheme_changed)
+	Bus.settings_changed.connect(_on_settings_changed)
 	if not _is_demo():
 		_record_last_run()
 	director = TavernDirector.new(db, profile, flags)
@@ -325,6 +341,7 @@ func _build_room() -> void:
 		_lights.append({"light": l, "base": float(spec["energy"]), "phase": _cosmetic.randf() * TAU,
 			"hz": _cosmetic.randf_range(_vec("fire_flicker_hz", Vector2(4, 8)).x, _vec("fire_flicker_hz", Vector2(4, 8)).y),
 			"door": spec["colour"] == "door"})
+	_build_fires()
 	var floor_body := StaticBody2D.new()
 	floor_body.collision_layer = PhysicsLayers.WORLD_SOLID
 	floor_body.collision_mask = 0
@@ -332,6 +349,64 @@ func _build_room() -> void:
 	_solid(floor_body, Rect2(-40, _floor_y, _room_w + 80, 60))
 	_solid(floor_body, Rect2(-40, -200, 48, _floor_y + 260))
 	_solid(floor_body, Rect2(_room_w - 8, -200, 48, _floor_y + 260))
+
+
+## The hearth and forge fires ([constant FIRES]), each tied to its light.
+## Knobs: balance.meta.tavern.fire.<preset>; reduced motion thins them.
+func _build_fires() -> void:
+	var fire_cfg: Dictionary = _cfg.get("fire", {}) if _cfg.get("fire") is Dictionary else {}
+	var reduced: bool = _reduced_motion()
+	_motion_reduced = reduced
+	for spec: Dictionary in FIRES:
+		var preset: String = spec["preset"]
+		var f := HearthFire.new()
+		f.setup(preset, fire_cfg.get(preset, {}) if fire_cfg.get(preset) is Dictionary else {}, reduced, _cosmetic)
+		f.position = spec["pos"]
+		# Over the wall (-10) and the floorboards (-9), behind props and people.
+		f.z_index = -8
+		add_child(f)
+		_fires.append(f)
+		var li: int = int(spec["light"])
+		if li < _lights.size():
+			var light: PointLight2D = _lights[li]["light"]
+			_lights[li]["fire"] = f
+			_lights[li]["home"] = light.position
+			_lights[li]["scale"] = light.texture_scale
+
+
+## Reduced motion: the settings' "reduce_motion" key when it exists, or the
+## system's reduce-animation preference.
+func _reduced_motion() -> bool:
+	return HearthFire.reduced_motion_from(profile.effective_settings() if profile != null else {})
+
+
+## Reduce motion toggled in Settings (the pause menu): the fires and the
+## lights calm down or wake up at once.
+func _on_settings_changed(key: StringName) -> void:
+	if key != &"reduce_motion":
+		return
+	_motion_reduced = _reduced_motion()
+	for f: HearthFire in _fires:
+		f.set_reduced_motion(_motion_reduced)
+
+
+## The fires' sound ([PositionalAmbience], balance.audio.ambience.fire): one
+## loop on the Ambience bus for both hearths and the forge, as loud as the
+## fire nearest the Newcomer, swelling a little with its crackle pops.
+func _build_fire_sound() -> void:
+	var amb: Dictionary = db.balance("audio").get("ambience", {}) if db.balance("audio").get("ambience") is Dictionary else {}
+	var cfg: Dictionary = amb.get("fire", {}) if amb.get("fire") is Dictionary else {}
+	var weights: Dictionary = cfg.get("weights_db", {}) if cfg.get("weights_db") is Dictionary else {}
+	_fire_sound = PositionalAmbience.new()
+	_fire_sound.name = "FireSound"
+	_fire_sound.configure(cfg, AudioDirector, _player)
+	add_child(_fire_sound)
+	for i: int in _fires.size():
+		var f: HearthFire = _fires[i]
+		var w: Variant = weights.get(str(FIRES[i]["preset"]), 0.0)
+		var idx: int = _fire_sound.add_source(f, float(w) if (w is float or w is int) else 0.0)
+		f.crackled.connect(_fire_sound.crackle.bind(idx))
+	_fire_sound.start(AmbienceBed.load_loop(str(cfg.get("stream", ""))), float(cfg.get("fade_in_s", 2.0)))
 
 
 ## The night road behind the wall (seen only through the window glass),
@@ -437,7 +512,8 @@ func _build_people() -> void:
 		var id: String = st["id"]
 		if not _is_patron(id):
 			continue
-		var p := PatronView.new()
+		# Tobin plays the tavern's tune on his lute (src/audio, PositionalMusic).
+		var p: PatronView = LutePlayer.new() if id == "tobin" else PatronView.new()
 		p.patron_id = id
 		p.position = Vector2(float(st["x"]), _floor_y - (4.0 if id == "ysolde" else 0.0))
 		p.bob_px = _num("bob_px", 1.5)
@@ -477,6 +553,10 @@ func _build_people() -> void:
 		(_player as PlayerBody).setup(RunData.new(), db, Rng.streams, {})
 	for p: Node in _patrons.values():
 		(p as PatronView).watch = _player
+	if _patrons.get("tobin") is LutePlayer:
+		(_patrons["tobin"] as LutePlayer).setup_music(db.balance("audio").get("lute", {}), AudioDirector, _player,
+			AudioDirector.cues.stream(&"music_tavern"), float(AudioDirector.cues.entry(&"music_tavern").get("volume_db", 0.0)))
+	_build_fire_sound()
 	_camera = Camera2D.new()
 	_camera.limit_left = 0
 	_camera.limit_right = int(_room_w)
@@ -600,10 +680,19 @@ func _physics_process(delta: float) -> void:
 
 
 func _flicker() -> void:
-	var pct: float = _num("fire_flicker_pct", 0.15)
+	var pct: float = _num("fire_flicker_pct", 0.15) * (0.4 if _motion_reduced else 1.0)
 	var ready_glow: float = 1.0 if director.door_open(fortune) else 0.0
 	for l: Dictionary in _lights:
 		var light: PointLight2D = l["light"]
+		if l.get("fire") is HearthFire:
+			# Fire lights follow their flame's smoothed level: they brighten,
+			# rise and sway with it instead of jittering.
+			var fire: HearthFire = l["fire"]
+			var lv: float = fire.level()
+			light.energy = maxf(0.0, float(l["base"]) * lv + _flash * 0.4)
+			light.position = (l["home"] as Vector2) + fire.light_offset()
+			light.texture_scale = float(l["scale"]) * (0.96 + 0.04 * lv)
+			continue
 		var ph: float = float(l["phase"])
 		var hz: float = float(l["hz"])
 		var wobble: float = sin(_t * hz + ph) * 0.6 + sin(_t * hz * 2.3 + ph * 1.7) * 0.4
@@ -613,6 +702,8 @@ func _flicker() -> void:
 		light.energy = maxf(0.0, base * (1.0 + pct * wobble) + _flash * 0.4)
 	var amb: Color = _ambient()
 	_modulate.color = amb.lerp(P.C6, _flash * 0.35)
+	for f: HearthFire in _fires:
+		f.tint = _modulate.color
 
 
 func _follow_camera() -> void:
@@ -1012,6 +1103,8 @@ func _descend() -> void:
 	_set_mode(Mode.DESCEND)
 	AudioDirector.play_sfx(&"cellar_door")
 	var dur: float = _num("descend_s", 1.2)
+	if _patrons.get("tobin") is LutePlayer:
+		(_patrons["tobin"] as LutePlayer).fade_music(dur)
 	var tw := create_tween()
 	tw.tween_property(_player, "position:x", _station_x("cellar"), dur * 0.4)
 	tw.parallel().tween_property(_fader, "color:a", 1.0, dur)
@@ -1041,6 +1134,7 @@ func _start_run() -> void:
 
 func _set_mode(m: Mode) -> void:
 	_mode = m
+	AudioDirector.duck(&"dialogue", m == Mode.TALK)
 	var locked: bool = m != Mode.WALK
 	if locked:
 		_end_walk()
@@ -1060,6 +1154,8 @@ func _refresh() -> void:
 	var rain: Array = _cfg.get("rain_intensity_by_hands", [1.0])
 	var minutes: Array = _cfg.get("clock_minutes_by_hands", [57])
 	_ambience.rain_intensity = 0.0 if dawn else float(rain[clampi(hands, 0, rain.size() - 1)])
+	# The rain heard through the windows eases with the rain seen on them.
+	AudioDirector.set_rain_intensity(_ambience.rain_intensity)
 	_ambience.clock_minutes = int(minutes[clampi(hands, 0, minutes.size() - 1)])
 	_ambience.dawn = dawn
 	_ambience.clock_running = dawn or hands >= db.balance_int("meta", "tavern.clock_starts_hands", 2)
@@ -1108,6 +1204,10 @@ func _on_idle_action(id: String) -> void:
 	match id:
 		"brenna":
 			AudioDirector.play_sfx(&"anvil_strike")
+			# A pump of the bellows: the forge roars with the strike.
+			for f: HearthFire in _fires:
+				if str(f.cfg.get("bed", "")) == "coals":
+					f.flare(0.6)
 			_sparks(Vector2(_station_x("brenna") - 14.0, _floor_y - 50.0))
 		"ysolde":
 			AudioDirector.play_sfx(&"dice_rattle")

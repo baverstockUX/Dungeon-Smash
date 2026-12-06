@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "_comment": "Music mix (AudioDirector, PositionalMusic). scene_music: a cue per scene id ({act} is the run's act), \"\" for silence (the scene plays its own music), \"keep\" to leave the music as it is. scene_music_by_kind: per scene id, a cue per map node kind that wins over scene_music (elite fights get their own track).",
+  "audio": {
+    "crossfade_s": 1.6,
+    "fade_out_s": 1.4,
+    "scene_music": {
+      "title": "music_title",
+      "tavern": "",
+      "run_map": "music_act{act}",
+      "combat_room": "music_act{act}",
+      "boss_room": "music_boss_act{act}",
+      "event": "music_act{act}",
+      "merchant": "music_act{act}",
+      "hearth": "music_act{act}",
+      "treasure": "music_act{act}",
+      "run_results": "keep",
+      "ending": "keep"
+    },
+    "scene_music_by_kind": {
+      "combat_room": {
+        "elite": "music_elite"
+      }
+    },
+    "duck": {
+      "dialogue_db": -5.0,
+      "attack_s": 0.25,
+      "release_s": 0.7
+    },
+    "lute": {
+      "cue": "music_tavern",
+      "fade_in_s": 2.5,
+      "near_px": 56,
+      "rolloff": 1.0,
+      "floor_db": -17.0,
+      "smoothing_s": 0.3,
+      "panning_strength": 1.0,
+      "makeup_db": 5.9,
+      "exit_fade_s": 0.25,
+      "beat_s": 0.3413,
+      "nod_every_s": [
+        10,
+        16
+      ]
+    },
+    "ambience": {
+      "_comment": "Rain and fire loops on the Ambience bus (assets/audio/sfx/README.md; mix notes in production/qa/evidence/audio/ambience.md). Levels in dB before the Ambience and Master volume settings, for the shipped loops (rain -20.4 LUFS, fire -22.7 LUFS after a peak limiter; fire levels are 2 dB up to compensate); the music sits at about -16 LUFS, so every bed stays well under it. rain.scenes: level and muffle (0 open air, 1 through the tavern windows) per scene id; an unlisted scene (the cellar) fades the rain out.",
+      "fade_s": 2.5,
+      "fade_out_s": 1.5,
+      "duck": {
+        "dialogue_db": -3.0
+      },
+      "rain": {
+        "stream": "res://assets/audio/sfx/rain_loop.ogg",
+        "scenes": {
+          "title": {
+            "db": -8.0,
+            "muffle": 0.0
+          },
+          "tavern": {
+            "db": -11.0,
+            "muffle": 1.0
+          }
+        },
+        "open_hz": 20000,
+        "muffled_hz": 700,
+        "muffle_slope_db": 12,
+        "muffle_resonance": 0.5,
+        "intensity_exponent": 0.5,
+        "intensity_smoothing_s": 1.0
+      },
+      "fire": {
+        "stream": "res://assets/audio/sfx/fire_loop.ogg",
+        "volume_db": -4.0,
+        "makeup_db": 6.0,
+        "near_px": 28,
+        "rolloff": 1.5,
+        "floor_db": -16.0,
+        "smoothing_s": 0.35,
+        "panning_strength": 0.6,
+        "pan_follow_s": 0.6,
+        "fade_in_s": 2.0,
+        "exit_fade_s": 0.25,
+        "crackle_boost_db": 1.5,
+        "crackle_decay_s": 0.25,
+        "weights_db": {
+          "hearth": 0.0,
+          "forge": -4.0
+        }
+      },
+      "campfire": {
+        "volume_db": -7.0,
+        "makeup_db": 6.0,
+        "panning_strength": 0.0,
+        "fade_in_s": 1.5,
+        "exit_fade_s": 0.25,
+        "crackle_boost_db": 1.5,
+        "crackle_decay_s": 0.25
+      }
+    }
+  }
+}

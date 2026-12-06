@@ -3,7 +3,8 @@ extends RefCounted
 ## Applies the accessibility settings that live in the UI layer
 ## (architecture module 21, save-and-settings.md Settings):
 ## text size (font sizes on the shared UI theme), HUD scale, the colour-blind
-## palette flag, and the shake and hit-stop multipliers other modules read.
+## palette, Reduce flashing and Reduce motion flags, and the shake and
+## hit-stop multipliers other modules read.
 ##
 ## The theme is injected, so this is testable without a scene tree. Shake and
 ## hit-stop are read on use by their owners (combat, camera) through the static
@@ -48,6 +49,29 @@ static func colourblind(settings: Dictionary) -> bool:
 ## True when "Reduce flashing" is on (flashes become outlines).
 static func reduce_flashing(settings: Dictionary) -> bool:
 	return bool(settings.get("reduce_flashing", false))
+
+
+## True when "Reduce motion" is on (the title rain thins and slows with no
+## splashes or gusts; fires flicker gently with no sparks, embers or heat
+## shimmer). Screen shake has its own slider.
+static func reduce_motion(settings: Dictionary) -> bool:
+	return bool(settings.get("reduce_motion", false))
+
+
+## The system's reduce-animation preference.
+## [code]DisplayServer.accessibility_should_reduce_animation()[/code] returns
+## an int (1 yes, 0 no, -1 unknown), and only 1 counts: unknown is not a
+## request to reduce. [param system] stands in for the query (tests); the
+## default -2 asks the DisplayServer.
+static func system_reduces_motion(system: int = -2) -> bool:
+	var v: int = system if system != -2 else DisplayServer.accessibility_should_reduce_animation()
+	return v == 1
+
+
+## Reduced motion in effect: the Reduce motion setting, or the system's
+## reduce-animation preference ([method system_reduces_motion]).
+static func motion_reduced(settings: Dictionary, system: int = -2) -> bool:
+	return reduce_motion(settings) or system_reduces_motion(system)
 
 
 ## Multiplier for every screen-shake amplitude, 0.0 to 1.0.

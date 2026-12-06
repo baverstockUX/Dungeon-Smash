@@ -39,11 +39,38 @@ func _ready() -> void:
 	else:
 		_show_options()
 	AudioDirector.play_sfx(&"fire_crackle")
+	Bus.settings_changed.connect(_on_settings_changed)
 	PauseMenu.attach(self)
 	NodeUiKit.schedule_shot(self)
 	var auto: String = str(NodeUiKit.user_args().get("auto", ""))
 	if OS.is_debug_build() and not auto.is_empty():
 		get_tree().create_timer(1.0).timeout.connect(_choose.bind(StringName(auto)))
+
+
+## The campfire's sound ([PositionalAmbience], balance.audio.ambience.campfire):
+## the fire loop at a comfortable close level, swelling a little with the
+## fire's crackle pops. No fire file yet: silence.
+func _build_fire_sound() -> void:
+	var audio: Dictionary = _db.balance("audio") if _db != null else {}
+	var amb: Dictionary = audio.get("ambience", {}) if audio.get("ambience") is Dictionary else {}
+	var cfg: Dictionary = amb.get("campfire", {}) if amb.get("campfire") is Dictionary else {}
+	var fire_cfg: Dictionary = amb.get("fire", {}) if amb.get("fire") is Dictionary else {}
+	var snd := PositionalAmbience.new()
+	snd.name = "FireSound"
+	snd.configure(cfg, AudioDirector, null)
+	_fire.add_child(snd)
+	var hf: HearthFire = _fire.fire()
+	if hf != null:
+		var i: int = snd.add_source(hf)
+		hf.crackled.connect(snd.crackle.bind(i))
+	var path: String = str(cfg.get("stream", fire_cfg.get("stream", "")))
+	snd.start(AmbienceBed.load_loop(path), float(cfg.get("fade_in_s", 1.5)))
+
+
+## Reduce motion toggled in Settings (the pause menu): the fire follows at once.
+func _on_settings_changed(key: StringName) -> void:
+	if key == &"reduce_motion" and _fire != null:
+		_fire.set_reduced_motion(HearthFire.reduced_motion_from(Profile.data.effective_settings()))
 
 
 func _build() -> void:
@@ -63,6 +90,7 @@ func _build() -> void:
 	_fire.size = Vector2(610, 176)
 	_fire.tapped.connect(_on_fire_tapped)
 	add_child(_fire)
+	_build_fire_sound()
 	var frame: PanelContainer = NodeUiKit.panel(NodeUiKit.outline_box(NodeUiKit.OAK))
 	frame.position = Vector2(14, 29)
 	frame.size = Vector2(612, 178)

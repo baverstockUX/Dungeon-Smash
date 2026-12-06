@@ -1,9 +1,10 @@
 class_name CampfireView
 extends Control
 ## The Hearth's campfire drawn in code: a cellar alcove, a ring of stones,
-## crossed logs, layered flames that lick and flicker, a breathing glow on
-## the floor and walls, rising sparks, a bedroll and a kettle on a tripod.
-## Palette colours only (the Hearthlight ramp); cosmetic randomness only.
+## a bedroll and a kettle on a tripod around the shared pixel-art fire
+## ([HearthFire], "campfire" preset: flame tongues, logs, sparks, embers,
+## smoke and crackle pops), with a glow on the floor and walls that breathes
+## with the fire's own level. Palette colours only; cosmetic randomness only.
 ##
 ## Usage:
 ## [codeblock]
@@ -33,6 +34,8 @@ var _t: float = 0.0
 var _flare: float = 0.0
 var _sparks: Array[Dictionary] = []
 var _rng: RandomNumberGenerator
+## The animated fire (flames, logs, sparks); the alcove is drawn around it.
+var _fire: HearthFire
 
 
 func _init() -> void:
@@ -40,11 +43,31 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_rng = Rng.streams.cosmetic() if Rng != null and Rng.streams != null else RandomNumberGenerator.new()
+	var settings: Dictionary = Profile.data.effective_settings() if Profile != null and Profile.data != null else {}
+	_fire = HearthFire.new()
+	_fire.setup("campfire", {}, HearthFire.reduced_motion_from(settings), _rng)
+	add_child(_fire)
+
+
+
+## The animated fire (null on the drawn fallback): its light level, its
+## crackle pops and the place its sound comes from.
+func fire() -> HearthFire:
+	return _fire
+
+
+## Reduce motion was toggled: the fire calms down or wakes up at once.
+func set_reduced_motion(on: bool) -> void:
+	if _fire != null:
+		_fire.set_reduced_motion(on)
 
 
 ## A brief roar and a burst of sparks.
 func flare() -> void:
 	_flare = 1.0
+	if _fire != null:
+		_fire.flare(1.0)
+		return
 	for i: int in SPARK_BURST:
 		_spawn_spark(true)
 
@@ -52,6 +75,11 @@ func flare() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	_flare = maxf(0.0, _flare - delta * 1.2)
+	if _fire != null:
+		# Sit the logs down inside the ring of stones.
+		_fire.position = (_fire_base() + Vector2(0, 9)).round()
+		queue_redraw()
+		return
 	if _sparks.size() < SPARK_MAX and _rng.randf() < delta * (6.0 + 20.0 * _flare):
 		_spawn_spark(false)
 	for s: Dictionary in _sparks:
@@ -102,6 +130,9 @@ func _draw() -> void:
 	var hr: Array[Color] = NodeUiKit.HEARTH
 	var base: Vector2 = _fire_base()
 	var flick: float = 0.5 + 0.25 * sin(_t * 7.3) + 0.15 * sin(_t * 13.1 + 1.7) + 0.1 * sin(_t * 2.1)
+	if _fire != null:
+		# The glow breathes with the flame itself.
+		flick = clampf((_fire.level() - 0.8) / 0.4, 0.0, 1.0)
 	var glow: float = 0.75 + 0.25 * flick + 0.35 * _flare
 	# Alcove: dark wall with stone courses, an arch, and the floor.
 	draw_rect(Rect2(0, 0, w, h), NodeUiKit.INK)
@@ -133,8 +164,9 @@ func _draw() -> void:
 		_draw_tripod(Vector2(base.x + 110.0, floor_y + 18.0))
 	draw_set_transform(base, 0.0, Vector2(FIRE_SCALE, FIRE_SCALE))
 	_draw_stones(Vector2.ZERO)
-	_draw_logs(Vector2.ZERO)
-	_draw_flames(Vector2.ZERO, flick)
+	if _fire == null:
+		_draw_logs(Vector2.ZERO)
+		_draw_flames(Vector2.ZERO, flick)
 	draw_set_transform(Vector2.ZERO)
 	for s: Dictionary in _sparks:
 		var a: float = clampf(float(s["life"]) / float(s["max"]), 0.0, 1.0)

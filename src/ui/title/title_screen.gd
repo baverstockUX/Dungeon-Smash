@@ -2,8 +2,9 @@ extends Control
 ## Composition root of the title screen (hud-and-menus.md rule 11). Reads
 ## Profile, RunState and GameData only.
 ##
-## The tavern at night (assets/art/backgrounds/title/far.png) with animated
-## rain and flickering window glow, the Last Orders logo in the empty sky with
+## The tavern at night (assets/art/backgrounds/title/far.png) with pixel-art
+## rain in three depths, splashes, eave drips, mist and rare distant
+## lightning ([RainLayer]) and flickering window glow, the Last Orders logo in the empty sky with
 ## a candle glow behind it, and an oak menu: New night (to the tavern; refused
 ## in debug builds while data has errors), Continue the night (only with a
 ## saved run; shows where it stopped), Settings, Quit (hidden on the web).
@@ -46,9 +47,11 @@ func _ready() -> void:
 	_ui = GameData.db.balance("ui") if GameData.db != null else {}
 	var title_cfg: Variant = _ui.get("title", {})
 	var cfg: Dictionary = title_cfg if title_cfg is Dictionary else {}
-	_rain.drops = int(cfg.get("rain_drops", 140))
-	_rain.speed = float(cfg.get("rain_speed_px_s", 260.0))
-	_rain.slant = float(cfg.get("rain_slant", 0.28))
+	var settings: Dictionary = Profile.data.effective_settings() if Profile.data != null else {}
+	_rain.configure(cfg, reduced_motion(settings), flashes_allowed(settings), Rng.streams.cosmetic() if Rng.streams != null else null)
+	_rain.sky_art = _art
+	_rain.lightning_struck.connect(_on_lightning)
+	Bus.settings_changed.connect(_on_settings_changed)
 	if ResourceLoader.exists(ART_PATH):
 		_art.texture = load(ART_PATH)
 	_build_glows()
@@ -107,6 +110,37 @@ func _build_glows() -> void:
 	_logo_glow.scale = Vector2(1.5, 0.5)
 	_logo_glow.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_logo_glow.material = add
+
+
+## Reduced motion: the Reduce motion setting, or the system's
+## reduce-animation preference.
+static func reduced_motion(settings: Dictionary) -> bool:
+	return AccessibilityApplier.motion_reduced(settings)
+
+
+## Reduce motion or Reduce flashing toggled in Settings: the rain follows
+## at once, behind the open settings screen.
+func _on_settings_changed(key: StringName) -> void:
+	if key != &"reduce_motion" and key != &"reduce_flashing":
+		return
+	var settings: Dictionary = Profile.data.effective_settings() if Profile.data != null else {}
+	# Each setter rebuilds the rain, so only a real change is passed on.
+	if _rain.reduced_motion != reduced_motion(settings):
+		_rain.reduced_motion = reduced_motion(settings)
+	if _rain.allow_flashes != flashes_allowed(settings):
+		_rain.allow_flashes = flashes_allowed(settings)
+
+
+## Lightning may flicker unless Reduce flashing (or a photosensitivity
+## setting) is on.
+static func flashes_allowed(settings: Dictionary) -> bool:
+	return not (AccessibilityApplier.reduce_flashing(settings) or bool(settings.get("photosensitivity", false)))
+
+
+## Distant thunder a moment after the flicker, as far-off storms sound.
+func _on_lightning() -> void:
+	var delay_s: float = Rng.streams.cosmetic().randf_range(1.2, 2.6) if Rng.streams != null else 1.8
+	get_tree().create_timer(delay_s).timeout.connect(func() -> void: AudioDirector.play_sfx(&"thunder"))
 
 
 ## A soft round light texture (runtime lights may be soft: art bible 4.6 rule 5).

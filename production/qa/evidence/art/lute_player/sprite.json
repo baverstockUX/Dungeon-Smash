@@ -1,0 +1,84 @@
+{
+  "cell": [
+    96,
+    80
+  ],
+  "anchor": [
+    48,
+    79
+  ],
+  "anims": {
+    "idle_play": {
+      "file": "patron_lute-player_idle-play_strip08.png",
+      "frames": 8,
+      "fps": 6.67,
+      "loop": true,
+      "frame_ms": [
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150
+      ]
+    },
+    "nod": {
+      "file": "patron_lute-player_nod_strip04.png",
+      "frames": 4,
+      "fps": 8.33,
+      "loop": false,
+      "frame_ms": [
+        120,
+        120,
+        120,
+        120
+      ]
+    },
+    "pause": {
+      "file": "patron_lute-player_pause_strip04.png",
+      "frames": 4,
+      "fps": 2.7,
+      "loop": true,
+      "frame_ms": [
+        120,
+        300,
+        900,
+        160
+      ]
+    },
+    "idle": {
+      "file": "patron_lute-player_idle-play_strip08.png",
+      "frames": 8,
+      "fps": 6.67,
+      "loop": true,
+      "frame_ms": [
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150,
+        150
+      ]
+    },
+    "flourish": {
+      "file": "patron_lute-player_flourish_strip08.png",
+      "frames": 8,
+      "fps": 6.15,
+      "loop": false,
+      "frame_ms": [
+        120,
+        80,
+        80,
+        240,
+        160,
+        360,
+        140,
+        120
+      ]
+    }
+  }
+}

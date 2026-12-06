@@ -316,6 +316,11 @@
         4.0,
         8.0
       ],
+      "fire": {
+        "_comment": "HearthFire knobs per preset (hearth_fire.gd PRESETS lists every key). Rates per second, sizes in px, flicker [rate Hz, depth, smoothing s].",
+        "hearth": {"flame": [26, 27], "spark_rate": 6.0, "ember_rate": 2.5, "smoke_rate": 2.6, "pop_s": [1.2, 3.8], "flicker": [2.4, 0.2, 0.09], "reduced_scale": 0.35},
+        "forge": {"flame": [16, 14], "spark_rate": 4.0, "ember_rate": 1.2, "smoke_rate": 1.2, "pop_s": [1.6, 4.5], "flicker": [3.2, 0.24, 0.07], "reduced_scale": 0.35}
+      },
       "rain_streaks_per_window": 14,
       "rain_speed": 260,
       "rain_intensity_by_hands": [

@@ -1,29 +1,27 @@
 # Art manifest: characters (A1)
 
-Producer A1, round 2, 2026-12-06. Game files under `assets/art/sprites/<id>/` (one horizontal strip per animation plus `sprite.json`, read by `SpriteLibrary`). Evidence per animation under `production/qa/evidence/art/<id>_<anim>/`: `raw.jpg` (the generator preview the strip came from), the processed strip, `preview_4x.png` on Umbra N3 #2E2536, `contact.png` (frames side by side, 4x, Dusk baseline guide drawn outside the sprite), `anim_4x.gif` at the `frame_ms` timings. Per entity `production/qa/evidence/art/<id>/contact_all.png` (every animation) and `model_sheet_raw.jpg`. Line-up `production/qa/evidence/art/lineup_act1_{1x,4x}.png` and over the Act 1 far and mid layers `lineup_act1_on_bg_{1x,3x}.png`. Automated checks `production/qa/evidence/art/check_characters_round2.md`: 0 off-palette pixels, 0 semi-transparent pixels, every canvas equals cell x frames.
+Producer A1, round 3, 2026-12-06. Game files under `assets/art/sprites/<id>/` (one horizontal strip per animation plus `sprite.json`, read by `SpriteLibrary`). **Ids, file names, cells, anchors, frame counts and timings are unchanged from round 2** (sprite.json rewritten with the same values). Evidence per animation under `production/qa/evidence/art/<id>_<anim>/`: `raw.jpg`, the strip, `preview_4x.png` on Umbra N3, `contact.png` (4x, Dusk baseline guide outside the sprite), `anim_4x.gif` at the `frame_ms` timings. Per entity `production/qa/evidence/art/<id>/contact_all.png` and `model_sheet_raw.jpg`. Line-ups `lineup_act1_{1x,4x}.png` and over the Act 1 far and mid layers `lineup_act1_on_bg_{1x,3x}.png`. Checks `production/qa/evidence/art/check_characters_round3.md`: 0 off-palette, 0 semi-transparent pixels, every canvas equals cell x frames, plus heights, onion-skin spreads and rim share.
 
 ## Generation record
 
-- Flow `Ay2WVHoMn4j9cDIiTjGq`, model gpt-image-2.5-sunburst, `generations_count` 1 every time. **Round 2: 29 generations of the 60 allowed** (Newcomer 10 including 2 idle tests, enemy model rows 6, enemy action rows 13). No retries, no failures. Full log with node, session and reference ids: `assets/art/_wip/a1_r2/gens_r2.log`.
-- Newcomer: R2-1 is an edit of the round 1 model sheet (node `nwl1gUblFd8KxpDlODcO`); R2-3 (node `auN35qofoae8Mn6O5LdI`) became the pinned reference, passed as `connect_from` to R2-4 to R2-10. Enemies: each model row (sheet a, text to image) is the `connect_from` reference for that enemy's action rows.
-- Prompt = "Change: <row below>" + "Preserve: identity, outfit, colours, proportions, pixel style, background" + the chunky block (`assets/art/_wip/prompts/r2/chunky_block.txt`; the enemies use `flat_block.txt`) + the subject block (`prompts/r2/<id>_subject.txt`) + `style_tail.txt` (style, magenta background, negatives). No names of games, studios or artists.
-- Root cause of round 1's mottle: the generator drew at high detail and the downscale averaged it into speckle. Round 2 asks for chunky, low-resolution pixel art with few flat shapes and three tones per material, so the source already sits near the target resolution.
+- **Round 3: 3 generations of the 40 allowed**, all for the Cellar Archer (flow `Ay2WVHoMn4j9cDIiTjGq`, gpt-image-2.5-sunburst, `generations_count` 1): R3-1 model sheet (text to image, node `yOo2vZz299gxPcKnpOl7`), R3-2 tell and attack and R3-3 hurt and death (edits with `connect_from` R3-1). Log: `assets/art/_wip/a1_r3/gens_r3.log`. Every other entity reuses its round 2 generations (ids in the tables). No retries, no failures. No names of games, studios or artists in any prompt.
 
-## Pipeline (reproducible)
+## Pipeline (reproducible): `assets/art/_wip/a1_r3/build_r3.py <id>` then `evidence_r3.py` and `manifest_r3.py`
 
-`tools/asset-pipeline/matpix.py` (new, material-aware): median filter at source resolution; CIELAB classification of every pixel into the entity's materials (`assets/art/_wip/a1_r2/<id>.json`: reference colours and a palette ramp per material); per-block majority vote (Ink and emissive win ties); tones from each material's median lightness, majority-smoothed, top light; 2 px minimum clusters; selective interior outline; Ink outer outline (drawn outside thin materials such as blades and bows); flat-run rim light in the bible's rim colour; island removal; optional head lock (a hand-drawn model head pasted on every upright Newcomer frame). Scale per sheet from a reference frame's height or from the median area of the torso material. `sprite_strip.py` now attaches detached fragments (orbs, sparks) to the nearest figure in x and y, and matpix keeps row membership from the row's first figure (an orb between rows no longer merges the rows). `pixelize.py` is unchanged.
-
-`assets/art/_wip/a1_r2/build.py <id>` runs matpix on every sheet in `specs.py`, cuts the animations, applies the effects (Candle flash frame, F3 glint star, crescent smear, streak, orb), writes the strips, `sprite.json` and the evidence. `evidence_r2.py` writes the checks, line-up and contact sheets; `manifest_r2.py` writes this file.
+1. `tools/asset-pipeline/matpix.py` runs on the round 2 raws with the round 2 sheet settings (`a1_r2/specs.py`), but with **marker ramps**: each material renders in unique intermediate colours, and the source's selective interior lines in a marker of their own (new optional `lock_colours` key; the CLI is unchanged). The material map is therefore exact.
+2. `tools/asset-pipeline/volshade.py` (new) re-shades each material as a **top-lit volume**: a vertical run term (lit top, mid, shadow at the bottom of each run, smoothed across columns so no stair bands follow the outline) plus a Lambert term on a smoothed height field; quantised to the material's ramp from `a1_r3/cfg/<id>.json` (3 tones plus a highlight), clusters of 1 px merged, source lines kept, optional selective lines between materials, a fresh 1 px Ink outline, then the **rim**: 1 px (boss 2 px) inside the outline on up- and side-facing edges of the upper figure, in the act's rim colour, lone rim pixels dropped. CLI: `volshade.py shade CONFIG IN OUT --frames N`.
+3. Per-entity hand fixes in code (`a1_r3/hooks.py`, `a1_r3/archer.py`): see each entity. Every idle is volume-locked: frames shifted so the torso centroid matches frame 0 (spreads in the check file).
+4. Round 2 effects re-applied on final colours: Candle flash on windup frames 1 and 2 for every enemy (bible 4.3 asks for 2 frames), F3 glint frame, smears, orb.
 
 ## Scoring key
 
-Own honest scores against Appendix A, criteria in order: P palette, S silhouette, T scale/technical, O outline, C cleanliness, L light/form, V value, St set consistency, A animation, Or originality. None reaches the 8.0 ship bar by my own reading except the Newcomer's palette and silhouette lines; the critics decide.
+Own honest scores against Appendix A, criteria in order: P palette, S silhouette, T scale/technical, O outline, C cleanliness, L light/form, V value, St set consistency, A animation, Or originality. By my reading only the Newcomer clears 8.0; the Brute is closest of the enemies. The critics decide.
 
-## newcomer (The Newcomer (player, about 46 px))
+## newcomer (The Newcomer (player, 46 px))
 
-Score **7.8** (P8.5 S8 T8 O7.5 C7.5 L7.5 V8 St8 A7.5 Or8).
+Score **8.1** (P8.5 S8 T9 O8 C8 L7.5 V8 St8 A8 Or8).
 
-Cell 128 x 80, anchor [64, 79] (feet, bottom centre). Config `assets/art/_wip/a1_r2/newcomer.json`.
+Cell 128 x 80, anchor [64, 79] (feet, bottom centre). Shading config `assets/art/_wip/a1_r3/cfg/newcomer.json`.
 
 | Animation | File | Frames | fps | frame_ms | Loop | Generation | Prompt (Change part) |
 |:-|:-|:-|:-|:-|:-|:-|:-|
@@ -43,13 +41,13 @@ Cell 128 x 80, anchor [64, 79] (feet, bottom centre). Config `assets/art/_wip/a1
 | hurt | `char_newcomer_hurt_strip03.png` | 3 | 12.0 | [50, 100, 100] | False | `t21eeoRQftD3zi3jfyiX` (R2-10) | row of 2 hurt (struck, stagger) and 8 death (buckle, kneel, topple, lie still) |
 | death | `char_newcomer_death_strip10.png` | 10 | 7.69 | [100, 100, 100, 100, 100, 100, 100, 100, 100, 400] | False | `t21eeoRQftD3zi3jfyiX` (R2-10) | row of 2 hurt (struck, stagger) and 8 death (buckle, kneel, topple, lie still) |
 
-Fixed since round 1: frame counts now meet art bible 5.5 (idle 6, run 8, roll 6, attack 3 5, heavy 8, hurt 3 with a Candle flash frame, death 10); the scarf is Honey W5 with Tan shadow and Straw tips (no Gold); one hand-drawn model head (`newcomer_head_hand.png`, Dusk hair, Straw rim) is pasted on every upright frame, so hair colour and head size no longer drift; mottle gone (median filter, per-material ramps, 2 px clusters). New: land, double_jump, air_dash. Weak: the run is a 4-pose cycle drawn twice (frames 4 to 7 near copies of 0 to 3); death holds two frames; the attack stances are 41 to 43 px against 46 idle; tumbling frames (roll, hurt, death) keep their own head, 2 to 3 px larger than the model head.
+Round 2 pixels kept (it passed at 8.0). Change: the Straw W6 rim now runs inside the outline on the head, the back of the hair, the shoulders and the outer arm in every upright frame (art bible 4.6 rule 3), not only on top of the hair (rim share in idle frame 0: 7.5 % of pixels). Nothing else was touched. Still weak, as the critic noted: few Damp C4 lights on the tunic, the idle scarf and rear arm share Honey values, Heavy frame 3 hides the head.
 
 ## cellar_grunt (Cellar Grunt (40 px))
 
-Score **7.2** (P8 S7.5 T7.5 O7 C7.5 L7 V7.5 St7.5 A6.5 Or7).
+Score **7.6** (P8 S8 T8 O8 C7.5 L7.5 V7.5 St7.5 A7.5 Or7).
 
-Cell 96 x 80, anchor [48, 79] (feet, bottom centre). Config `assets/art/_wip/a1_r2/cellar_grunt.json`.
+Cell 96 x 80, anchor [48, 79] (feet, bottom centre). Shading config `assets/art/_wip/a1_r3/cfg/cellar_grunt.json`.
 
 | Animation | File | Frames | fps | frame_ms | Loop | Generation | Prompt (Change part) |
 |:-|:-|:-|:-|:-|:-|:-|:-|
@@ -60,30 +58,30 @@ Cell 96 x 80, anchor [48, 79] (feet, bottom centre). Config `assets/art/_wip/a1_
 | hurt | `enemy_cellar-grunt_hurt_strip02.png` | 2 | 12.5 | [80, 80] | False | `3I7hSRgcZ988E9YfbFRH` (R2-18) | row of 2 hurt frames (recoil, stagger), then 7 death frames (collapse to lying still) |
 | death | `enemy_cellar-grunt_death_strip07.png` | 7 | 7.95 | [80, 80, 80, 80, 80, 80, 400] | False | `3I7hSRgcZ988E9YfbFRH` (R2-18) | row of 2 hurt frames (recoil, stagger), then 7 death frames (collapse to lying still) |
 
-Single club-carrying silhouette, Mould M3 to M5 skin with Bone rim on top. Tell: Candle flash, wind-up, club overhead, then the F3 glint frame held 300 ms (the generated sparkle plus a 2 px F3 star at the club's top). Attack frame 1 carries a tapered Candle and Bone crescent. Weak: the club-back tell pose is low and wide, so the flash frame reads as a crouch; the head is small for 40 px; idle breathing is subtle (four near frames).
+Re-shaded as one top-lit volume per material: M5 on the head, hump and top of the belly, M4 mid, M3 under the belly, an M6 highlight cluster on the crown; the club is a clean W2 to W4 ramp with a W5 highlight. Bone N7 rim on head, hump and the top of the club. Club scaled 1.4 times about the hand (about 1.5 heads, Section 3). Candle flash now on windup frames 1 and 2 (bible 4.3), then the F3 glint frame. Eye 2 px. Weak: the arm over the belly is no longer drawn (the source mottle carried it; the new volume shading does not), so the body reads as one smooth pear; the enlarged club makes the bounding box 40 to 44 px in idle and walk (body still 40).
 
 ## cellar_archer (Cellar Archer (44 px))
 
-Score **6.8** (P8 S6.5 T7 O7 C7 L6.5 V7 St7 A6.5 Or7).
+Score **7.5** (P8 S8 T8 O7.5 C7 L7.5 V7.5 St7.5 A7 Or7.5).
 
-Cell 96 x 80, anchor [48, 79] (feet, bottom centre). Config `assets/art/_wip/a1_r2/cellar_archer.json`.
+Cell 96 x 80, anchor [48, 79] (feet, bottom centre). Shading config `assets/art/_wip/a1_r3/cfg/cellar_archer.json`.
 
 | Animation | File | Frames | fps | frame_ms | Loop | Generation | Prompt (Change part) |
 |:-|:-|:-|:-|:-|:-|:-|:-|
-| idle | `enemy_cellar-archer_idle_strip04.png` | 4 | 6.67 | [150, 150, 150, 150] | True | `80LnyCB24fxefubPxvPG` (R2-12) | row of 4 idle breathing frames, then 6-frame walk cycle |
-| move | `enemy_cellar-archer_move_strip06.png` | 6 | 10.0 | [100, 100, 100, 100, 100, 100] | True | `80LnyCB24fxefubPxvPG` (R2-12) | row of 4 idle breathing frames, then 6-frame walk cycle |
-| windup | `enemy_cellar-archer_windup_strip04.png` | 4 | 7.14 | [60, 100, 100, 300] | False | `2llPWHYN8toeu9gMQOh4` (R2-19) | row of 3 tell frames (wind-up, the third with a small red glint on the weapon), then 4 attack frames (strike with a flat cream crescent smear, impact, recovery x2) |
-| attack | `enemy_cellar-archer_attack_strip04.png` | 4 | 13.33 | [70, 70, 80, 80] | False | `2llPWHYN8toeu9gMQOh4` (R2-19) | row of 3 tell frames (wind-up, the third with a small red glint on the weapon), then 4 attack frames (strike with a flat cream crescent smear, impact, recovery x2) |
-| hurt | `enemy_cellar-archer_hurt_strip02.png` | 2 | 12.5 | [80, 80] | False | `EY1aZVqYgzCboFJKgft2` (R2-20) | row of 2 hurt frames (recoil, stagger), then 7 death frames (collapse to lying still) |
-| death | `enemy_cellar-archer_death_strip07.png` | 7 | 7.95 | [80, 80, 80, 80, 80, 80, 400] | False | `EY1aZVqYgzCboFJKgft2` (R2-20) | row of 2 hurt frames (recoil, stagger), then 7 death frames (collapse to lying still) |
+| idle | `enemy_cellar-archer_idle_strip04.png` | 4 | 6.67 | [150, 150, 150, 150] | True | `lU2PtQe0YjomPK4LKpCT` (R3-1) | t2i: hunched hooded poacher, mouldy cape, quiver, tall bow; row of 4 idle, row of 6 walk |
+| move | `enemy_cellar-archer_move_strip06.png` | 6 | 10.0 | [100, 100, 100, 100, 100, 100] | True | `lU2PtQe0YjomPK4LKpCT` (R3-1) | t2i: hunched hooded poacher, mouldy cape, quiver, tall bow; row of 4 idle, row of 6 walk |
+| windup | `enemy_cellar-archer_windup_strip04.png` | 4 | 7.14 | [60, 100, 100, 300] | False | `HkmwFBa3EWi49XQUPVwc` (R3-2) | Change: 3 tell frames (reach to quiver, nock and half draw, full draw with red glint on the tip), 4 attack frames (release, follow-through, lower, idle) |
+| attack | `enemy_cellar-archer_attack_strip04.png` | 4 | 13.33 | [70, 70, 80, 80] | False | `HkmwFBa3EWi49XQUPVwc` (R3-2) | Change: 3 tell frames (reach to quiver, nock and half draw, full draw with red glint on the tip), 4 attack frames (release, follow-through, lower, idle) |
+| hurt | `enemy_cellar-archer_hurt_strip02.png` | 2 | 12.5 | [80, 80] | False | `Jgr71vfEUMvrh7auLV7H` (R3-3) | Change: 2 hurt frames (struck, stagger), 7 death frames (buckle, drop bow, fall forward, lie still) |
+| death | `enemy_cellar-archer_death_strip07.png` | 7 | 7.95 | [80, 80, 80, 80, 80, 80, 400] | False | `Jgr71vfEUMvrh7auLV7H` (R3-3) | Change: 2 hurt frames (struck, stagger), 7 death frames (buckle, drop bow, fall forward, lie still) |
 
-Slender leather-clad archer with a Honey and Tan bow on the front side; the bow is present in every frame (round 1 lost it). Distinct from the caster in silhouette (thin, vertical bow line) and colour (brown and grey, against the green hooded caster). Weak: the body is only 19 to 23 px wide, so the face and quiver are 2 to 3 px details; the drawn bowstring is lost in processing (a thin pale line in the source), and the tell glint sits on the bow tip rather than an arrowhead; attack frames 3 and 4 bend the bow into short pieces.
+New model (R3-1 to R3-3): a hunched, forward-leaning poacher in a deep Mould-ramp hood and ragged cape with M5 and M6 mould stains, W-ramp leather jerkin and quiver with Bone fletchings, Soot to Dusk legs, Ash face, 2 px F3 eye. Standing height 45 px with the bow (44 at the hood), was 40; Ink share is far lower (cloth and leather masses instead of limbs). The generated bow is removed and one code-drawn bow (43 px, the same parabola every frame) is placed at the grip: rest bend 3 px, half draw 4, full draw 5 with the string pulled 11 px to the cheek, a nocked arrow with an F3 head on tell frames 2 to 4 and a Candle glint on frame 4; the release frame has a Candle and Straw streak. Weak: the hurt frames had no bow in the source, so the bow is placed at the leading hand; flash frames show small gaps between bow and body; death keeps the generated (cleaned) bow lying on the ground.
 
 ## mould_caster (Mould Caster (46 px))
 
-Score **7.0** (P8 S7.5 T7 O7 C7 L6.5 V6.5 St7.5 A6.5 Or7.5).
+Score **7.6** (P8 S8 T8 O7.5 C7.5 L7.5 V7.5 St7.5 A7.5 Or8).
 
-Cell 96 x 80, anchor [48, 79] (feet, bottom centre). Config `assets/art/_wip/a1_r2/mould_caster.json`.
+Cell 96 x 80, anchor [48, 79] (feet, bottom centre). Shading config `assets/art/_wip/a1_r3/cfg/mould_caster.json`.
 
 | Animation | File | Frames | fps | frame_ms | Loop | Generation | Prompt (Change part) |
 |:-|:-|:-|:-|:-|:-|:-|:-|
@@ -94,13 +92,13 @@ Cell 96 x 80, anchor [48, 79] (feet, bottom centre). Config `assets/art/_wip/a1_
 | hurt | `enemy_mould-caster_hurt_strip02.png` | 2 | 12.5 | [80, 80] | False | `6YFaA7H5zzkIgcJrCfXI` (R2-22) | row of 2 hurt frames (recoil, stagger), then 7 death frames (collapse to lying still) |
 | death | `enemy_mould-caster_death_strip07.png` | 7 | 7.95 | [80, 80, 80, 80, 80, 80, 400] | False | `6YFaA7H5zzkIgcJrCfXI` (R2-22) | row of 2 hurt frames (recoil, stagger), then 7 death frames (collapse to lying still) |
 
-Hooded robe with glowing Mould sacs (emissive M4 to M6); arms raised for the tell, the glint is a 3 px F3 star on the top sac. Attack frame 2 throws a Mould orb with an F3 rim. The hurt recoil is scaled on its own (it was drawn larger). Weak: the robe is dark M1 to M3 and close in value to the Act 1 walls; the eye is a 3 x 4 F3 patch, larger than the bible's 1 to 2 px eye; walk cycle bobs little.
+Robe re-shaded M2 to M4 from the top (lit hood and shoulders at M4, hem in M2), Bone rim on the hood and shoulders; spore sacs stay emissive (M4 to M6) and get an M2 selective line where they meet the robe, so they no longer melt into the hood. Eye cut from 3 x 5 to a 2 px glint under the hood. Hurt: frame 1 leans back 4 px, frame 2 3 px (knock-back). Weak: the robe folds are broad and the sacs still dominate the upper silhouette.
 
-## rat_swarm (Rat Swarm (a pack of 3, about 22 px))
+## rat_swarm (Rat Swarm (a pack of 3, 22 px))
 
-Score **6.3** (P8 S6 T6.5 O6.5 C6 L6 V6.5 St7 A6 Or6.5).
+Score **7.3** (P8 S7.5 T7.5 O7 C7 L7 V7 St7.5 A7 Or7.5).
 
-Cell 128 x 48, anchor [64, 47] (feet, bottom centre). Config `assets/art/_wip/a1_r2/rat_swarm.json`.
+Cell 128 x 48, anchor [64, 47] (feet, bottom centre). Shading config `assets/art/_wip/a1_r3/cfg/rat_swarm.json`.
 
 | Animation | File | Frames | fps | frame_ms | Loop | Generation | Prompt (Change part) |
 |:-|:-|:-|:-|:-|:-|:-|:-|
@@ -111,13 +109,13 @@ Cell 128 x 48, anchor [64, 47] (feet, bottom centre). Config `assets/art/_wip/a1
 | hurt | `enemy_rat_hurt_strip02.png` | 2 | 12.5 | [80, 80] | False | `TJSjqhxXgTeaoE2Jp0VI` (R2-24) | row of 2 hurt frames (recoil, stagger), then 7 death frames (collapse to lying still) |
 | death | `enemy_rat_death_strip07.png` | 7 | 7.95 | [80, 80, 80, 80, 80, 80, 400] | False | `TJSjqhxXgTeaoE2Jp0VI` (R2-24) | row of 2 hurt frames (recoil, stagger), then 7 death frames (collapse to lying still) |
 
-Now a pack of three overlapping rats as one sprite (round 1: one rat). Cell changed to 128 x 48, anchor [64, 47] (was 64 x 32); sprite.json updated. Idle and walk rows are scaled separately (the walk row was drawn smaller). Weak: at 22 px the three bodies merge into one brown mass with three heads, tails and F3 eyes; the eyes are 2 to 3 px blobs; the tell reads mostly through the flash and the snout glint.
+The front rat (lowest, right-most body) keeps warm W fur and is the lightest; the rats behind are recoloured to mould-matted fur one step darker on the M ramp (M1 to M4), with an M1 selective line where the front rat's back crosses them (Act 1 tie and separation in one). F3 only on eyes: red pixels away from a snout are removed and each eye is 2 px. Bone rim along the backs. Death: from frame 3 the pack splits, the front rat sliding forward and the rear rats back, each with its own outline. Weak: the front/rear split is a geometric estimate (half ellipse), so the boundary is not always where a hand would put it; the rear rats are dark against the Act 1 floor.
 
 ## barrel_brute (Barrel Brute, Act 1 elite (72 px))
 
-Score **7.4** (P8 S8 T7.5 O7 C7.5 L7.5 V7.5 St7.5 A6.5 Or7.5).
+Score **7.8** (P8 S9 T8 O8 C7.5 L8 V8 St7.5 A7.5 Or8).
 
-Cell 160 x 112, anchor [80, 111] (feet, bottom centre). Config `assets/art/_wip/a1_r2/barrel_brute.json`.
+Cell 160 x 112, anchor [80, 111] (feet, bottom centre). Shading config `assets/art/_wip/a1_r3/cfg/barrel_brute.json`.
 
 | Animation | File | Frames | fps | frame_ms | Loop | Generation | Prompt (Change part) |
 |:-|:-|:-|:-|:-|:-|:-|:-|
@@ -128,13 +126,13 @@ Cell 160 x 112, anchor [80, 111] (feet, bottom centre). Config `assets/art/_wip/
 | hurt | `enemy_barrel-brute_hurt_strip02.png` | 2 | 12.5 | [80, 80] | False | `lsuntVMzvNOTnRC3fvUP` (R2-26) | row of 2 hurt frames (recoil, stagger), then 7 death frames (collapse to lying still) |
 | death | `enemy_barrel-brute_death_strip07.png` | 7 | 7.95 | [80, 80, 80, 80, 80, 80, 400] | False | `lsuntVMzvNOTnRC3fvUP` (R2-26) | row of 2 hurt frames (recoil, stagger), then 7 death frames (collapse to lying still) |
 
-Mould-skinned brute wearing a hooped barrel, Gold F7A13B elite rim on the barrel top. Tell: Candle flash, fists raised, then a 3 px F3 star on the top fist held 300 ms (the generated red sparkle also stays on the chest). Death sheds staves and a hoop. Weak: no smear on the slam; hurt frame 1 and the first death frames are drawn a little smaller than the idle (scale set from the hurt frame); the barrel's grain is two flat tones.
+Skin re-shaded M3 to M5 with an M6 highlight from the top; barrel and hoops lit as one cylinder (W1 to W4); a W1 selective line where the near arm crosses the barrel. Gold F5 elite rim on the barrel top, head and down the outer arm. Idle held at 72 to 73 px (was 72 to 76). Slam: attack frame 1 carries a tapered Candle and Bone crescent from overhead to the ground in front, frame 2 a dust burst (Bone and Pewter puffs) at contact. Eye 2 px; stray F3 marks removed. Weak: the barrel's stave grain is gone (smooth wood); the windup's raised fists read a little like extra heads.
 
 ## cellar_warden (The Cellar Warden, Act 1 boss (144 px))
 
-Score **7.3** (P8 S8 T7.5 O7 C7 L7 V7.5 St7.5 A7 Or7.5).
+Score **7.5** (P8 S8 T8 O7.5 C7.5 L7.5 V8 St7 A7.5 Or8).
 
-Cell 320 x 224, anchor [160, 223] (feet, bottom centre). Config `assets/art/_wip/a1_r2/cellar_warden.json`.
+Cell 320 x 224, anchor [160, 223] (feet, bottom centre). Shading config `assets/art/_wip/a1_r3/cfg/cellar_warden.json`.
 
 | Animation | File | Frames | fps | frame_ms | Loop | Generation | Prompt (Change part) |
 |:-|:-|:-|:-|:-|:-|:-|:-|
@@ -145,13 +143,13 @@ Cell 320 x 224, anchor [160, 223] (feet, bottom centre). Config `assets/art/_wip
 | hurt | `boss_cellar-warden_hurt_strip02.png` | 2 | 12.5 | [80, 80] | False | `3RqKVyh9t4bufQcEXVGq` (R2-28) | two rows of 4: 6-frame heavy walk, 2 hurt frames |
 | death | `boss_cellar-warden_death_strip08.png` | 8 | 7.55 | [80, 80, 80, 80, 80, 80, 80, 500] | False | `qVJrocHoLjUSsh7bkS9R` (R2-29) | two rows of 4: 8-frame death (stagger, kneel, fall, lie still, keys dropped) |
 
-Gaoler in a mouldy coat with a ring of keys; the keys stay in the front hand in every frame (round 1 swapped hands). Idle 8 at 120 ms; boss rim is 2 px M6. Tell (special attack): Candle flash, swing back, overhead, then a 4 px F3 star on the keys held 300 ms, 620 ms in total (bible: 500 ms or more). Slam frame 1 carries a large tapered crescent. Weak: one special move only (the bible asks a tell per special: more specials need more rows); coat folds are broad flat shapes, a little plain at 144 px; the death's final frames keep the bent key ring as a small grey tangle.
+Material map majority-smoothed and specks merged before shading, so the forms are clean stepped shapes, not posterised blobs. Coat re-shaded Soot N2 (hem), Umbra N3, Ash N5 lit planes and a Pewter N6 highlight on the shoulders, so it no longer sits at the stone's Dusk value; moss only in deliberate patches on the lit upper cloak. 2 px M6 act-colour rim on head and shoulders. Walk frames scaled to the idle's height (146 to 148 px, were 161 to 164; the key ring scales with them); idle breathing held to 143 to 144 px (was 143 to 152). Weak: the coat folds are now broad and plain; the leather coat keeps some irregular tone bands; the eyes are small for a boss.
 
 ## Notes for code
 
-- Anchor = feet at bottom centre of every cell; `SpriteLibrary.offset()` handles it. Art faces right.
-- `SpriteLibrary` reads only `fps` (frames / total time) and ignores `frame_ms`, so uneven timings play evenly: the tell's 300 ms glint frame plays at the average rate. To honour the bible's timings, set per-frame durations from `frame_ms` (SpriteFrames `add_frame(anim, tex, duration)` with duration = frame_ms / average).
-- The Candle flash frames (hurt frame 1, windup frame 1) and the F3 tell glint (last windup frame) are now baked into the strips. A runtime hit flash on top is optional.
-- Non-looping animations hold their last frame; the windup's last frame is the glint, hold it for the rest of the tell.
-- Rat swarm cell changed from 64 x 32 to 128 x 48 (anchor [64, 47]); hurtboxes sized from the old cell need widening. All other cells and anchors are unchanged. File names gained frame counts (for example `enemy_cellar-grunt_idle_strip04.png`); code reads them from sprite.json.
-- Extra Newcomer animations `land`, `double_jump`, `air_dash` are available; unused names are harmless.
+- Anchor = feet at bottom centre of every cell; art faces right. No cell, anchor or file name changed in round 3.
+- `SpriteLibrary` reads only `fps` and ignores `frame_ms`; per-frame durations need `frame_ms` (SpriteFrames `add_frame(anim, tex, duration)` with duration = frame_ms / average).
+- Every enemy's windup now flashes Candle on frames 1 and 2 (was frame 1 only); frame 4 is the F3 glint, hold it for the rest of the tell.
+- Cellar Archer: the bow's grip sits 22 px above the feet; the arrow should spawn at about (anchor x + 21, anchor y - 22) on attack frame 1, where the streak starts. The body is wider (hood and cape, about 32 px) than round 2's 19 to 23 px.
+- Barrel Brute attack frame 2 has a dust burst baked in at ground level in front; a runtime dust VFX would double it.
+- Cellar Warden walk is 10 % smaller than round 2 (matches the idle); a hurtbox sized from the old walk frames is too tall.

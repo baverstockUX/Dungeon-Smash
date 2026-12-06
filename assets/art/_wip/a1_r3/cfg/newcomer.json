@@ -1,0 +1,90 @@
+{
+ "materials": {
+  "dark": {
+   "colours": [
+    "1C1622",
+    "463B4F",
+    "6A5E6E"
+   ],
+   "ramp": [
+    "1C1622",
+    "463B4F",
+    "6A5E6E"
+   ],
+   "preserve": true
+  },
+  "skin": {
+   "colours": [
+    "85502F",
+    "B07444",
+    "D9A066"
+   ],
+   "ramp": [
+    "85502F",
+    "B07444",
+    "D9A066"
+   ],
+   "preserve": true
+  },
+  "tunic": {
+   "colours": [
+    "1F3550",
+    "2F5470",
+    "4C7F94",
+    "7FB3B8"
+   ],
+   "ramp": [
+    "1F3550",
+    "2F5470",
+    "4C7F94",
+    "7FB3B8"
+   ],
+   "preserve": true
+  },
+  "scarf": {
+   "colours": [
+    "F2CF8C"
+   ],
+   "ramp": [
+    "B07444",
+    "D9A066",
+    "F2CF8C"
+   ],
+   "preserve": true
+  },
+  "leather": {
+   "colours": [
+    "3A1F1A",
+    "5C3324"
+   ],
+   "ramp": [
+    "3A1F1A",
+    "5C3324",
+    "85502F"
+   ],
+   "preserve": true
+  },
+  "steel": {
+   "colours": [
+    "988C94",
+    "CBBFB8",
+    "F4EDE1"
+   ],
+   "ramp": [
+    "6A5E6E",
+    "988C94",
+    "CBBFB8",
+    "F4EDE1"
+   ],
+   "preserve": true
+  }
+ },
+ "rim": "F2CF8C",
+ "rim_mats": [
+  "tunic",
+  "skin",
+  "dark"
+ ],
+ "rim_depth": 0.55,
+ "rim_side": 0.2
+}

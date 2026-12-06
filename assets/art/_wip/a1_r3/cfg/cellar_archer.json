@@ -1,0 +1,122 @@
+{
+ "materials": {
+  "cloak": {
+   "colours": [
+    "36341C",
+    "5C5A2A",
+    "8A8638"
+   ],
+   "ramp": [
+    "36341C",
+    "5C5A2A",
+    "8A8638",
+    "B8B254"
+   ]
+  },
+  "mould": {
+   "colours": [
+    "B8B254",
+    "DCD98E"
+   ],
+   "ramp": [
+    "8A8638",
+    "B8B254",
+    "DCD98E"
+   ],
+   "cap": 2
+  },
+  "leather": {
+   "colours": [
+    "3A1F1A",
+    "5C3324",
+    "85502F",
+    "B07444"
+   ],
+   "ramp": [
+    "3A1F1A",
+    "5C3324",
+    "85502F",
+    "B07444"
+   ]
+  },
+  "face": {
+   "colours": [
+    "6A5E6E",
+    "988C94"
+   ],
+   "ramp": [
+    "6A5E6E",
+    "988C94"
+   ],
+   "highlight": false
+  },
+  "legs": {
+   "colours": [
+    "1C1622",
+    "2E2536",
+    "463B4F"
+   ],
+   "ramp": [
+    "1C1622",
+    "2E2536",
+    "463B4F"
+   ]
+  },
+  "bow": {
+   "colours": [
+    "E0602F",
+    "F7A13B",
+    "FFE27A"
+   ],
+   "ramp": [
+    "85502F",
+    "B07444",
+    "D9A066"
+   ]
+  },
+  "fletch": {
+   "colours": [
+    "CBBFB8",
+    "F4EDE1"
+   ],
+   "ramp": [
+    "CBBFB8",
+    "F4EDE1"
+   ],
+   "volume": false
+  },
+  "eye": {
+   "colours": [
+    "B3322F"
+   ],
+   "ramp": [
+    "B3322F"
+   ],
+   "emissive": true
+  }
+ },
+ "rim": "CBBFB8",
+ "rim_mats": [
+  "cloak",
+  "leather",
+  "mould"
+ ],
+ "rim_depth": 0.55,
+ "rim_side": -0.1,
+ "light": {
+  "z": 0.55,
+  "cap": 6,
+  "fig_k": 0.35,
+  "sigma": 1.2,
+  "vert": 0.08,
+  "normal_k": 0.6,
+  "col_k": 0.5,
+  "col_sigma": 2.5,
+  "th": [
+   -0.1,
+   0.1,
+   0.24
+  ]
+ },
+ "edge_keep": false
+}

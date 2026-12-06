@@ -1,0 +1,11 @@
+{
+ "materials": {
+  "fur": {"colours": ["3A1F1A", "5C3324", "85502F"], "ramp": ["3A1F1A", "5C3324", "85502F", "B07444"]},
+  "tail": {"colours": ["B07444", "D9A066"], "ramp": ["85502F", "B07444", "D9A066"], "cap": 2, "highlight": false},
+  "tooth": {"colours": ["CBBFB8"], "ramp": ["CBBFB8"], "volume": false},
+  "eye": {"colours": ["B3322F"], "ramp": ["B3322F"], "emissive": true}
+ },
+ "old_rim": ["CBBFB8"],
+ "rim": "CBBFB8", "rim_mats": ["fur"], "rim_depth": 0.7, "rim_side": -0.1,
+ "light": {"z": 0.55, "cap": 4, "fig_k": 0.2, "sigma": 1.0, "vert": 0.04, "normal_k": 0.6, "col_k": 0.5, "col_sigma": 2.0, "th": [-0.1, 0.1, 0.24]}
+}

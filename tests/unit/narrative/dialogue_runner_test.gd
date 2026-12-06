@@ -19,7 +19,7 @@ func _setup(lines: Array) -> void:
 
 
 func test_chain_follows_next_then_finishes() -> void:
-	_setup([Fx.line("line_a", 4, [], true, {"next": "line_b"}), Fx.line("line_b", 4, [], true, {"_chain": true}), Fx.line("idle", 1, [], false)])
+	_setup([Fx.line("line_a", 4, [], true, {"next": "line_b"}), Fx.line("line_b", 4, [], true, {"chain": true}), Fx.line("idle", 1, [], false)])
 	var finished: Array = []
 	_runner.finished.connect(func() -> void: finished.append(true))
 	assert_str(_runner.start("mara")["line_id"]).is_equal("line_a")
@@ -65,8 +65,8 @@ func test_choices_filter_by_conditions_and_branch() -> void:
 		Fx.line("ask", 4, [], true, {"choices": [
 			{"text": "Yes", "next": "yes"},
 			{"text": "Secret", "next": "no", "conditions": [Fx.cond("hands_won", ">=", 1)]}]}),
-		Fx.line("yes", 4, [], true, {"_chain": true}),
-		Fx.line("no", 4, [], true, {"_chain": true}),
+		Fx.line("yes", 4, [], true, {"chain": true}),
+		Fx.line("no", 4, [], true, {"chain": true}),
 		Fx.line("idle", 1, [], false)])
 	var shown: Dictionary = _runner.start("mara")
 	assert_int((shown["choices"] as Array).size()).is_equal(1)

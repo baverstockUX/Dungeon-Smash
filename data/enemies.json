@@ -114,6 +114,12 @@
         "hop": true,
         "pack_size": 3,
         "pack_spread_px": 36,
+        "pack_art": {
+          "_comment": "The rat_swarm sprite cell (128 x 48) draws the whole pack of 3, so with art the pack is one body standing for pack_size rats: HP, XP and gold x pack_size, this body, leap damage x damage_mult (three rats rarely all connect: 10 per leap against 3 x 5), and a pack-wide leap box.",
+          "body": [56, 18],
+          "damage_mult": 2,
+          "attack_params": {"box": [56, 20], "offset": [20, -10]}
+        },
         "bunch_px": 24,
         "glint": [
           12,

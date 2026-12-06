@@ -106,7 +106,7 @@ func test_fallback_picks_the_idle_played_longest_ago() -> void:
 
 
 func test_chain_lines_are_never_openers() -> void:
-	_setup([Fx.line("open", 4, [], true, {"next": "after"}), Fx.line("after", 4, [], true, {"_chain": true}),
+	_setup([Fx.line("open", 4, [], true, {"next": "after"}), Fx.line("after", 4, [], true, {"chain": true}),
 		Fx.line("idle", 1, [], false)])
 	for i: int in 10:
 		_rng.seed = i

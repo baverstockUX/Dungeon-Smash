@@ -445,44 +445,161 @@ func _collector(pose: Dictionary, rim: Color) -> void:
 		draw_circle(Vector2(-12 - (k % 2) * 2, -46 + k * 5 + b), 2.0, P.PEWTER)
 
 
+## The Rat King (enemies.md): a crowned giant rat in a ragged wine cloak,
+## enthroned on a squirming mound of his court (a true "rat king", tails
+## knotted at the base). Phase 2 he dismounts and stands on his own feet.
+## Layered Umbra, Dusk, Ash and Pewter fur with a Bone rim from above, Ember
+## eyes, a Gold crown, a gnawed bone sceptre and a sickly Lichen cough glow.
 func _rat_king(pose: Dictionary, rim: Color) -> void:
 	var b: float = pose["bob"]
 	var dismounted: bool = bool(extra.get("dismounted", false))
 	var base_y: float = 0.0
 	if not dismounted:
-		base_y = -44.0
-		for k: int in 9:
-			var x: float = -44.0 + float(k) * 11.0
-			var y: float = -10.0 - float(k % 3) * 10.0 - (16.0 if k > 2 and k < 6 else 0.0)
-			_oell(Vector2(x, y), Vector2(10, 7), P.DUSK if k % 2 == 0 else P.ASH)
-			_eye(Vector2(x + 5, y - 3))
+		base_y = -40.0
+		_rat_court(rim)
 	var by: float = base_y + b
-	draw_line(Vector2(-28, by - 10), Vector2(-64, by + (40.0 if dismounted else 30.0)), P.TAN, 3.0)
-	_oell(Vector2(-4, by - 36), Vector2(30, 34), P.ASH)
-	_ell(Vector2(6, by - 30), Vector2(16, 20), P.PEWTER)
-	_opoly(PackedVector2Array([Vector2(-30, by - 62), Vector2(-6, by - 66), Vector2(-40, by - 4), Vector2(-34, by - 30)]), P.WINE)
-	var cough: float = pose["open"] if anim == &"windup" else 0.0
-	_oell(Vector2(20, by - 72), Vector2(18 + cough * 4.0, 15 + cough * 3.0), P.ASH)
-	if cough > 0.0:
-		_glow(Vector2(26, by - 66), 14.0, P.LICHEN, cough)
-	_rim_arc(Vector2(20, by - 72), Vector2(18, 15), rim)
-	_rim_arc(Vector2(-4, by - 36), Vector2(30, 34), rim, 210.0, 300.0)
-	_oell(Vector2(8, by - 88), Vector2(5, 7), P.PEWTER)
-	_eye(Vector2(28, by - 76))
-	_eye(Vector2(20, by - 77))
-	draw_rect(Rect2(36, by - 68, 4, 2), P.TAN)
-	var crown_y: float = by - 90
-	var crown := PackedVector2Array([Vector2(10, crown_y + 6), Vector2(12, crown_y - 6), Vector2(16, crown_y + 1), Vector2(20, crown_y - 9), Vector2(24, crown_y + 1), Vector2(28, crown_y - 6), Vector2(30, crown_y + 6)])
-	if not (anim == &"attack" and extra.get("attack_id", "") == "crown_toss"):
-		_opoly(crown, P.GOLD)
-		draw_rect(Rect2(19, crown_y, 2, 2), P.EMBER_RED)
+	var cough: float = float(pose["open"]) if anim == &"windup" else 0.0
 	var arm: float = pose["arm"]
+	# Tail: a long segmented whip curling out behind, thinning to the tip.
+	var sway: float = sin(_pulse * 2.2) * 6.0
+	var tail := PackedVector2Array()
+	for k: int in 9:
+		var t: float = float(k) / 8.0
+		tail.append(Vector2(-26.0 - t * 52.0, by - 14.0 + t * (36.0 if dismounted else 26.0) - sin(t * PI) * 18.0 + sway * t))
+	for k: int in tail.size() - 1:
+		var w: float = lerpf(5.0, 1.0, float(k) / float(tail.size() - 1))
+		draw_line(tail[k], tail[k + 1], P.INK, w + 2.0)
+	for k: int in tail.size() - 1:
+		var w2: float = lerpf(5.0, 1.0, float(k) / float(tail.size() - 1))
+		draw_line(tail[k], tail[k + 1], P.TAN if k % 2 == 0 else P.OAK, w2)
+	# Hind legs and feet (planted on the mound, or on the floor).
+	_limb(Vector2(-14, by - 18), Vector2(-20, by - 2), 7.0, P.DUSK)
+	_limb(Vector2(12, by - 18), Vector2(16, by - 2), 7.0, P.DUSK)
+	for fx: float in [-20.0, 16.0]:
+		_opoly(PackedVector2Array([Vector2(fx - 5, by), Vector2(fx + 9, by), Vector2(fx + 7, by - 4), Vector2(fx - 3, by - 5)]), P.TAN)
+		for c: int in 3:
+			draw_rect(Rect2(fx + 7.0 + float(c) * 0.0, by - 3.0 + float(c), 2, 1), P.BONE)
+	# Body: hunched pear of fur, dark underside, pale belly, tufts along the spine.
+	_oell(Vector2(-2, by - 40), Vector2(30, 32), P.DUSK)
+	_ell(Vector2(-6, by - 30), Vector2(26, 20), P.UMBRA)
+	_ell(Vector2(8, by - 34), Vector2(15, 20), P.ASH)
+	_ell(Vector2(11, by - 32), Vector2(9, 14), P.PEWTER)
+	for k: int in 6:
+		var a: float = deg_to_rad(205.0 + float(k) * 16.0)
+		var root := Vector2(-2, by - 40) + Vector2(cos(a) * 29.0, sin(a) * 31.0)
+		var tip: Vector2 = root + Vector2(cos(a), sin(a)) * 5.0 + Vector2(-3, 0)
+		draw_colored_polygon(PackedVector2Array([root + Vector2(-3, 1), tip, root + Vector2(3, 1)]), P.DUSK)
+		draw_line(root + Vector2(-3, 1), tip, P.INK, 1.0)
+	_rim_arc(Vector2(-2, by - 40), Vector2(30, 32), rim, 205.0, 290.0)
+	# Cloak: ragged wine cape over the shoulders, gold-trimmed, torn hem.
+	var hem_y: float = by - 12.0
+	var cloak := PackedVector2Array([Vector2(-6, by - 70), Vector2(10, by - 66), Vector2(-8, by - 44)])
+	for k: int in 7:
+		var x: float = -10.0 - float(k) * 5.0
+		cloak.append(Vector2(x, hem_y - (6.0 if k % 2 == 0 else 0.0) + sin(_pulse * 3.0 + float(k)) * 1.0))
+	cloak.append(Vector2(-40, by - 48))
+	cloak.append(Vector2(-30, by - 64))
+	_opoly(cloak, P.WINE)
+	draw_line(Vector2(-30, by - 64), Vector2(-40, by - 48), P.BLOOD, 2.0)
+	draw_line(Vector2(-6, by - 70), Vector2(-30, by - 64), P.GOLD, 2.0)
+	draw_line(Vector2(-6, by - 69), Vector2(-28, by - 63), P.SPARK, 1.0)
+	draw_circle(Vector2(-4, by - 66), 3.0, P.INK)
+	draw_circle(Vector2(-4, by - 66), 2.0, P.GOLD)
+	# Head: long snout to the right, puffed cheeks during the cough.
+	var hc := Vector2(20, by - 74)
+	var puff: float = cough * 4.0
+	_oell(Vector2(hc.x - 4, hc.y + 2), Vector2(14 + puff, 12 + puff * 0.6), P.ASH)
+	_opoly(PackedVector2Array([hc + Vector2(2, -8), hc + Vector2(24, -2), hc + Vector2(26, 3), hc + Vector2(20, 7), hc + Vector2(2, 8)]), P.ASH)
+	draw_colored_polygon(PackedVector2Array([hc + Vector2(4, 2), hc + Vector2(22, 3), hc + Vector2(18, 6), hc + Vector2(4, 7)]), P.PEWTER)
+	_oell(hc + Vector2(26, 1), Vector2(3, 2.5), P.TAN)
+	draw_rect(Rect2(hc + Vector2(26, 0), Vector2(1, 1)), P.HONEY)
+	# Teeth: two long yellowed incisors.
+	_obox(Rect2(hc + Vector2(19, 7), Vector2(2, 4)), P.BONE)
+	_obox(Rect2(hc + Vector2(22, 7), Vector2(2, 3)), P.STRAW)
+	# Whiskers.
+	for w: int in 3:
+		draw_line(hc + Vector2(22, 2 + w), hc + Vector2(34 + w * 2, -3 + w * 4), P.PEWTER, 1.0)
+	# Ears: one up, one torn, wine-dark inside.
+	_oell(hc + Vector2(-10, -12), Vector2(6, 8), P.ASH)
+	_ell(hc + Vector2(-10, -11), Vector2(3, 5), P.BLOOD)
+	_opoly(PackedVector2Array([hc + Vector2(-2, -10), hc + Vector2(2, -22), hc + Vector2(6, -18), hc + Vector2(4, -10)]), P.DUSK)
+	_rim_arc(Vector2(hc.x - 4, hc.y + 2), Vector2(14, 12), rim)
+	# Eyes: Ember red, with a faint glow.
+	_glow(hc + Vector2(8, -3), 5.0, P.EMBER_RED, 0.5 + 0.2 * sin(_pulse * 5.0))
+	_eye(hc + Vector2(6, -4))
+	_eye(hc + Vector2(12, -4))
+	draw_line(hc + Vector2(4, -7), hc + Vector2(14, -6), P.INK, 1.0)
+	if cough > 0.0:
+		_glow(hc + Vector2(30, 4), 10.0 + cough * 8.0, P.LICHEN, cough)
+		for k: int in 4:
+			var sp := hc + Vector2(30.0 + float(k) * 5.0 * cough, 2.0 - float(k % 2) * 6.0 * cough + sin(_pulse * 9.0 + float(k)) * 2.0)
+			draw_rect(Rect2(sp, Vector2(2, 2)), P.MOULD[3 + k % 2])
+	# Crown: tilted, dented, one red stone; gone while it is thrown.
+	if not (anim == &"attack" and extra.get("attack_id", "") == "crown_toss"):
+		var cy: float = hc.y - 16.0
+		var crown := PackedVector2Array([Vector2(hc.x - 12, cy + 7), Vector2(hc.x - 11, cy - 5), Vector2(hc.x - 6, cy + 1),
+			Vector2(hc.x - 1, cy - 9), Vector2(hc.x + 4, cy), Vector2(hc.x + 9, cy - 6), Vector2(hc.x + 10, cy + 5)])
+		_opoly(crown, P.GOLD)
+		draw_line(Vector2(hc.x - 12, cy + 5), Vector2(hc.x + 10, cy + 3), P.TAN, 2.0)
+		draw_rect(Rect2(hc.x - 2, cy + 1, 3, 3), P.EMBER_RED)
+		draw_rect(Rect2(hc.x - 2, cy + 1, 1, 1), P.SPARK)
+		draw_rect(Rect2(hc.x - 11, cy - 4, 1, 3), P.SPARK)
+	# Arm with a gnawed bone sceptre topped by a cork.
+	var shoulder := Vector2(12, by - 56)
 	var hand := Vector2(40, by - 40)
 	if arm > 0.0:
-		hand = Vector2(30, by - 104)
+		hand = Vector2(28, by - 104)
 	elif arm < 0.0:
 		hand = Vector2(64, by - 52)
-	_limb(Vector2(14, by - 50), hand, 5.0, P.ASH)
+	_limb(shoulder, hand, 6.0, P.ASH)
+	var dir: Vector2 = (hand - shoulder).normalized()
+	var top: Vector2 = hand + dir.rotated(-0.6) * 26.0
+	var low: Vector2 = hand - dir.rotated(-0.6) * 8.0
+	draw_line(low, top, P.INK, 5.0)
+	draw_line(low, top, P.BONE, 3.0)
+	draw_circle(top, 4.0, P.INK)
+	draw_circle(top, 3.0, P.TAN)
+	draw_rect(Rect2(top + Vector2(-1, -2), Vector2(1, 1)), P.HONEY)
+	for c: int in 3:
+		draw_rect(Rect2(hand + Vector2(-2 + c * 2, -2), Vector2(1, 3)), P.TAN)
+
+
+## The Rat King's living throne: a heap of his court, tails knotted together
+## at the base, heads and eyes poking out, the whole mound squirming.
+func _rat_court(rim: Color) -> void:
+	# The knot of tails at the foot of the heap.
+	for k: int in 7:
+		var x0: float = -36.0 + float(k) * 12.0
+		var a := Vector2(x0, -6)
+		var c := Vector2(x0 * 0.3 + sin(_pulse * 2.0 + float(k)) * 3.0, -2)
+		draw_line(a, c, P.INK, 4.0)
+		draw_line(a, c, P.TAN if k % 2 == 0 else P.OAK, 2.0)
+	_oell(Vector2(0, -3), Vector2(8, 4), P.OAK)
+	draw_line(Vector2(-5, -4), Vector2(5, -2), P.TAN, 1.0)
+	# Back row, then front row, of rats in the heap.
+	var rats: Array[Vector3] = [
+		Vector3(-34, -30, 1), Vector3(-12, -38, -1), Vector3(12, -36, 1), Vector3(34, -28, -1),
+		Vector3(-44, -12, 1), Vector3(-22, -16, -1), Vector3(0, -20, 1), Vector3(22, -14, -1), Vector3(44, -12, 1),
+	]
+	for i: int in rats.size():
+		var r: Vector3 = rats[i]
+		var wob: float = roundf(sin(_pulse * 4.0 + float(i) * 1.7) * 1.5)
+		_court_rat(Vector2(r.x, r.y + wob), int(r.z), i, rim)
+
+
+func _court_rat(c: Vector2, face: int, i: int, rim: Color) -> void:
+	var f: float = float(face)
+	var fur: Color = [P.DUSK, P.ASH, P.UMBRA][i % 3]
+	_oell(c, Vector2(12, 8), fur)
+	_ell(c + Vector2(f * 2.0, 3), Vector2(7, 3), P.UMBRA if fur != P.UMBRA else P.SOOT)
+	var head := c + Vector2(f * 11.0, -2)
+	_oell(head, Vector2(6, 5), fur.lightened(0.08))
+	_opoly(PackedVector2Array([head + Vector2(f * 3.0, -3), head + Vector2(f * 10.0, 0), head + Vector2(f * 3.0, 3)]), fur.lightened(0.08))
+	draw_rect(Rect2(head + Vector2(f * 9.0 - 0.5, -1), Vector2(2, 2)), P.TAN)
+	_oell(head + Vector2(-f * 2.0, -5), Vector2(2.5, 3), P.ASH)
+	draw_rect(Rect2(head + Vector2(-f * 2.0 - 0.5, -6), Vector2(1, 2)), P.BLOOD)
+	_eye(head + Vector2(f * 2.0 - 1.0, -3))
+	_rim_arc(c, Vector2(12, 8), rim, 215.0, 325.0)
 
 
 func _choirmaster(pose: Dictionary, rim: Color) -> void:

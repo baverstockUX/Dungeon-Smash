@@ -7,7 +7,13 @@ extends RefCounted
 ## [codeblock]
 ## row 0: 8 top-surface variants      row 1: 8 interior fill variants
 ## row 2: one-way left, middle, right, spikes, bottles, candle, cobweb, cask
+## row 3 (optional, art atlases 128 x 64 only): top-left cap, top-right cap,
+##        single-width top, left face, right face, ceiling underside,
+##        ceiling left, ceiling right
 ## [/codeblock]
+## Row 3 is the art manifest's extra edge row (manifest-environments.md, note
+## 4): "left" means the side open to the air is the left one. When the atlas
+## has it, [member has_edges] is true and [RoomBuilder] dresses exposed edges.
 ## Physics layer 0 is world_solid, physics layer 1 is world_oneway (one-way
 ## collision on the plank tiles), set from [PhysicsLayers].
 
@@ -18,6 +24,16 @@ const SOURCE_ID: int = 0
 const ROW_TOP: int = 0
 const ROW_FILL: int = 1
 const ROW_PROPS: int = 2
+const ROW_EDGE: int = 3
+## Edge pieces in row 3 (only when [member has_edges]).
+const EDGE_TOP_LEFT := Vector2i(0, 3)
+const EDGE_TOP_RIGHT := Vector2i(1, 3)
+const EDGE_TOP_SINGLE := Vector2i(2, 3)
+const EDGE_FACE_LEFT := Vector2i(3, 3)
+const EDGE_FACE_RIGHT := Vector2i(4, 3)
+const EDGE_CEILING := Vector2i(5, 3)
+const EDGE_CEILING_LEFT := Vector2i(6, 3)
+const EDGE_CEILING_RIGHT := Vector2i(7, 3)
 const ONEWAY_LEFT := Vector2i(0, 2)
 const ONEWAY_MID := Vector2i(1, 2)
 const ONEWAY_RIGHT := Vector2i(2, 2)
@@ -37,6 +53,8 @@ var texture: Texture2D
 var tileset: TileSet
 ## True when the atlas came from an art file.
 var from_art: bool = false
+## True when the atlas carries the optional row 3 of edge pieces.
+var has_edges: bool = false
 
 
 ## Builds the tileset for [param biome] ("act1"...), falling back to a
@@ -50,7 +68,8 @@ func _init(biome: String, ramp_id: String) -> void:
 		if not _painted.has(ramp_id):
 			_painted[ramp_id] = ImageTexture.create_from_image(paint_atlas(ramp_id))
 		texture = _painted[ramp_id]
-	tileset = _build_tileset(texture)
+	has_edges = from_art and texture.get_height() >= CELL * (ROW_EDGE + 1)
+	tileset = _build_tileset(texture, ROW_EDGE + 1 if has_edges else ROWS)
 
 
 ## A region of the atlas as its own texture (hazard and prop sprites).
@@ -61,7 +80,7 @@ func region(coords: Vector2i) -> AtlasTexture:
 	return t
 
 
-static func _build_tileset(tex: Texture2D) -> TileSet:
+static func _build_tileset(tex: Texture2D, rows: int) -> TileSet:
 	var ts := TileSet.new()
 	ts.tile_size = Vector2i(CELL, CELL)
 	ts.add_physics_layer()
@@ -77,12 +96,12 @@ static func _build_tileset(tex: Texture2D) -> TileSet:
 	var h: float = CELL * 0.5
 	var full := PackedVector2Array([Vector2(-h, -h), Vector2(h, -h), Vector2(h, h), Vector2(-h, h)])
 	var plank := PackedVector2Array([Vector2(-h, -h), Vector2(h, -h), Vector2(h, -h + PLANK_PX), Vector2(-h, -h + PLANK_PX)])
-	for y: int in ROWS:
+	for y: int in rows:
 		for x: int in COLS:
 			var c := Vector2i(x, y)
 			src.create_tile(c)
 			var td: TileData = src.get_tile_data(c, 0)
-			if y == ROW_TOP or y == ROW_FILL:
+			if y == ROW_TOP or y == ROW_FILL or y == ROW_EDGE:
 				td.add_collision_polygon(PHYSICS_SOLID)
 				td.set_collision_polygon_points(PHYSICS_SOLID, 0, full)
 			elif c == ONEWAY_LEFT or c == ONEWAY_MID or c == ONEWAY_RIGHT:

@@ -5,7 +5,7 @@
       "speaker_id": "ending",
       "name": "Last Orders",
       "portrait": "res://assets/art/portraits/mara.png",
-      "_comment": "dialogue-and-story.md Endings. Not spoken lines: narration for the ending scene. _focus is the station the camera rests on; the first eligible line per patron in file order plays (EndingScript).",
+      "_comment": "dialogue-and-story.md Endings. Not spoken lines: narration for the ending scene. focus is the station the camera rests on; the first eligible line per patron in file order plays (EndingScript).",
       "lines": [
         {
           "id": "base_call",

@@ -20,15 +20,29 @@ extends Node2D
 enum Mode { WALK, TALK, PANEL, DESCEND }
 
 const P = preload("res://src/meta/tavern/tavern_palette.gd")
+## Art layers (manifest-environments.md, tavern): the back wall at scroll 1.0,
+## the night road seen through its windows at about 0.15 behind it, and the
+## dark beam and lantern silhouettes in front of everyone at about 1.25.
+const NEAR_PATH: String = "res://assets/art/backgrounds/tavern/near.png"
 const FAR_PATH: String = "res://assets/art/backgrounds/tavern/far.png"
 const MID_PATH: String = "res://assets/art/backgrounds/tavern/mid.png"
+const TILES_PATH: String = "res://assets/art/tiles/tavern/tiles.png"
+## The painted wall stops (is transparent) from this row down.
+const WALL_BOTTOM: float = 262.0
+## Floor dressing from the tavern tileset (row 2 cells: 6 stool, 7 cask),
+## kept clear of the stations so nobody stands inside a cask.
+const FLOOR_DECOR: Array[Dictionary] = [
+	{"x": 160.0, "cell": 7},
+	{"x": 384.0, "cell": 6},
+	{"x": 1120.0, "cell": 6},
+]
 const PLAYER_SCENE: String = "res://src/gameplay/player/player.tscn"
 const DIALOGUE_SCENE: String = "res://src/narrative/dialogue/dialogue_box.tscn"
 const TOUCH_SCENE: String = "res://src/input/touch_controls.tscn"
 const TILE_W: float = 640.0
 ## Window glass and the clock face in the painted background (one tile).
-const WINDOWS: Array[Rect2] = [Rect2(41, 83, 46, 38), Rect2(548, 83, 45, 38)]
-const CLOCK: Vector2 = Vector2(225, 53)
+const WINDOWS: Array[Rect2] = [Rect2(42, 83, 43, 37), Rect2(548, 83, 44, 37)]
+const CLOCK: Vector2 = Vector2(225, 52)
 ## Stations: layout against the painted art (x in world pixels, prompt height).
 const STATIONS: Array[Dictionary] = [
 	{"id": "front_door", "x": 53.0, "verb": "Try the front door", "height": 132.0},
@@ -49,17 +63,23 @@ const SERVICES: Dictionary = {
 	"ysolde": [["Roll for fortune", "fortune"], ["Ysolde's Blessing", "blessing"]],
 	"pip": [["What's under the counter?", "pip"]],
 }
-## Light placements: position, scale, energy, colour key (layout).
+## Light placements against near.png (manifest-environments.md, notes 1):
+## position, scale, energy, colour key. The wall repeats every 640 px, so its
+## hearth and five painted candles appear twice; the second forge is cold.
 const LIGHTS: Array[Dictionary] = [
-	{"pos": Vector2(372, 236), "scale": 2.4, "energy": 1.25, "colour": "hearth"},
-	{"pos": Vector2(1012, 236), "scale": 2.4, "energy": 1.15, "colour": "hearth"},
-	{"pos": Vector2(490, 206), "scale": 1.5, "energy": 1.0, "colour": "forge"},
-	{"pos": Vector2(120, 92), "scale": 0.7, "energy": 0.7, "colour": "candle"},
-	{"pos": Vector2(316, 98), "scale": 0.7, "energy": 0.7, "colour": "candle"},
-	{"pos": Vector2(437, 100), "scale": 0.6, "energy": 0.6, "colour": "candle"},
-	{"pos": Vector2(760, 92), "scale": 0.7, "energy": 0.7, "colour": "candle"},
-	{"pos": Vector2(956, 98), "scale": 0.7, "energy": 0.7, "colour": "candle"},
-	{"pos": Vector2(1157, 96), "scale": 0.6, "energy": 0.6, "colour": "candle"},
+	{"pos": Vector2(367, 220), "scale": 2.4, "energy": 1.25, "colour": "hearth"},
+	{"pos": Vector2(1007, 220), "scale": 2.4, "energy": 1.15, "colour": "hearth"},
+	{"pos": Vector2(486, 215), "scale": 1.5, "energy": 1.0, "colour": "forge"},
+	{"pos": Vector2(119, 90), "scale": 0.7, "energy": 0.7, "colour": "candle"},
+	{"pos": Vector2(516, 97), "scale": 0.7, "energy": 0.7, "colour": "candle"},
+	{"pos": Vector2(327, 142), "scale": 0.6, "energy": 0.6, "colour": "candle"},
+	{"pos": Vector2(401, 141), "scale": 0.6, "energy": 0.6, "colour": "candle"},
+	{"pos": Vector2(224, 202), "scale": 0.7, "energy": 0.65, "colour": "candle"},
+	{"pos": Vector2(759, 90), "scale": 0.7, "energy": 0.7, "colour": "candle"},
+	{"pos": Vector2(1156, 97), "scale": 0.7, "energy": 0.7, "colour": "candle"},
+	{"pos": Vector2(967, 142), "scale": 0.6, "energy": 0.6, "colour": "candle"},
+	{"pos": Vector2(1041, 141), "scale": 0.6, "energy": 0.6, "colour": "candle"},
+	{"pos": Vector2(864, 202), "scale": 0.7, "energy": 0.65, "colour": "candle"},
 	{"pos": Vector2(982, 262), "scale": 0.6, "energy": 0.45, "colour": "candle"},
 	{"pos": Vector2(1233, 262), "scale": 0.9, "energy": 0.0, "colour": "door"},
 ]
@@ -178,11 +198,12 @@ func _arrive() -> void:
 
 func _build_room() -> void:
 	var tiles: int = ceili(_room_w / TILE_W)
-	var far: Texture2D = load(FAR_PATH) as Texture2D if ResourceLoader.exists(FAR_PATH) else null
+	_build_road(tiles)
+	var near: Texture2D = _tex(NEAR_PATH)
 	for i: int in tiles:
-		if far != null:
+		if near != null:
 			var s := Sprite2D.new()
-			s.texture = far
+			s.texture = near
 			s.centered = false
 			s.position = Vector2(TILE_W * float(i), 0)
 			s.z_index = -10
@@ -191,15 +212,18 @@ func _build_room() -> void:
 			var r := ColorRect.new()
 			r.color = P.W1
 			r.position = Vector2(TILE_W * float(i), 0)
-			r.size = Vector2(TILE_W, 262)
+			r.size = Vector2(TILE_W, WALL_BOTTOM)
 			r.z_index = -10
 			add_child(r)
+	# The floor between the wall's footing and the boards stays plain, as in
+	# the art composite; it also hides the road layer below the wall.
 	var planks := ColorRect.new()
 	planks.color = P.W1
-	planks.position = Vector2(0, 262)
-	planks.size = Vector2(_room_w, 98)
+	planks.position = Vector2(0, WALL_BOTTOM)
+	planks.size = Vector2(_room_w, 360.0 - WALL_BOTTOM)
 	planks.z_index = -11
 	add_child(planks)
+	_build_floor()
 	_ambience = TavernAmbience.new()
 	_ambience.z_index = -4
 	_ambience.rng = _cosmetic
@@ -219,18 +243,16 @@ func _build_room() -> void:
 	_props_front.front = true
 	_props_front.z_index = 2
 	add_child(_props_front)
-	if ResourceLoader.exists(MID_PATH):
+	var front: Texture2D = _tex(MID_PATH)
+	if front != null:
 		var par := Parallax2D.new()
-		par.scroll_scale = Vector2(1.25, 1.0)
+		par.scroll_scale = Vector2(_num("foreground_scroll", 1.25), 1.0)
 		par.repeat_size = Vector2(TILE_W, 0)
 		par.repeat_times = tiles + 1
 		par.z_index = 6
 		var mid := Sprite2D.new()
-		mid.texture = load(MID_PATH) as Texture2D
+		mid.texture = front
 		mid.centered = false
-		# Only the beam and lanterns: the painted barrel corner would hide the floor.
-		mid.region_enabled = true
-		mid.region_rect = Rect2(0, 0, TILE_W, 120)
 		par.add_child(mid)
 		add_child(par)
 	_modulate = CanvasModulate.new()
@@ -255,6 +277,49 @@ func _build_room() -> void:
 	_solid(floor_body, Rect2(-40, _floor_y, _room_w + 80, 60))
 	_solid(floor_body, Rect2(-40, -200, 48, _floor_y + 260))
 	_solid(floor_body, Rect2(_room_w - 8, -200, 48, _floor_y + 260))
+
+
+## The night road behind the wall (seen only through the window glass),
+## or flat night blue when the art is missing.
+func _build_road(tiles: int) -> void:
+	var road: Texture2D = _tex(FAR_PATH)
+	if road == null:
+		var r := ColorRect.new()
+		r.color = P.C1
+		r.size = Vector2(_room_w, WALL_BOTTOM)
+		r.z_index = -12
+		add_child(r)
+		return
+	var par := Parallax2D.new()
+	par.scroll_scale = Vector2(_num("road_scroll", 0.15), 1.0)
+	par.repeat_size = Vector2(TILE_W, 0)
+	par.repeat_times = tiles + 1
+	par.z_index = -12
+	var s := Sprite2D.new()
+	s.texture = road
+	s.centered = false
+	par.add_child(s)
+	add_child(par)
+
+
+## Floorboards along the walking line from the tavern tileset (row 0 tops,
+## row 1 fills below, a few stools and casks), or nothing over the plain
+## plank colour when the tileset is missing.
+func _build_floor() -> void:
+	var atlas: Texture2D = _tex(TILES_PATH)
+	if atlas == null or atlas.get_width() < 128 or atlas.get_height() < 48:
+		return
+	var floor_tiles := TavernFloor.new()
+	floor_tiles.atlas = atlas
+	floor_tiles.floor_y = _floor_y
+	floor_tiles.width = _room_w
+	floor_tiles.decor = FLOOR_DECOR
+	floor_tiles.z_index = -9
+	add_child(floor_tiles)
+
+
+func _tex(path: String) -> Texture2D:
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
 
 func _solid(body: StaticBody2D, r: Rect2) -> void:

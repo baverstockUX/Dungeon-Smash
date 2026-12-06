@@ -82,7 +82,6 @@ Adding a signal needs lead-programmer sign-off.
 ```gdscript
 signal reloaded(file: String)
 const DATA_DIR: String = "res://data"
-const LEGACY_UNDERSCORE_KEYS: Dictionary[StringName, PackedStringArray]   # transitional, see below
 var schemas: SchemaTable
 var effects: EffectRegistry          # null skips effect checks
 var check_paths: bool = true         # false skips res:// existence checks (unit tests)
@@ -136,9 +135,7 @@ Type ids: `&"enemies"`, `&"rooms"`, `&"acts"`, `&"weapons"`, `&"spells"`,
 
 Fields that modules once wrote as `"_name"` are declared schema fields under
 their plain names (enemies, events, tales, forge, fortune bands, dialogue
-lines). Until every reader is migrated, GameDb also mirrors the fields listed
-in `LEGACY_UNDERSCORE_KEYS` under their old `"_name"` after loading. New code
-reads the plain names; delete a type's line once its readers have moved.
+lines). Every reader uses the plain names; there are no underscore aliases.
 
 Returned dictionaries are the live data: never mutate them. Fields declared
 `int` in a schema are real `int`s. Balance sections are raw JSON, so every

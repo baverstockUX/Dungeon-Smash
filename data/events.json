@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "_comment": "Events (events.md). Option effects use the EventEffects vocabulary: narrate carries outcome text; great and fumble wrap extra effects for the tier (great min_total overrides DC + great_margin; replace swaps the success list). Keys starting with _ are read by EventCatalogue: _tags, _tale_only, _placement, _text_by_tale, _motif (procedural vignette), _round (multi-round events). damage_pct and heal_pct are percent of max HP. Gold is final for the act unless act_scaled.",
+ "_comment": "Events (events.md). Option effects use the EventEffects vocabulary: narrate carries outcome text; great and fumble wrap extra effects for the tier (great min_total overrides DC + great_margin; replace swaps the success list). EventCatalogue reads tags, tale_only, placement, text_by_tale, motif (procedural vignette) and round (multi-round events). damage_pct and heal_pct are percent of max HP. Gold is final for the act unless act_scaled.",
  "events": [
   {
    "id": "a1_leaking_cask",

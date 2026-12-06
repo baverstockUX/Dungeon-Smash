@@ -40,12 +40,22 @@ static func create_with(enemy_id: String, act: int, db: GameDb, streams: RngStre
 
 
 ## Several bodies for one spawn draw: [code]pack_size[/code] rats for a Rat
-## Swarm, one body otherwise. Rats share [param ctx].
+## Swarm, one body otherwise. Rats share [param ctx]. When the entry has
+## [code]params.pack_art[/code] and its art exists, the sprite cell already
+## draws the whole pack, so the pack is ONE body standing for pack_size
+## members ([member EnemyDef.pack_count]) and the art is drawn once.
 static func create_group(enemy_id: String, act: int, db: GameDb, streams: RngStreams, options: Dictionary = {}, ctx: EnemyContext = null) -> Array[EnemyBody]:
 	var out: Array[EnemyBody] = []
 	var entry: Dictionary = EnemyDef.unmark(db.enemy(enemy_id)) if db != null else {}
 	var n: int = maxi(1, int(entry.get("params", {}).get("pack_size", 1)))
 	var c: EnemyContext = ctx if ctx != null else make_context(act, db, streams, String(options.get("tale", "")))
+	if n > 1 and pack_drawn_whole(entry):
+		var opts: Dictionary = options.duplicate()
+		opts["pack"] = n
+		var whole: EnemyBody = create_with(enemy_id, act, db, streams, opts, c)
+		if whole != null:
+			out.append(whole)
+		return out
 	var spread: float = float(entry.get("params", {}).get("pack_spread_px", 0))
 	for i: int in n:
 		var b: EnemyBody = create_with(enemy_id, act, db, streams, options, c)
@@ -53,6 +63,15 @@ static func create_group(enemy_id: String, act: int, db: GameDb, streams: RngStr
 			b.position.x = (float(i) - float(n - 1) * 0.5) * spread
 			out.append(b)
 	return out
+
+
+## True when [param entry] (unmarked) declares [code]params.pack_art[/code]
+## and its art folder exists: one sprite shows the whole pack.
+static func pack_drawn_whole(entry: Dictionary) -> bool:
+	var params: Dictionary = entry.get("params", {})
+	if not (params.get("pack_art") is Dictionary):
+		return false
+	return SpriteLibrary.has_art(String(entry.get("art_id", entry.get("id", ""))))
 
 
 ## A room context for [param act]: token pool (F5), saves from the

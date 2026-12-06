@@ -59,7 +59,12 @@ var _enemy_ctx: EnemyContext
 var _bounds: Rect2 = Rect2()
 var _water_mult: float = 1.0
 var _wading: bool = false
+var _wade_mult: float = 1.0
+## The player's own run speed before wading or a belt buff changed it.
 var _dry_speed: float = 0.0
+var _speed_modified: bool = false
+## Timed belt buffs (Mana Tonic regen, Flagon Ale tipsy) for this room.
+var _buffs: ConsumableBuffs
 var _last_hit_by: String = ""
 
 
@@ -294,6 +299,7 @@ func _physics_process(delta: float) -> void:
 	if _player != null and is_instance_valid(_player) and layout != null and not _finished:
 		_check_fall()
 		_update_wading()
+		_tick_buffs(delta)
 		if Input.is_action_just_pressed(&"use_item"):
 			_use_item()
 
@@ -325,15 +331,41 @@ func _update_wading() -> void:
 				mult = minf(mult, float(area.get_meta(&"speed_mult", _water_mult)))
 	if wading == _wading:
 		return
-	var motor: Object = _player.get(&"motor")
+	_wading = wading
+	_wade_mult = mult if wading else 1.0
+	_apply_speed()
+
+
+## Run speed = the player's own speed x wading x belt buffs (tipsy).
+func _apply_speed() -> void:
+	var motor: Object = _player.get(&"motor") if _player != null and is_instance_valid(_player) else null
 	if motor == null or not ("run_speed" in motor):
 		return
-	_wading = wading
-	if wading:
+	if not _speed_modified:
 		_dry_speed = float(motor.get(&"run_speed"))
-		motor.set(&"run_speed", _dry_speed * mult)
-	elif _dry_speed > 0.0:
-		motor.set(&"run_speed", _dry_speed)
+	var buff_mult: float = _buffs.mult(ConsumableBuffs.RUN_SPEED) if _buffs != null else 1.0
+	var total: float = _wade_mult * buff_mult
+	_speed_modified = not is_equal_approx(total, 1.0)
+	motor.set(&"run_speed", _dry_speed * total)
+
+
+## Ticks the belt buffs: extra mana regeneration while a regen buff lasts,
+## and the run speed put back when a speed buff wears off.
+func _tick_buffs(delta: float) -> void:
+	if _buffs == null:
+		return
+	var regen_pct: float = _buffs.pct(ConsumableBuffs.MANA_REGEN)
+	if regen_pct > 0.0:
+		var caster: Object = _player.get(&"caster")
+		if caster != null and caster.has_method(&"regen"):
+			caster.call(&"regen", delta * regen_pct / 100.0)
+	if _buffs.tick(delta):
+		_apply_speed()
+
+
+func _on_buff_expired(id: String) -> void:
+	if id == "tipsy":
+		_overlay.status("The ale wears off", 1.0)
 
 
 ## use_item: drinks or throws the first filled belt slot through [method Belt.use].
@@ -362,13 +394,20 @@ func _use_item() -> void:
 
 
 ## Real-time consumable intents left by Belt.use: mana refills the caster, a
-## throw bursts on the nearest enemy in range (run-economy.md Consumables).
+## buff starts or refreshes a timed [ConsumableBuffs] entry, a throw bursts
+## on the nearest enemy in range (run-economy.md Consumables).
 func _apply_realtime(intent: Dictionary) -> void:
 	match str(intent.get("type", "")):
 		"mana":
 			var caster: Object = _player.get(&"caster")
 			if caster != null and caster.has_method(&"add_mana"):
 				caster.call(&"add_mana", int(intent.get("amount", 0)))
+		"buff":
+			if _buffs == null:
+				_buffs = ConsumableBuffs.new(_db.balance_value("economy", "belt.buff_stats", {}))
+				_buffs.expired.connect(_on_buff_expired)
+			_buffs.add_intent(intent)
+			_apply_speed()
 		"throw":
 			var dmg: int = int(intent.get("damage", 0)) + int(intent.get("damage_per_act", 0)) * maxi(0, act - 1)
 			var radius: float = float(intent.get("radius", 64.0))

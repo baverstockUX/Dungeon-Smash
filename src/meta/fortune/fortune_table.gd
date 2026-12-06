@@ -3,7 +3,7 @@ extends RefCounted
 ## The Fortune Roll prize table from fortune.json (tavern-hub.md, Fortune
 ## Roll table) plus the band names from [code]balance.meta.fortune.tiers[/code].
 ##
-## Each band is [code]{"min", "max", "label", "effects", "_id", "_desc"}[/code];
+## Each band is [code]{"min", "max", "label", "effects", "id", "desc"}[/code];
 ## the rows 1 to 20 must be covered with no gap or overlap
 ## ([method coverage_errors], the rules pass the fortune schema leaves to its
 ## owner).
@@ -37,18 +37,18 @@ func band(row: int) -> Dictionary:
 	return {}
 
 
-## The stable result id of [param row] (the band's _id, else its label in snake case).
+## The stable result id of [param row] (the band's id, else its label in snake case).
 func result_id(row: int) -> String:
 	var b: Dictionary = band(row)
-	if b.has("_id"):
-		return str(b["_id"])
+	if b.has("id"):
+		return str(b["id"])
 	return str(b.get("label", "")).to_snake_case()
 
 
 ## The band for a stored result id, or {}.
 func band_by_id(id: String) -> Dictionary:
 	for b: Variant in bands():
-		if b is Dictionary and str(b.get("_id", "")) == id:
+		if b is Dictionary and str(b.get("id", "")) == id:
 			return b
 	return {}
 

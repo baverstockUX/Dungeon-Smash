@@ -40,6 +40,9 @@ var dmg_scale: float = 1.0
 ## Kill rewards at the spawn act (0 when [member no_xp]).
 var xp_value: int = 0
 var gold_value: int = 0
+## Members this one body stands for: 1, or pack_size when the art draws the
+## whole pack in one cell (a Rat Swarm with art, see [method EnemyFactory.create_group]).
+var pack_count: int = 1
 var _params: Dictionary = {}
 var _variant: Dictionary = {}
 
@@ -77,7 +80,10 @@ static func _unmark_level(src: Dictionary) -> Dictionary:
 
 ## Builds a def from a data [param entry] for [param p_act]. [param options]:
 ## [code]scale[/code] (float, replaces F1 with home value x scale),
-## [code]no_xp[/code] (bool), [code]tale[/code] (String).
+## [code]no_xp[/code] (bool), [code]tale[/code] (String), [code]pack[/code]
+## (int, one body standing for that many pack members: HP, XP and gold are
+## multiplied by it and [code]params.pack_art[/code] sets the body size,
+## the damage multiplier and the melee attack box).
 static func from_entry(raw_entry: Dictionary, p_act: int, tune: EnemyTuning, options: Dictionary = {}) -> EnemyDef:
 	var entry: Dictionary = unmark(raw_entry)
 	var d := EnemyDef.new()
@@ -115,15 +121,30 @@ static func from_entry(raw_entry: Dictionary, p_act: int, tune: EnemyTuning, opt
 	d._params = entry.get("params", {})
 	var variants: Dictionary = entry.get("variants", {})
 	d._variant = variants.get(d.tale, {})
+	d.pack_count = maxi(1, int(options.get("pack", 1)))
+	var pack_art: Dictionary = d._params.get("pack_art", {}) if d.pack_count > 1 else {}
+	var dmg_mult: float = 1.0
+	if d.pack_count > 1:
+		d.max_hp *= d.pack_count
+		var pb: Array = pack_art.get("body", [])
+		if pb.size() == 2:
+			d.body_size = Vector2(float(pb[0]), float(pb[1]))
+		dmg_mult = float(pack_art.get("damage_mult", 1.0))
 	for a: Variant in entry.get("attacks", []):
 		if a is Dictionary:
-			d.attacks.append(EnemyAttack.from_entry(a, d.dmg_scale))
+			var ad: Dictionary = a
+			if pack_art.has("attack_params") and String(ad.get("kind", "melee")) == "melee":
+				ad = ad.duplicate()
+				var ap: Dictionary = (ad.get("params", {}) as Dictionary).duplicate()
+				ap.merge(pack_art["attack_params"], true)
+				ad["params"] = ap
+			d.attacks.append(EnemyAttack.from_entry(ad, d.dmg_scale * dmg_mult))
 	if d.no_xp:
 		d.xp_value = 0
 		d.gold_value = 0
 	else:
-		d.xp_value = EnemyScaling.kill_xp(d.base_xp, d.act, tune.list("xp_act_mult"))
-		d.gold_value = EnemyScaling.kill_gold(d.gold_tier, d.act, tune.f("gold_act_step"))
+		d.xp_value = EnemyScaling.kill_xp(d.base_xp, d.act, tune.list("xp_act_mult")) * d.pack_count
+		d.gold_value = EnemyScaling.kill_gold(d.gold_tier, d.act, tune.f("gold_act_step")) * d.pack_count
 	return d
 
 

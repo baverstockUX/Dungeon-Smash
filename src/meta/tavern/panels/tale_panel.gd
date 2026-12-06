@@ -61,16 +61,16 @@ func _page(tale: Dictionary, index: int) -> Button:
 	var tags := PackedStringArray()
 	if flags.get_int("tale_completed." + id) == 0:
 		tags.append("NEW")
-	if bool(tale.get("_pinned", false)):
+	if bool(tale.get("pinned", false)):
 		tags.append("A PATRON'S TALE")
 	if id == current:
 		tags.append("CHOSEN")
 	if not tags.is_empty():
 		v.add_child(label("  ".join(tags), 10, P.F3))
 	v.add_child(para(str(tale.get("ledger_text", "")), 164, 10, P.N2))
-	for c: Variant in tale.get("_changes", []):
+	for c: Variant in tale.get("changes", []):
 		v.add_child(para("* " + str(c), 164, 10, P.W2))
-	v.add_child(para("Reward: " + str(tale.get("_reward_text", "")), 164, 10, P.H2))
+	v.add_child(para("Reward: " + str(tale.get("reward_text", "")), 164, 10, P.H2))
 	for c: Node in v.get_children():
 		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var rest: float = 0.0

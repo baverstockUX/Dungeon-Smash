@@ -82,4 +82,4 @@ func mark_seen() -> void:
 
 
 static func _beat(l: Dictionary) -> Dictionary:
-	return {"id": str(l.get("id", "")), "focus": str(l.get("_focus", "")), "text": str(l.get("text", ""))}
+	return {"id": str(l.get("id", "")), "focus": str(l.get("focus", "")), "text": str(l.get("text", ""))}

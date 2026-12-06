@@ -134,3 +134,63 @@ func test_act1_art_atlas_exposes_the_edge_row_with_solid_collision() -> void:
 		var src: TileSetAtlasSource = tiles.tileset.get_source(RoomTileset.SOURCE_ID)
 		assert_bool(src.has_tile(RoomTileset.EDGE_CEILING_RIGHT)).is_true()
 		assert_int(src.get_tile_data(RoomTileset.EDGE_FACE_LEFT, 0).get_collision_polygons_count(RoomTileset.PHYSICS_SOLID)).is_equal(1)
+
+
+func test_act1_blob_table_is_complete_and_fits_the_atlas() -> void:
+	var tiles := RoomTileset.new("act1", "M")
+	if not tiles.from_art or not FileAccess.file_exists(BlobTerrain.PATH % "act1"):
+		return
+	assert_object(tiles.blob).is_not_null()
+	assert_bool(tiles.blob.is_complete()).is_true()
+	assert_int(tiles.texture.get_height()).is_greater_equal(RoomTileset.CELL * (tiles.blob.last_row + 1))
+	var src: TileSetAtlasSource = tiles.tileset.get_source(RoomTileset.SOURCE_ID)
+	for c: Vector2i in tiles.blob.cells.values():
+		assert_bool(src.has_tile(c)).is_true()
+		assert_int(src.get_tile_data(c, 0).get_collision_polygons_count(RoomTileset.PHYSICS_SOLID)).is_equal(1)
+
+
+func test_blob_tiles_follow_the_neighbour_mask() -> void:
+	var grid: Array = [
+		"##########",
+		"#........#",
+		"#..####..#",
+		"#........#",
+		"#...#....#",
+		"##########",
+	]
+	var layout: RoomLayout = RoomParser.parse({"id": "b", "kind": "fight", "grid": grid})
+	var blob := BlobTerrain.new({"mask_to_cell": {
+		str(BlobTerrain.E): [0, 4], str(BlobTerrain.W): [1, 4], str(BlobTerrain.E | BlobTerrain.W): [2, 4],
+		str(BlobTerrain.W | BlobTerrain.E | BlobTerrain.S | BlobTerrain.SE | BlobTerrain.SW | BlobTerrain.N): [3, 4]}})
+	# Ledge: open-ended left and right ends, a plain run in between.
+	assert_that(RoomBuilder.solid_coords(layout, Vector2i(3, 2), true, blob)).is_equal(Vector2i(0, 4))
+	assert_that(RoomBuilder.solid_coords(layout, Vector2i(6, 2), true, blob)).is_equal(Vector2i(1, 4))
+	assert_that(RoomBuilder.solid_coords(layout, Vector2i(4, 2), true, blob)).is_equal(Vector2i(2, 4))
+	# The floor under the bump: open above-left and above-right drop the diagonals.
+	assert_that(RoomBuilder.solid_coords(layout, Vector2i(4, 5), true, blob)).is_equal(Vector2i(3, 4))
+	# The ordinary floor is open above only: a lit top variant from row 0.
+	assert_int(RoomBuilder.solid_coords(layout, Vector2i(2, 5), true, blob).y).is_equal(RoomTileset.ROW_TOP)
+	# The solid corner meets the void (solid) on two sides: a fill from row 1.
+	assert_int(RoomBuilder.solid_coords(layout, Vector2i(0, 5), true, blob).y).is_not_equal(RoomTileset.ROW_TOP)
+	# The band above row 0 is a fill over a solid ceiling.
+	assert_int(RoomBuilder.band_coords(layout, Vector2i(4, -1), blob).y).is_equal(RoomTileset.ROW_FILL)
+	assert_int(RoomBuilder.band_coords(layout, Vector2i(4, -1)).y).is_equal(RoomTileset.ROW_FILL)
+
+
+func test_builder_paints_blob_cells_with_the_act1_art() -> void:
+	var tiles := RoomTileset.new("act1", "M")
+	if not tiles.from_art or not FileAccess.file_exists(BlobTerrain.PATH % "act1"):
+		return
+	assert_object(tiles.blob).is_not_null()
+	var root: Node2D = auto_free(Node2D.new())
+	add_child(root)
+	var layout: RoomLayout = RoomParser.parse({"id": "t", "kind": "fight", "grid": GRID})
+	var ctx := HazardContext.new()
+	ctx.cosmetic = RandomNumberGenerator.new()
+	var built: Dictionary = RoomBuilder.new(tiles, HAZARDS, 1, false, ctx).build(layout, root)
+	var solid: TileMapLayer = built["solid"]
+	# A floor cell under open air is a lit top; the ceiling over open air is a blob underside.
+	assert_int(solid.get_cell_atlas_coords(Vector2i(5, 11)).y).is_equal(RoomTileset.ROW_TOP)
+	var mask: int = BlobTerrain.mask_at(Vector2i(5, 0), layout.is_solid)
+	assert_that(solid.get_cell_atlas_coords(Vector2i(5, 0))).is_equal(tiles.blob.lookup(mask, 0))
+	assert_int(solid.get_cell_atlas_coords(Vector2i(5, 0)).y).is_greater_equal(4)

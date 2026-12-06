@@ -27,7 +27,9 @@ const NEAR_PATH: String = "res://assets/art/backgrounds/tavern/near.png"
 const FAR_PATH: String = "res://assets/art/backgrounds/tavern/far.png"
 const MID_PATH: String = "res://assets/art/backgrounds/tavern/mid.png"
 const TILES_PATH: String = "res://assets/art/tiles/tavern/tiles.png"
-## The painted wall stops (is transparent) from this row down.
+## Where the old painted wall stopped. near.png is now opaque to the bottom
+## (floorboards, hearth apron and rug from here to the walking line), so this
+## only bounds the flat wall drawn when the art is missing.
 const WALL_BOTTOM: float = 262.0
 ## Floor dressing from the tavern tileset (row 2 cells: 6 stool, 7 cask),
 ## kept clear of the stations so nobody stands inside a cask.
@@ -36,6 +38,30 @@ const FLOOR_DECOR: Array[Dictionary] = [
 	{"x": 384.0, "cell": 6},
 	{"x": 1120.0, "cell": 6},
 ]
+## The tavern tileset's 32 x 32 props (manifest-environments.md, "Tileset
+## layout", rows 10 to 13), standing on the walking line in the room's
+## corners (tavern-hub.md, Layout): coat rack by the front door, the dog's
+## bowl between bar and hearth, a round table by the fire, bucket and broom by
+## the forge, crates beside the Tale board, a cask with a tray of tankards on
+## it past the dresser, a spare stool at the end of the second bar. Each
+## stands at least 30 px from any station so nobody stands inside one; they
+## are drawn behind everyone and never collide. "on" stacks a prop on the
+## named one. Used instead of [constant FLOOR_DECOR] when the atlas has them.
+const FLOOR_PROPS: Array[Dictionary] = [
+	{"id": "coat_rack", "x": 104.0},
+	{"id": "dog_bowl", "x": 293.0},
+	{"id": "round_table", "x": 399.0},
+	{"id": "bucket_broom", "x": 552.0},
+	{"id": "crates", "x": 626.0},
+	{"id": "big_cask", "x": 750.0},
+	{"id": "tankard_tray", "x": 750.0, "on": "big_cask"},
+	{"id": "bar_stool", "x": 942.0},
+]
+## Visible height of a prop that others stand on, and the clear rows under a
+## prop's feet (measured on the round 3 atlas: the cask's top is 2 px down,
+## the tray's plank ends 4 px above its cell).
+const PROP_STAND_PX: Dictionary = {"big_cask": 30, "crates": 30}
+const PROP_FOOT_GAP_PX: Dictionary = {"tankard_tray": 4}
 const PLAYER_SCENE: String = "res://src/gameplay/player/player.tscn"
 const DIALOGUE_SCENE: String = "res://src/narrative/dialogue/dialogue_box.tscn"
 const TOUCH_SCENE: String = "res://src/input/touch_controls.tscn"
@@ -50,7 +76,7 @@ const STATIONS: Array[Dictionary] = [
 	{"id": "tobin", "x": 336.0, "verb": "Talk to Old Tobin", "height": 84.0},
 	{"id": "hal", "x": 462.0, "verb": "Talk to Hal", "height": 84.0},
 	{"id": "brenna", "x": 512.0, "verb": "Talk to Brenna", "height": 84.0},
-	{"id": "tale_board", "x": 593.0, "verb": "Read the Tale board", "height": 140.0},
+	{"id": "tale_board", "x": 593.0, "verb": "Read the Tale board", "height": 104.0},
 	{"id": "pip", "x": 820.0, "verb": "Talk to Pip", "height": 84.0},
 	{"id": "ysolde", "x": 1026.0, "verb": "Talk to Ysolde", "height": 88.0},
 	{"id": "cellar", "x": 1233.0, "verb": "Go down to the cellar", "height": 124.0},
@@ -215,14 +241,16 @@ func _build_room() -> void:
 			r.size = Vector2(TILE_W, WALL_BOTTOM)
 			r.z_index = -10
 			add_child(r)
-	# The floor between the wall's footing and the boards stays plain, as in
-	# the art composite; it also hides the road layer below the wall.
-	var planks := ColorRect.new()
-	planks.color = P.W1
-	planks.position = Vector2(0, WALL_BOTTOM)
-	planks.size = Vector2(_room_w, 360.0 - WALL_BOTTOM)
-	planks.z_index = -11
-	add_child(planks)
+	if near == null:
+		# Without the art the floor between the wall's footing and the boards
+		# stays plain and hides the road layer below the wall. The painted
+		# wall covers all of it.
+		var planks := ColorRect.new()
+		planks.color = P.W1
+		planks.position = Vector2(0, WALL_BOTTOM)
+		planks.size = Vector2(_room_w, 360.0 - WALL_BOTTOM)
+		planks.z_index = -11
+		add_child(planks)
 	_build_floor()
 	_ambience = TavernAmbience.new()
 	_ambience.z_index = -4
@@ -237,6 +265,7 @@ func _build_room() -> void:
 	_ambience.lightning.connect(_on_lightning)
 	add_child(_ambience)
 	_props_back = TavernProps.new()
+	_props_back.painted_board = near != null
 	_props_back.z_index = -3
 	add_child(_props_back)
 	_props_front = TavernProps.new()
@@ -302,9 +331,12 @@ func _build_road(tiles: int) -> void:
 	add_child(par)
 
 
-## Floorboards along the walking line from the tavern tileset (row 0 tops,
-## row 1 fills below, a few stools and casks), or nothing over the plain
-## plank colour when the tileset is missing.
+## Floorboards along the walking line from the tavern tileset (the blob
+## terrain when the atlas ships it, else row 0 tops over row 1 fills) and the
+## 32 px props, or the old 16 px stools and casks on an older atlas; nothing
+## over the plain plank colour when the tileset is missing. The boards start
+## exactly on the walking line, over the painted floor of near.png below it,
+## and sit behind every character (z -9 against the wall's -10).
 func _build_floor() -> void:
 	var atlas: Texture2D = _tex(TILES_PATH)
 	if atlas == null or atlas.get_width() < 128 or atlas.get_height() < 48:
@@ -313,9 +345,36 @@ func _build_floor() -> void:
 	floor_tiles.atlas = atlas
 	floor_tiles.floor_y = _floor_y
 	floor_tiles.width = _room_w
-	floor_tiles.decor = FLOOR_DECOR
+	var terrain: BlobTerrain = BlobTerrain.load_biome("tavern")
+	if terrain != null and atlas.get_height() >= int(TavernFloor.CELL) * (terrain.last_row + 1):
+		floor_tiles.blob = terrain
+	floor_tiles.props = floor_props(terrain.props if terrain != null else {}, atlas.get_size())
+	if floor_tiles.props.is_empty():
+		floor_tiles.decor = FLOOR_DECOR
 	floor_tiles.z_index = -9
 	add_child(floor_tiles)
+
+
+## [constant FLOOR_PROPS] resolved against the atlas prop table
+## [param rects] (id -> Rect2i): only props whose rect lies inside an atlas
+## of [param atlas_size]. A stacked prop is lifted so its feet rest on the
+## top of the one under it: [constant PROP_STAND_PX] of the base less
+## [constant PROP_FOOT_GAP_PX] of the prop itself.
+static func floor_props(rects: Dictionary, atlas_size: Vector2i) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var bounds := Rect2i(Vector2i.ZERO, atlas_size)
+	for spec: Dictionary in FLOOR_PROPS:
+		var id: String = spec["id"]
+		if not rects.has(id) or not bounds.encloses(rects[id] as Rect2i):
+			continue
+		var lift: float = 0.0
+		var base: String = str(spec.get("on", ""))
+		if not base.is_empty():
+			if not rects.has(base):
+				continue
+			lift = float(PROP_STAND_PX.get(base, (rects[base] as Rect2i).size.y)) - float(PROP_FOOT_GAP_PX.get(id, 0))
+		out.append({"id": id, "x": float(spec["x"]), "rect": rects[id], "lift": lift})
+	return out
 
 
 func _tex(path: String) -> Texture2D:

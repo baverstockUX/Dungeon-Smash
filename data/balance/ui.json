@@ -29,6 +29,14 @@
     "rebind_timeout_s": 5.0,
     "pause_dim_alpha": 0.6,
     "touch_min_target_css": 44,
+    "close_button": {
+      "_comment": "Corner close button on every modal (ModalCloser). The hit area keeps touch_min_target_css at the smallest supported screen (CSS px); the disc is what is drawn.",
+      "min_screen_css": [568, 320],
+      "disc_px": 24,
+      "corner_inset_px": 6,
+      "nudge_scale": 1.06,
+      "nudge_s": 0.2
+    },
     "dc_tiers": [
       {"max": 8, "name": "Easy"},
       {"max": 12, "name": "Medium"},

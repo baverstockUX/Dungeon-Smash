@@ -8,24 +8,38 @@ extends RefCounted
 ## Textures are painted pixel by pixel into [Image]s so the theme needs no
 ## source art; [code]theme_baker.gd[/code] saves the result to theme.tres.
 ## Font: Godot's default font at integer sizes (the art bible fonts could not
-## be downloaded through the build proxy; see the module report).
+## be downloaded through the build proxy; see the module report). The project
+## stretches with [code]canvas_items[/code], so text is rasterised at the
+## screen's own resolution: sizes here are viewport px (640x360 base) and
+## land on screen at 2x to 4x. HUD text uses tabular figures so counting
+## numbers do not jiggle.
 ##
 ## Type variations a scene can use (set [member Control.theme_type_variation]):
 ## - PanelContainer: [code]PanelOak[/code] (default look), [code]PanelParchment[/code],
 ##   [code]PanelTag[/code] (small oak tag), [code]PanelClear[/code] (no frame)
-## - Label: [code]LabelMicro[/code] (10), [code]LabelBody[/code] (12),
-##   [code]LabelHeading[/code] (16), [code]LabelTitle[/code] (24),
-##   [code]LabelHud[/code] (10, outlined), [code]LabelInk[/code] (12, Soot on parchment)
+## - Label: [code]LabelMicro[/code] (11), [code]LabelBody[/code] (13),
+##   [code]LabelHeading[/code] (18), [code]LabelTitle[/code] (28, outlined),
+##   [code]LabelHud[/code] (12, outlined and shadowed, for text over the game
+##   world), [code]LabelInk[/code] (13, Soot on parchment)
 ## - Button: [code]ButtonSmall[/code] (Micro text), [code]ButtonDanger[/code]
 ## [codeblock]
 ## var theme: Theme = UiThemeBuilder.build()
 ## ResourceSaver.save(theme, "res://assets/ui/theme.tres")
 ## [/codeblock]
 
-## Base font sizes per text role at text size 100% (hud-and-menus.md rule 1).
+## Base font sizes per text role at text size 100%, in viewport px
+## (hud-and-menus.md rule 1, raised for crisp full-resolution text: Body is
+## 14 CSS px on an 844x390 phone and 39 px at 1080p). Nothing is below 10.
 const ROLE_SIZES: Dictionary[StringName, int] = {
-	&"micro": 10, &"body": 12, &"heading": 16, &"title": 24,
+	&"micro": 11, &"body": 13, &"heading": 18, &"title": 28, &"hud": 12,
 }
+
+## The smallest font size any role may take (hud-and-menus.md AC 1).
+const MIN_FONT_SIZE: int = 10
+## Outline width (viewport px) for text drawn over the game world.
+const WORLD_OUTLINE: int = 3
+## Extra space between wrapped lines (viewport px) for Labels and rich text.
+const LINE_SPACING: int = 2
 
 ## Which role each themed type and variation uses, for text scaling.
 const TYPE_ROLES: Dictionary[StringName, StringName] = {
@@ -33,7 +47,7 @@ const TYPE_ROLES: Dictionary[StringName, StringName] = {
 	&"OptionButton": &"body", &"TabBar": &"body", &"TooltipLabel": &"micro",
 	&"PopupMenu": &"body", &"RichTextLabel": &"body", &"LineEdit": &"body",
 	&"LabelMicro": &"micro", &"LabelBody": &"body", &"LabelHeading": &"heading",
-	&"LabelTitle": &"title", &"LabelHud": &"micro", &"LabelInk": &"body",
+	&"LabelTitle": &"title", &"LabelHud": &"hud", &"LabelInk": &"body",
 	&"ButtonSmall": &"micro", &"ButtonDanger": &"body",
 }
 
@@ -59,6 +73,101 @@ static func scaled(base: int, pct: int) -> int:
 	return maxi(roundi(base * pct / 100.0), base)
 
 
+## The font size of text [param role] (&"micro", &"body", &"heading",
+## &"title", &"hud") at text size [param pct]. Screens that build labels in
+## code should use this instead of a literal, so they follow the Text size
+## setting and the project's minimum.
+## [codeblock]
+## label.add_theme_font_size_override(&"font_size", UiThemeBuilder.role_size(&"heading"))
+## [/codeblock]
+static func role_size(role: StringName, pct: int = 100) -> int:
+	return maxi(scaled(int(ROLE_SIZES.get(role, ROLE_SIZES[&"body"])), pct), MIN_FONT_SIZE)
+
+
+## The player's effective settings from the Profile autoload, read by path
+## so the builder keeps no hard dependency on it; empty when no profile is
+## loaded (unit tests), which every [AccessibilityApplier] reader treats as
+## the defaults.
+static func live_settings() -> Dictionary:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	if tree == null or tree.root == null:
+		return {}
+	var profile: Node = tree.root.get_node_or_null(^"Profile")
+	if profile == null or not (&"data" in profile):
+		return {}
+	var data: Object = profile.get(&"data") as Object
+	if data == null or not data.has_method(&"effective_settings"):
+		return {}
+	return data.call(&"effective_settings") as Dictionary
+
+
+## The player's Text size setting in percent (100 without a profile).
+static func live_text_pct() -> int:
+	return AccessibilityApplier.text_scale_pct(live_settings())
+
+
+## True when the player chose the colour-blind safe palette.
+static func live_colourblind() -> bool:
+	return AccessibilityApplier.colourblind(live_settings())
+
+
+## [method role_size] at the player's current Text size setting. Use it for
+## text built or drawn in code outside a themed Control tree (world labels,
+## [method CanvasItem.draw_string]).
+static func live_role_size(role: StringName) -> int:
+	return role_size(role, live_text_pct())
+
+
+## Styles [param label] as text over the game world: [param role] size at the
+## current Text size, [param colour], an Ink outline and a soft drop shadow,
+## the same treatment as the [code]LabelHud[/code] variation. For labels that
+## do not sit under the themed UI tree (Node2D parents break theme lookup).
+## [codeblock]
+## UiThemeBuilder.style_world_label(name_label, &"micro", UiPalette.BONE)
+## [/codeblock]
+static func style_world_label(label: Label, role: StringName, colour: Color) -> void:
+	label.add_theme_font_size_override(&"font_size", live_role_size(role))
+	label.add_theme_color_override(&"font_color", colour)
+	label.add_theme_color_override(&"font_outline_color", UiPalette.INK)
+	label.add_theme_constant_override(&"outline_size", WORLD_OUTLINE)
+	label.add_theme_color_override(&"font_shadow_color", Color(UiPalette.INK, 0.6))
+	label.add_theme_constant_override(&"shadow_offset_x", 0)
+	label.add_theme_constant_override(&"shadow_offset_y", 1)
+	label.add_theme_constant_override(&"shadow_outline_size", WORLD_OUTLINE)
+
+
+## Draws [param text] as outlined world text on [param canvas] (inside its
+## [method CanvasItem._draw]): an Ink outline of [constant WORLD_OUTLINE] px
+## under [param colour], the same look as [code]LabelHud[/code].
+## [param baseline] is the left end of the baseline (or of [param width]
+## when [param align] centres). [param font_size] usually comes from
+## [method live_role_size]. Ink fades with [param colour]'s alpha.
+## [codeblock]
+## UiThemeBuilder.draw_world_text(self, Vector2(-40, -20), "FOLD", UiThemeBuilder.live_role_size(&"micro"), UiPalette.CANDLE, 80.0, HORIZONTAL_ALIGNMENT_CENTER)
+## [/codeblock]
+static func draw_world_text(canvas: CanvasItem, baseline: Vector2, text: String, font_size: int, colour: Color,
+		width: float = -1.0, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT, font: Font = null) -> void:
+	var f: Font = font if font != null else ThemeDB.fallback_font
+	var ink := Color(UiPalette.INK, colour.a)
+	canvas.draw_string_outline(f, baseline, text, align, width, font_size, WORLD_OUTLINE, ink)
+	canvas.draw_string(f, baseline, text, align, width, font_size, colour)
+
+
+## Width in px of [param text] at [param font_size] in the default font.
+static func text_width(text: String, font_size: int, font: Font = null) -> float:
+	var f: Font = font if font != null else ThemeDB.fallback_font
+	return f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+
+
+## Tabular-figure variation of the default font: every digit has the same
+## advance, so counters (gold, HP) keep their width while they change.
+static func numeric_font() -> FontVariation:
+	var f := FontVariation.new()
+	var ts: TextServer = TextServerManager.get_primary_interface()
+	f.opentype_features = {ts.name_to_tag("tnum"): 1}
+	return f
+
+
 ## Sets every role's font size on [param t] for text size [param pct].
 ## Called by [AccessibilityApplier] when the Text size setting changes.
 static func apply_text_scale(t: Theme, pct: int) -> void:
@@ -66,6 +175,9 @@ static func apply_text_scale(t: Theme, pct: int) -> void:
 	for type_name: StringName in TYPE_ROLES:
 		t.set_font_size(&"font_size", type_name, scaled(ROLE_SIZES[TYPE_ROLES[type_name]], pct))
 	t.set_font_size(&"title_font_size", &"Window", scaled(ROLE_SIZES[&"heading"], pct))
+	# RichTextLabel reads its own size items, not font_size.
+	for item: StringName in [&"normal_font_size", &"bold_font_size", &"italics_font_size", &"bold_italics_font_size", &"mono_font_size"]:
+		t.set_font_size(item, &"RichTextLabel", scaled(ROLE_SIZES[&"body"], pct))
 
 
 # ------------------------------------------------------------------ panels
@@ -78,7 +190,7 @@ static func _panels(t: Theme) -> void:
 	t.set_type_variation(&"PanelParchment", &"PanelContainer")
 	t.set_stylebox(&"panel", &"PanelParchment", _nine(parchment_image(), 8, Vector4(9, 8, 9, 8)))
 	t.set_type_variation(&"PanelTag", &"PanelContainer")
-	t.set_stylebox(&"panel", &"PanelTag", _nine(tag_image(), 3, Vector4(4, 1, 4, 1)))
+	t.set_stylebox(&"panel", &"PanelTag", _nine(tag_image(), 3, Vector4(5, 2, 5, 2)))
 	t.set_type_variation(&"PanelClear", &"PanelContainer")
 	t.set_stylebox(&"panel", &"PanelClear", StyleBoxEmpty.new())
 
@@ -88,17 +200,26 @@ static func _panels(t: Theme) -> void:
 static func _labels(t: Theme) -> void:
 	t.set_color(&"font_color", &"Label", UiPalette.CANDLE)
 	t.set_color(&"font_outline_color", &"Label", UiPalette.INK)
+	t.set_color(&"font_shadow_color", &"Label", Color(UiPalette.INK, 0.0))
 	t.set_constant(&"outline_size", &"Label", 0)
-	t.set_constant(&"line_spacing", &"Label", 0)
+	t.set_constant(&"line_spacing", &"Label", LINE_SPACING)
 	t.set_color(&"default_color", &"RichTextLabel", UiPalette.CANDLE)
 	t.set_color(&"font_outline_color", &"RichTextLabel", UiPalette.INK)
+	t.set_constant(&"line_separation", &"RichTextLabel", LINE_SPACING)
 	for v: StringName in [&"LabelMicro", &"LabelBody", &"LabelHeading", &"LabelTitle", &"LabelHud", &"LabelInk"]:
 		t.set_type_variation(v, &"Label")
 	t.set_color(&"font_color", &"LabelHeading", UiPalette.STRAW)
 	t.set_color(&"font_color", &"LabelTitle", UiPalette.HEARTH_5)
-	t.set_constant(&"outline_size", &"LabelTitle", 4)
-	t.set_color(&"font_outline_color", &"LabelTitle", UiPalette.INK)
-	t.set_constant(&"outline_size", &"LabelHud", 3)
+	# Titles and HUD text sit over the game world: an Ink outline plus a soft
+	# drop shadow keeps them readable over bright lights and busy tiles.
+	for v: StringName in [&"LabelTitle", &"LabelHud"]:
+		t.set_constant(&"outline_size", v, WORLD_OUTLINE + (1 if v == &"LabelTitle" else 0))
+		t.set_color(&"font_outline_color", v, UiPalette.INK)
+		t.set_color(&"font_shadow_color", v, Color(UiPalette.INK, 0.6))
+		t.set_constant(&"shadow_offset_x", v, 0)
+		t.set_constant(&"shadow_offset_y", v, 1)
+		t.set_constant(&"shadow_outline_size", v, WORLD_OUTLINE)
+	t.set_font(&"font", &"LabelHud", numeric_font())
 	t.set_color(&"font_color", &"LabelInk", UiPalette.SOOT)
 	t.set_color(&"font_color", &"LabelMicro", UiPalette.BONE)
 
@@ -124,7 +245,8 @@ static func _buttons(t: Theme) -> void:
 		t.set_color(&"font_focus_color", type_name, UiPalette.SPARK)
 		t.set_color(&"font_pressed_color", type_name, UiPalette.STRAW)
 		t.set_color(&"font_hover_pressed_color", type_name, UiPalette.SPARK)
-		t.set_color(&"font_disabled_color", type_name, UiPalette.ASH)
+		# Pewter on the Umbra disabled face is 4.5:1 (WCAG AA), Ash was 2.4:1.
+		t.set_color(&"font_disabled_color", type_name, UiPalette.PEWTER)
 		t.set_color(&"font_outline_color", type_name, UiPalette.INK)
 		t.set_constant(&"outline_size", type_name, 0)
 		t.set_constant(&"h_separation", type_name, 4)
@@ -236,11 +358,14 @@ static func parchment_image() -> Image:
 	return img
 
 
-## A small oak tag for modifier tags and tooltips (12x12, margin 3).
+## A small oak tag for modifier tags and tooltips (12x12, margin 3): an oak
+## rim around a Soot face, so coloured tag text (Lichen, Flame, Frost) passes
+## WCAG AA. A Dark oak face left Ember red at 1.7:1.
 static func tag_image() -> Image:
 	var img: Image = _blank(12, 12)
 	img.fill_rect(Rect2i(0, 0, 12, 12), UiPalette.INK)
 	img.fill_rect(Rect2i(1, 1, 10, 10), UiPalette.DARK_OAK)
+	img.fill_rect(Rect2i(2, 2, 8, 8), UiPalette.SOOT)
 	img.fill_rect(Rect2i(1, 1, 10, 1), UiPalette.OAK)
 	img.fill_rect(Rect2i(1, 10, 10, 1), UiPalette.CHAR)
 	img.set_pixel(0, 0, Color(0, 0, 0, 0))

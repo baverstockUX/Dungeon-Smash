@@ -5,6 +5,8 @@ extends CanvasLayer
 ## action itself, and also opens on window focus loss (when "Pause on focus
 ## loss" is on) and on a gamepad disconnect.
 ##
+## Closes (resumes) on cancel, the corner close button, a tap outside the
+## ledger page and the phone's back gesture ([ModalCloser]).
 ## Items: Resume (default focus), Settings, Abandon night (only during a run;
 ## confirmed with "Keep playing" focused, then [code]RunState.flow.abandon()[/code]),
 ## Save and quit (back to the title; the night resumes at the start of this
@@ -37,6 +39,8 @@ var _settings: Button
 var _abandon: Button
 var _quit: Button
 var _sub: Control
+var _toggled_frame: int = -1
+var _event_frame: int = -1
 
 
 ## Adds a pause menu to [param host] (a gameplay scene's root) and returns
@@ -102,13 +106,37 @@ func close() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
-		if not is_open:
-			if not get_tree().paused:
-				open()
-		elif _sub == null:
-			close()
+		_toggle()
 	elif is_open and _sub == null and event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
+		close()
+
+
+# The touch pause button presses the action without an input event
+# (TouchControls uses Input.action_press), so it is polled here. A key or pad
+# press arrives as an event as well, and another panel may have used it
+# (Esc closing a dialog): presses seen as events are never polled.
+func _input(event: InputEvent) -> void:
+	if InputMap.has_action(&"pause") and event.is_action_pressed(&"pause"):
+		_event_frame = Engine.get_process_frames()
+
+
+func _process(_delta: float) -> void:
+	if not InputMap.has_action(&"pause") or not Input.is_action_just_pressed(&"pause"):
+		return
+	if _event_frame != Engine.get_process_frames():
+		_toggle()
+
+
+func _toggle() -> void:
+	var frame: int = Engine.get_process_frames()
+	if frame == _toggled_frame:
+		return
+	_toggled_frame = frame
+	if not is_open:
+		if not get_tree().paused:
+			open()
+	elif _sub == null:
 		close()
 
 
@@ -179,6 +207,7 @@ func _build() -> void:
 	_panel.theme_type_variation = &"PanelParchment"
 	_panel.custom_minimum_size = Vector2(200, 0)
 	centre.add_child(_panel)
+	UiFit.keep_on_screen(_panel)
 	_menu = VBoxContainer.new()
 	_menu.add_theme_constant_override(&"separation", 5)
 	_panel.add_child(_menu)
@@ -202,6 +231,9 @@ func _build() -> void:
 	_abandon = _item(tr("Abandon night"), _on_abandon)
 	_abandon.theme_type_variation = &"ButtonDanger"
 	_quit = _item(tr("Save and quit"), _on_quit)
+	# Corner close button, a tap outside the ledger and the back gesture all
+	# resume (Resume is always safe).
+	ModalCloser.attach(_root, _panel, close)
 
 
 func _item(text: String, cb: Callable) -> Button:

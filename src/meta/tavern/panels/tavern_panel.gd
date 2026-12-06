@@ -3,7 +3,11 @@ extends Control
 ## Base for the tavern's service panels (forge, Fortune Roll, Ledger,
 ## background, Pip): a dimmed backdrop, an oak or parchment frame that swings
 ## in like a hanging sign (art bible 7, UI motion), a title and a footer hint.
-## Cancel closes. Subclasses fill [member body] in [method _build].
+## A shared [ModalCloser] closes it: the corner close button, a tap outside
+## the frame, cancel (Esc, gamepad B) and the phone's back gesture. A panel
+## mid-action sets [code]close_rules.busy[/code] (the close button greys out);
+## a panel that must be answered sets [code]close_rules.closable[/code] false.
+## Subclasses fill [member body] in [method _build].
 ##
 ## Usage:
 ## [codeblock]
@@ -24,7 +28,10 @@ var frame_size: Vector2 = Vector2(520, 270)
 var parchment: bool = false
 var footer: String = "Cancel: leave"
 var body: VBoxContainer
+## When and how the panel may close (shared with its [ModalCloser]).
+var close_rules: CloseRules = CloseRules.new()
 var _frame: PanelContainer
+var _closer: ModalCloser
 var _themed: bool = false
 var _closing: bool = false
 
@@ -60,6 +67,7 @@ func _ready() -> void:
 	var foot := label(footer, 10, P.N6 if not parchment else P.W3)
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	outer.add_child(foot)
+	_closer = ModalCloser.attach(self, _frame, dismiss, close_rules)
 
 
 ## Shows the panel with the swing-in motion and focuses the first control.
@@ -71,7 +79,15 @@ func popup() -> void:
 	_focus_first.call_deferred()
 
 
-## Closes the panel (emits [signal closed] once).
+## Closes the panel through its close rules, as the close button, a tap
+## outside, cancel and back do; returns true when it closed.
+func request_close() -> bool:
+	return _closer.request_close(CloseRules.Source.BUTTON) if _closer != null else false
+
+
+## Closes the panel at once (emits [signal closed] once). Buttons that end
+## the panel's business ("Done") call this; players' close attempts go
+## through [method request_close].
 func dismiss() -> void:
 	if _closing:
 		return
@@ -88,12 +104,6 @@ func _build() -> void:
 ## Override: the control that takes focus on open.
 func _first_focus() -> Control:
 	return _find_focusable(body)
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"ui_cancel"):
-		get_viewport().set_input_as_handled()
-		dismiss()
 
 
 func _focus_first() -> void:

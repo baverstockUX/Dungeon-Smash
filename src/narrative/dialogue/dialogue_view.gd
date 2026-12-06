@@ -6,8 +6,10 @@ extends CanvasLayer
 ##
 ## The view never picks lines; the composition root feeds it presented lines
 ## from [DialogueRunner] and listens to its signals. Accept (ui_accept,
-## interact, a click or a tap) completes a typing line, then advances. Cancel
-## closes at any time. Never auto-advances.
+## interact, a click or a tap anywhere on screen) completes a typing line,
+## then advances. Cancel, or the corner close button, closes at any time.
+## Never auto-advances. On a touch
+## device every choice row is at least the 44 CSS px finger minimum tall.
 ##
 ## Usage:
 ## [codeblock]
@@ -39,8 +41,12 @@ const BAR_PX: float = 16.0
 var chars_per_second: float = 40.0
 var blip_every: int = 3
 var slide_s: float = 0.25
+## Smallest choice row height in viewport px; 0 sizes rows for the device
+## (the finger minimum on touch, compact otherwise).
+var choice_min_height_px: float = 0.0
 
 var _bars: Array[ColorRect] = []
+var _catcher: Control
 var _box: PanelContainer
 var _portrait: TextureRect
 var _name: Label
@@ -75,6 +81,13 @@ func _ready() -> void:
 		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(bar)
 		_bars.append(bar)
+	# Behind the box, over the whole screen: a tap anywhere advances.
+	_catcher = Control.new()
+	_catcher.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_catcher.mouse_filter = Control.MOUSE_FILTER_STOP
+	_catcher.visible = false
+	_catcher.gui_input.connect(_on_box_input)
+	root.add_child(_catcher)
 	_box = PanelContainer.new()
 	_box.theme_type_variation = &"PanelOak"
 	_box.position = BOX_RECT.position
@@ -92,14 +105,18 @@ func _ready() -> void:
 	root.add_child(_portrait)
 	var plate := ColorRect.new()
 	plate.color = P.W2
-	plate.position = Vector2(TEXT_X - 4, BOX_RECT.position.y + 6)
-	plate.size = Vector2(150, 15)
+	plate.position = Vector2(TEXT_X - 4, BOX_RECT.position.y + 5)
+	plate.size = Vector2(150, 19)
 	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(plate)
 	_name = Label.new()
 	_name.position = Vector2(TEXT_X, BOX_RECT.position.y + 5)
-	_name.add_theme_color_override("font_color", P.H5)
-	_name.add_theme_font_size_override("font_size", 12)
+	_name.size = Vector2(142, 19)
+	_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_name.clip_text = true
+	_name.theme_type_variation = &"LabelBody"
+	_name.add_theme_color_override("font_color", UiPalette.readable_on(P.H5, P.W2))
+	_name.add_theme_font_size_override("font_size", UiThemeBuilder.live_role_size(&"body"))
 	root.add_child(_name)
 	_text = RichTextLabel.new()
 	_text.position = Vector2(TEXT_X, BOX_RECT.position.y + 26)
@@ -107,14 +124,15 @@ func _ready() -> void:
 	_text.bbcode_enabled = false
 	_text.scroll_active = false
 	_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_text.add_theme_color_override("default_color", P.N8)
-	_text.add_theme_font_size_override("normal_font_size", 12)
-	_text.add_theme_constant_override("line_separation", 2)
+	_text.add_theme_color_override("default_color", UiPalette.CANDLE)
+	_text.add_theme_font_size_override("normal_font_size", UiThemeBuilder.live_role_size(&"body"))
+	_text.add_theme_constant_override("line_separation", UiThemeBuilder.LINE_SPACING)
 	root.add_child(_text)
 	_chevron = Label.new()
 	_chevron.text = "v"
 	_chevron.position = Vector2(BOX_RECT.end.x - 18, BOX_RECT.end.y - 20)
 	_chevron.add_theme_color_override("font_color", P.F5)
+	_chevron.add_theme_font_size_override("font_size", UiThemeBuilder.live_role_size(&"body"))
 	root.add_child(_chevron)
 	_choices_panel = PanelContainer.new()
 	_choices_panel.theme_type_variation = &"PanelOak"
@@ -125,6 +143,14 @@ func _ready() -> void:
 	_choices = VBoxContainer.new()
 	_choices.add_theme_constant_override("separation", 2)
 	_choices_panel.add_child(_choices)
+	# The shared corner close button (a phone has no Esc): it ends the
+	# conversation as cancel does. Taps outside the box still advance, and
+	# cancel stays handled below, so the closer only adds the button.
+	var rules := CloseRules.new(true, CloseRules.Outside.PASS)
+	var closer: ModalCloser = ModalCloser.attach(root, _box, func() -> void:
+		if _open:
+			cancelled.emit(), rules)
+	closer.handle_cancel = false
 	_set_box_visible(false)
 
 
@@ -189,22 +215,51 @@ func show_choices(labels: Array) -> void:
 	open()
 	_clear_choices()
 	_choosing = true
+	_catcher.visible = false
 	_chevron.visible = false
+	var row_h: float = choice_row_height()
+	var touch: bool = row_h > 16.0
+	var width: float = 260.0 if touch else 220.0
+	_choices.add_theme_constant_override("separation", 4 if touch else 2)
 	for i: int in labels.size():
 		var b := Button.new()
 		b.text = str(labels[i])
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(200, 16)
-		b.add_theme_font_size_override("font_size", 12)
+		b.custom_minimum_size = Vector2(width - 20.0, row_h)
+		b.add_theme_font_size_override("font_size", UiThemeBuilder.live_role_size(&"body"))
 		b.pressed.connect(_on_choice.bind(i))
 		_choices.add_child(b)
 	_choices_panel.reset_size()
-	var h: float = _choices_panel.get_combined_minimum_size().y
-	_choices_panel.position = Vector2(BOX_RECT.end.x - 220, BOX_RECT.position.y - h - 4)
-	_choices_panel.size = Vector2(220, h)
+	var need: Vector2 = _choices_panel.get_combined_minimum_size()
+	var h: float = need.y
+	# A long choice widens the list leftwards rather than running off screen.
+	width = clampf(need.x, width, BOX_RECT.size.x)
+	_choices_panel.position = Vector2(BOX_RECT.end.x - width, maxf(BAR_PX + 2.0, BOX_RECT.position.y - h - 4))
+	_choices_panel.size = Vector2(width, h)
 	_choices_panel.visible = true
 	if _choices.get_child_count() > 0:
 		(_choices.get_child(0) as Button).grab_focus()
+
+
+## Choice row height in viewport px: [member choice_min_height_px] when set,
+## else the 44 CSS px finger minimum on a touch device, else 16.
+func choice_row_height() -> float:
+	if choice_min_height_px > 0.0:
+		return choice_min_height_px
+	var svc: InputService = SceneRouter.input_service
+	var touch: bool = (svc != null and svc.scheme == InputService.SCHEME_TOUCH) or DisplayServer.is_touchscreen_available()
+	if not touch:
+		return 16.0
+	return maxf(16.0, ceilf(TapTargeting.min_target_px(TapTargeting.MIN_TARGET_CSS, TapTargeting.live_css_scale())))
+
+
+## The choice buttons, in order (for tests and accessibility).
+func choice_buttons() -> Array[Button]:
+	var out: Array[Button] = []
+	for c: Node in _choices.get_children():
+		if c is Button and not c.is_queued_for_deletion():
+			out.append(c as Button)
+	return out
 
 
 ## Reveals the whole line now (skip).
@@ -248,9 +303,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_box_input(event: InputEvent) -> void:
-	var tap: bool = (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) \
-		or (event is InputEventScreenTouch and event.pressed)
-	if tap and not _choosing:
+	# A finger arrives twice (the touch and the mouse press the engine
+	# emulates from it); TapTargeting counts it once.
+	if TapTargeting.is_tap_press(event) and _open and not _choosing:
+		get_viewport().set_input_as_handled()
 		_accept()
 
 
@@ -262,18 +318,24 @@ func _accept() -> void:
 
 
 func _on_choice(index: int) -> void:
+	# One pick per choice list: a finger can reach a button twice in one
+	# frame (the touch and the mouse press emulated from it).
+	if not _choosing:
+		return
 	_clear_choices()
 	choice_made.emit(index)
 
 
 func _clear_choices() -> void:
 	_choosing = false
+	_catcher.visible = _open
 	for c: Node in _choices.get_children():
 		c.queue_free()
 	_choices_panel.visible = false
 
 
 func _set_box_visible(v: bool) -> void:
+	_catcher.visible = v and not _choosing
 	for n: CanvasItem in [_box, _portrait, _name, _text]:
 		n.visible = v
 	_chevron.visible = false

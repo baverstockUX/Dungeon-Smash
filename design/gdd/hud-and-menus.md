@@ -25,8 +25,9 @@ A glance tells me how hurt I am, how much mana I have and how close the next lev
 ### Core Rules
 
 **1. Readability rules (all screens).**
-- Text roles at UI scale 1.0: Micro 10 px (HUD numbers, prompts, floating text), Body 12 px (descriptions, dialogue, menu items), Heading 16 px, Title 24 px. Nothing smaller than 10 px is ever drawn.
-- All HUD text has a 1 px dark outline (prototype style); panel text needs contrast of at least 4.5:1 against its panel, bar fills at least 3:1 against their backing.
+- Text roles at text size 100%, in viewport px (the 640x360 base): Micro 11 (captions, odds, status strips, save pop-ups), Body 13 (descriptions, dialogue, menu items, damage numbers), Heading 18 (screen and panel headings, speaker plates, crit numbers), Title 28 (title and results banners), HUD 12 (counters and prompts over the game world, tabular figures). Nothing smaller than 10 px is ever drawn. The project stretches with `canvas_items`, so text is rasterised at the screen's own resolution: Body is 39 px on a 1080p screen and about 14 CSS px on an 844x390 phone.
+- Every role size comes from `UiThemeBuilder` (theme type variations, `role_size()` or `live_role_size()` for text built in code), never a literal, so the Text size setting (100%, 125%, 150%) reaches every screen.
+- Text drawn over the game world (HUD, prompts, room banners, damage numbers, save pop-ups, telegraph words) has an Ink outline (`WORLD_OUTLINE`, 3 px, thicker on damage numbers) and a soft drop shadow. Panel text needs contrast of at least 4.5:1 against its panel (`UiPalette.readable_on()` and `semantic_text()` nudge a colour along its own ramp until it passes), bar fills at least 3:1 against their backing.
 - UI scale setting: 100%, 125%, 150%. On touch devices the default is the smallest step that keeps Body text at 12 CSS px or more (Formula 1). Every screen must fit at 150% without clipping; panels wrap text and lists scroll.
 - Touch targets: when the device class is Touch, every tappable element is at least `ceil(44 / S)` viewport px in both dimensions (Formula 2). Mouse and pad layouts may be denser.
 - No screen-wide flash happens more than 3 times per second. "Reduce flashing" swaps flashes for outlines.
@@ -104,7 +105,7 @@ Reads player HP, mana, XP and level (`player-controller.md`, `progression.md`), 
 
 ## Formulas
 
-1. **Text size on screen.** `size_css = f * t * S`, where f is the role size in viewport px (10 to 24), t the UI scale (1.0, 1.25, 1.5) and S the CSS px per viewport px (`input-and-controls.md`, 0.89 to 4). Auto default on touch: smallest t with `12 * t * S >= 12`, that is t >= 1 / S. Example 568x320 phone: S = 0.8875, t >= 1.127, so t = 1.25 and Body text is 13.3 CSS px. On 1280x720 desktop S = 2.0, t = 1.0, Body is 24 px.
+1. **Text size on screen.** `size_css = f * t * S`, where f is the role size in viewport px (11 to 28), t the UI scale (1.0, 1.25, 1.5) and S the CSS px per viewport px (`input-and-controls.md`, 0.89 to 4). Auto default on touch: smallest t with `13 * t * S >= 12`, that is t >= 12 / (13 * S). Example 568x320 phone: S = 0.8875, t >= 1.04, so t = 1.25 and Body text is 14.4 CSS px. On 1280x720 desktop S = 2.0, t = 1.0, Body is 26 px; at 1920x1080, S = 3.0 and Body is 39 px.
 2. **Touch target.** `h_min = ceil(44 / S)` viewport px. Example: S = 0.8875 gives 50 px; S = 1.0417 (667x375) gives 43 px; S = 1.6 gives 28 px. List rows on touch are `max(20, h_min)` tall.
 3. **Right cluster edge.** `x_r = 634` with no touch overlay; `x_r = 640 - (74 + 20) * c - 6` with it (c from the touch layout). Example c = 1.24: x_r = 640 - 116.6 - 6 = 517.
 4. **Map row height.** `y_r = 318 - (r - 1) * 38` for r = 1 to 8 (8 is the boss): 318, 280, 242, 204, 166, 128, 90, 52.

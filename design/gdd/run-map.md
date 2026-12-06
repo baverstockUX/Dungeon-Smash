@@ -2,19 +2,19 @@
 
 > **Status**: Designed
 > **Author**: Christian + Claude agents
-> **Last Updated**: 2026-12-05
+> **Last Updated**: 2026-12-06
 > **Last Verified**: 2026-12-05
 > **Implements Pillar**: Every night is a different tale (primary); The dice tell the story
 
 ## Summary
 
-Each act is a seeded branching map of 7 rows plus a boss row, 2 to 4 nodes per row, drawn as a tabletop chart; the player picks a route node by node with keyboard, gamepad, mouse or touch.
+Each act is a seeded branching map of 7 rows plus a boss row, 2 to 4 nodes per row, shown as a side-on cutaway of the cellars below the Hollow Flagon; the player picks a route node by node with keyboard, gamepad, mouse or touch.
 
 > **Quick reference**: Layer: `Feature` · Priority: `MVP` · Key deps: `Rooms and Floors, Events, d20 Resolution, Run Economy, Tales`
 
 ## Overview
 
-At the start of each act the game generates a map from the run seed: row 1 is all Fight, row 4 has at least one Treasure, row 7 is all Hearth, and a single Boss sits above. Nodes in between are drawn by weighted roll per act, then repaired and validated against constraints (no two Elites in a row, at least two meaningfully different paths, a Merchant available, enough fights for XP). Edges never cross. Every node's content (room, event) is fixed at generation, so reloading cannot reroll it. The map is shown on one 640 × 360 screen as a chart on the tavern's gaming table, with the player as a miniature.
+At the start of each act the game generates a map from the run seed: row 1 is all Fight, row 4 has at least one Treasure, row 7 is all Hearth, and a single Boss sits above. Nodes in between are drawn by weighted roll per act, then repaired and validated against constraints (no two Elites in a row, at least two meaningfully different paths, a Merchant available, enough fights for XP). Edges never cross. Every node's content (room, event) is fixed at generation, so reloading cannot reroll it. The map is shown as a cellar cutaway: each node is a chamber cut into the rock, each edge a ladder, rope drop, stair or crawl tunnel, and the hero carries a lantern that lights only the next two rows.
 
 ## Player Fantasy
 
@@ -70,23 +70,29 @@ Inputs: `run_seed`, `act`, the active Tale (`tales.md`). RNG: the run's `map` st
 
 `run_seed` is created when the player arrives at the bar for a night (`d20-resolution.md` R13). Each named stream (`map`, `rooms`, `events`, `loot`, and the others in R12) is seeded once per run by `d20-resolution.md` F6 and continues across acts; stream states are written to the run save at each node. The run summary and pause menu show the seed as an 8-character code. Custom seed entry is a debug option in MVP (open question owned by `d20-resolution.md`).
 
-### Presentation (640 × 360)
+### Presentation: the cellar cutaway (640 × 360 game pixels, drawn at full resolution)
 
-- **Look**: a hand-inked chart on the gaming table; node icons are painted tokens, the player is a pewter miniature, travelled edges are inked solid, untravelled edges dotted.
-- **Layout**: rows bottom to top. Row y: `y_r = 330 - 38 × r` (row 1 at 292, row 7 at 64), Boss at 26. Node x: `x_i = 250 + (i - (n - 1) / 2) × 110`, jitter ±10 px x and ±4 px y from the map stream. The right panel (x 500 to 636) shows the info card. The whole act fits one screen; no scrolling.
-- **Icons**: 20 × 20 px with distinct silhouettes as well as colours (colour-blind safe): Fight crossed swords, Elite horned helm, Event question-marked scroll, Merchant coin purse, Hearth fireplace, Treasure chest, Boss the act boss's silhouette. Tale-pinned nodes carry Tobin's quill. Reachable nodes pulse (1.0 s cycle); visited nodes are stamped.
-- **Info card**: type name, one line of description, and for Elites "Guards a relic"; HP, gold, Luck tokens, level and "Act N, Row R" in a top strip.
+The map is a side-on cross-section of the earth below the Hollow Flagon, not a node chart. Only the presentation changed (2026-12-06, owner feedback that the chart read as a copy of Slay the Spire): the generator, node types, rows, branching rules, seeds, saves and the RunFlow API are untouched, so other presentations stay possible.
+
+- **Slice**: the act is a vertical slice. At the top is the room above (Act 1 the Hollow Flagon's taproom with its fireplace, bar and an open cellar hatch; Act 2 the lowest cellar of Act 1; Act 3 the cistern floor of Act 2), then floorboards, brick foundations and the act's earth going down. Rows run downwards: row 1 just below the landing at the foot of the hatch ladder, the Boss lair at the bottom, the Final Hand vault below the lair. Colours per act from the art bible (4.2, 4.4): Act 1 mauve stone with the Cellar Mould ramp (roots, mould blooms), Act 2 the Drowned Teal ramp (seepage, lead pipes, a flooded bottom), Act 3 the Velvet ramp with gold veins and velvet swags. A depth gauge down the left edge shows row numbers and the lair.
+- **Chambers**: each node is a cavity cut into the rock, arched or vaulted (the lair a wide cave with stalactites), with a brick or rock back wall and a floor. Its interior shows the type as a small vignette with a distinct silhouette, so meaning never rests on colour: Fight crossed blades on a shield; Elite a skull-marked iron door in a gold rim; Event a question-marked notice on a post with a candle; Merchant a cask counter with its hooded keeper and a coin sign; Hearth a campfire with a bedroll and kettle; Treasure a banded chest with spilled coin; Boss a portcullis under a horned skull between braziers, with the boss's name beneath; Final Hand a round door sealed by three dice. Tale-pinned chambers carry Tobin's quill.
+- **Connections are physical**: every edge is a passage from a mouth in the parent's floor to a hatch in the child's ceiling, chosen by the offset between the two mouths: aligned mouths get a **ladder**, or a **rope drop** when more than 44 px of rock separate the rooms; a sloping passage gets **stairs**, or a shored **crawl tunnel** when it is flatter than 1.7 : 1. Passages never cross each other and never pass through another chamber (each parent's floor and child's ceiling is split into ordered mouth slots, and edges never cross in index order).
+- **Layout** (`CutawayLayout`, presentation only): row tops `y_r = 180 + 90 × (r - 1)` game px (± 6 px look jitter), chamber cavities 76 to 86 × 50 px by type, centres `x_i = mid + (i - (n - 1) / 2) × s` with `s = min(112, (usable - widest - 12) / (n - 1))` and ± 6 px jitter, then pushed apart to keep at least 10 px of rock. The lair is 228 × 86 px, 22 px further down. Jitter and decoration come from a look seed (`map_seed ^ act`), never from gameplay streams, so a run always shows the same cellars.
+- **The lantern**: a darkness overlay (hard light bands with an ordered dither on the game-pixel grid) covers the cutaway. The hero's lantern lights the chambers around them; the next row is lit fully and the row after dimmer; visited chambers keep a dim warm glow and a chalk tally on the wall; passed chambers stay faintly visible. Chambers more than two rows ahead sit in darkness as faint silhouettes marked "?", and their type is not drawn at all (the details panel says "Unlit chamber"). The Boss lair is always identifiable, with two ember eyes in the dark. No relic, perk or forge upgrade in the current data reveals chambers (checked relics, perks, progression and forge data; the Map-reader's Lens reveals Event stats and Elite names, not darkness), so the reveal depth is a view parameter (`lantern_rows`, default 2) ready for one.
+- **The hero**: the Newcomer sprite (`SpriteLibrary` "newcomer", 2/3 scale, procedural figure if the art is missing) stands left of the vignette with a swinging lantern at the belt. On Go they walk across the floor, down the passage and through the hatch to the new chamber's stand spot (run, or fall on vertical drops), at 150 px/s clamped to `map.move_time` × 1 to 3; any confirm, click or tap skips the rest. Gold footprints mark the route to the selected chamber.
+- **Selection marks**: reachable chambers pulse with a Gold outline; the selected one has a bright double outline and a bobbing marker above it; an inspected chamber gets a thin Bone outline.
+- **Details panel** (right, 174 px): a notice slip showing the chamber in a lit niche, its type name, one line of description, the boss name or Tale beat, and how the way down reads ("Down the ladder", "Down a rope drop", "Down the stairs", "Through a crawl tunnel"), or "Out of reach" or "Beyond the lantern"; the Go button for mouse and touch; a legend of the six chamber vignettes; the seed. The top strip (HP, gold, Luck, Embers, level and XP, relics, "Act N, row R" or "the cellar door"), the act banner at the top of the cutaway, the act title card and the level-up panel are unchanged in behaviour.
 
 ### Navigation
 
-| Input | Select | Confirm | Inspect any node | Back / pause |
-| - | - | - | - | - |
-| Keyboard | Left / Right (A / D) cycles reachable nodes | Enter, Space or attack key | Tab toggles a free cursor (arrow keys) | Esc |
-| Gamepad | D-pad or left stick left / right | South button | North button toggles free cursor | East exits cursor; Start pauses |
-| Mouse | Hover | Click a selected node | Hover any node | Esc |
-| Touch | Tap a reachable node (selects, shows card with "Go") | Tap "Go" or tap the node again | Tap any node | Pause button top right |
+| Input | Select | Confirm | Inspect any chamber | Look ahead | Back / pause |
+| - | - | - | - | - | - |
+| Keyboard | Left / Right (A / D) move between reachable chambers | Enter, Space or attack key (again to skip the walk) | Hover with the mouse | Up / Down | Esc |
+| Gamepad | D-pad or left stick left / right | South button (again to skip the walk) | n/a | Stick up / down | Start pauses |
+| Mouse | Hover a reachable chamber | Click it, or the panel's Go | Hover any chamber | Wheel, or drag | Esc |
+| Touch | Tap a reachable chamber (selects, panel shows Go) | Tap it again, or Go | Tap any chamber | Drag up / down | Pause button top right |
 
-Default selection: the reachable node with x closest to the player's current node. Touch hit areas are 36 × 36 px (native), larger than the icon. Confirming moves the miniature along the edge (0.4 s), saves the run, then loads the node. Action names come from `input-and-controls.md`.
+Default selection: the reachable chamber whose centre is horizontally nearest the hero. Hit areas are the chamber cavity grown by 8 px for the mouse and 16 px for touch (a 76 × 50 chamber becomes 108 × 82 game px); a press that moves more than 8 px is a drag, not a tap. The camera follows the hero vertically, keeping their chamber near the top and the chosen chamber in view; on the landing it shows the room above. Action names come from `input-and-controls.md`.
 
 ### Act Transitions
 
@@ -108,7 +114,7 @@ Rooms (`rooms-and-floors.md`) and Events (`events.md`) receive act and row and r
 
 **F3 Path count**: `paths(node) = Σ paths(parent)` from row 1 (each row-1 node = 1); P = Σ over row 7. Range: 2 (every row width 2, straight edges) to a few hundred. Example: row 1 has 2 nodes; row 2 has 3 nodes with edges (0,0), (0,1), (1,2), so paths = 1, 1, 1; row 3 has 2 nodes with edges (0,0), (1,0), (2,1), so paths = 2, 1 and P over three rows = 3.
 
-**F4 Node position**: `x_i = 250 + (i - (n - 1) / 2) × 110`; for n = 4: 85, 195, 305, 415 px.
+**F4 Chamber position** (presentation): `x_i = mid + (i - (n - 1) / 2) × s`, `s = min(112, (usable - widest - 12) / (n - 1))`, `y_r = 180 + 90 × (r - 1)`; for the 466 px view (usable 30 to 454, mid 242) and n = 4 with widest 86: s = 108.7, centres 79, 188, 296, 405 before jitter. The generator's own `pos` field is no longer used for drawing.
 
 **F5 Act-transition heal**: `heal = round(0.25 × max_HP)`; 130 max HP heals 33. Rationale: row 7 Hearth already offers 30% before the boss; 25% after keeps row 1 of the next act fair without erasing the boss's cost.
 
@@ -158,15 +164,15 @@ Rooms (`rooms-and-floors.md`) and Events (`events.md`) receive act and row and r
 
 ## Visual/Audio Requirements
 
-Parchment chart, painted tokens, pewter miniature, ink edges. Sounds: token slide on move, a soft dice clack on confirm, quill scratch on Tale-pinned nodes.
+Cellar cutaway in the act's ramp, chamber vignettes, physical passages, the lantern's banded light, the Newcomer sprite. Sounds: footsteps and ladder creaks on the walk (`map_move` until bespoke sounds exist), a soft dice clack on confirm, quill scratch on Tale-pinned chambers.
 
 ## Game Feel
 
-The miniature hops along the edge in 0.4 s with a small landing bounce; confirming never takes longer than one press plus 0.4 s.
+The hero walks the passage in 0.4 to 1.2 s (length / 150 px/s, clamped by `map.move_time`); a second confirm skips the walk, so moving never needs more than two presses. The lantern flickers, hearth fires spark, candles and braziers burn, and the camera eases to follow.
 
 ## UI Requirements
 
-One-screen map, info card, top strip (HP, gold, Luck, level, act and row), legend on the inspect cursor. All node meaning readable without colour.
+Scrolling cutaway with a depth gauge, details panel with Go and legend, top strip (HP, gold, Luck, level, act and row). All chamber meaning readable without colour (vignette silhouettes; unlit chambers show "?").
 
 ## Cross-References
 
@@ -182,7 +188,7 @@ One-screen map, info card, top strip (HP, gold, Luck, level, act and row), legen
 6. Integration test: keyboard, gamepad, mouse and touch can each select and confirm a reachable node, and none can confirm an unreachable one.
 7. Integration test: after Boss death the player's HP rises by 25% of max HP (capped at max) and the next act's map loads.
 8. Integration test: quitting on the map and reloading shows the same map and position.
-9. Screenshot evidence: map screen at 640 × 360 with 4-node rows shows no overlapping icons or labels.
+9. Unit test (`tests/unit/run/cutaway_layout_test.gd`): over 180 maps the cutaway is deterministic, chambers stay inside the bounds and never overlap, every edge is a passage of a known kind that crosses no other chamber or passage, and mouths keep rock between them. Screenshot evidence at 1920 × 1080 for Acts 1, 2 and 3 in `production/qa/evidence/run/cutaway/`.
 10. Playtest: at least 70% of testers say a route choice in Act 1 was a real decision (post-run question).
 
 ## Open Questions

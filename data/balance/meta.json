@@ -396,7 +396,34 @@
       "walk_hint_s": 6.0,
       "clock_starts_hands": 2,
       "predawn_hands": 3,
-      "card_hands": 3
+      "card_hands": 3,
+      "tap": {
+        "_comment": "Tap or click a station to use it (owner playtest 2026-12-06). Distances in px at the 640 x 360 scale; min_target_css_px is the finger minimum on the real screen.",
+        "min_target_css_px": 44,
+        "pad_px": 4,
+        "arrive_px": 20,
+        "slow_px": 16,
+        "min_stick": 0.35,
+        "stall_s": 0.35,
+        "progress_px": 2,
+        "give_up_s": 2.5,
+        "hop_hold_s": 0.25,
+        "prompt_range_px": 160,
+        "pulse_scale": 1.12,
+        "pulse_s": 0.18,
+        "floor_walk": true,
+        "floor_arrive_px": 6,
+        "floor_margin_px": 16,
+        "use_button": false,
+        "hidden_touch_buttons": [
+          "attack",
+          "heavy",
+          "dash",
+          "cast",
+          "use_item",
+          "map"
+        ]
+      }
     },
     "act_names": [
       "the Cellars",

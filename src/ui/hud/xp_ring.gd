@@ -1,9 +1,10 @@
 class_name XpRing
 extends Control
 ## The level badge with an XP ring (hud-and-menus.md rule 3, Level and XP):
-## a pixel ring that fills clockwise from the top in Honey, the level number
-## in the middle, "MAX" at the level cap. Every pixel is computed, so the
-## ring stays crisp at 1x.
+## a ring that fills clockwise from the top in Honey around the level number.
+## Drawn with anti-aliased arcs rather than per-pixel squares, so with the
+## canvas_items stretch mode it is as crisp as the text beside it at any
+## screen resolution.
 
 ## Ring progress 0..1.
 var progress: float = 0.0:
@@ -23,47 +24,43 @@ var flash: float = 0.0:
 ## Fill colour.
 var fill_colour: Color = UiPalette.HONEY
 
-const SIZE: int = 20
+## Badge diameter in viewport px.
+const SIZE: int = 22
+## Ring thickness in viewport px.
+const RING_W: float = 3.0
+## Arc segments for a full circle (smooth at 4x).
+const SEGMENTS: int = 64
 
 
 func _init() -> void:
 	custom_minimum_size = Vector2(SIZE, SIZE)
+	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-## Whether pixel ([param x], [param y]) of a [param size] badge lies on the ring,
-## and its clockwise fraction from the top. Returns {"ring": bool, "f": float}.
-static func ring_pixel(x: int, y: int, size: int) -> Dictionary:
-	var c: float = (size - 1) / 2.0
-	var dx: float = x - c
-	var dy: float = y - c
-	var d: float = sqrt(dx * dx + dy * dy)
-	var r_out: float = size / 2.0 - 0.6
-	var r_in: float = r_out - 2.4
-	var f: float = fposmod(atan2(dx, -dy) / TAU, 1.0)
-	return {"ring": d <= r_out and d >= r_in, "f": f, "inside": d < r_in, "edge": d > r_out and d <= r_out + 1.0}
+## The filled arc for [param fraction] as (start, end) angles in radians,
+## clockwise from twelve o'clock (Godot's y axis points down).
+static func arc_angles(fraction: float) -> Vector2:
+	var f: float = clampf(fraction, 0.0, 1.0)
+	return Vector2(-PI / 2.0, -PI / 2.0 + TAU * f)
 
 
 func _draw() -> void:
-	for y: int in SIZE:
-		for x: int in SIZE:
-			var p: Dictionary = ring_pixel(x, y, SIZE)
-			var c: Color
-			if p["edge"]:
-				c = UiPalette.INK
-			elif p["ring"]:
-				c = fill_colour if float(p["f"]) < progress or progress >= 1.0 else UiPalette.UMBRA
-				if flash > 0.0:
-					c = c.lerp(UiPalette.CANDLE, flash)
-			elif p["inside"]:
-				c = UiPalette.SOOT
-			else:
-				continue
-			draw_rect(Rect2(x, y, 1, 1), c)
-	var font: Font = get_theme_default_font()
-	var fs: int = 10
+	var c := Vector2(SIZE, SIZE) / 2.0
+	var r_out: float = SIZE / 2.0
+	var r_mid: float = r_out - 1.0 - RING_W / 2.0
+	draw_circle(c, r_out, UiPalette.INK, true, -1.0, true)
+	draw_circle(c, r_mid - RING_W / 2.0, UiPalette.SOOT, true, -1.0, true)
+	draw_arc(c, r_mid, 0.0, TAU, SEGMENTS, UiPalette.UMBRA, RING_W, true)
+	var fill: Color = fill_colour.lerp(UiPalette.CANDLE, flash) if flash > 0.0 else fill_colour
+	if progress > 0.0:
+		var a: Vector2 = arc_angles(progress)
+		var n: int = maxi(ceili(SEGMENTS * progress), 2)
+		draw_arc(c, r_mid, a.x, a.y, n, fill, RING_W, true)
+	var font: Font = get_theme_font(&"font", &"LabelHud")
+	var fs: int = UiThemeBuilder.role_size(&"micro")
 	var text: String = str(level)
 	var w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	var pos := Vector2(roundf((SIZE - w) / 2.0), roundf(SIZE / 2.0 + font.get_ascent(fs) / 2.0 - 1.0))
+	var pos := Vector2(c.x - w / 2.0, c.y + (font.get_ascent(fs) - font.get_descent(fs)) / 2.0)
 	draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 2, UiPalette.INK)
 	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiPalette.STRAW)

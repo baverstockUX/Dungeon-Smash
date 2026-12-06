@@ -126,12 +126,11 @@ func _draw() -> void:
 		draw_rect(Rect2(2, -10, 5, 10), P.DARK_OAK)
 	if _invuln > 0.0 and fmod(_invuln, 0.12) < 0.06:
 		draw_rect(Rect2(-14, -52, 28, 52), Color(P.CANDLE, 0.15))
-	var font: Font = ThemeDB.fallback_font
+	var fs: int = UiThemeBuilder.live_role_size(&"hud")
 	for n: Dictionary in _numbers:
 		var tt: float = float(n["t"])
 		var p := Vector2(-6.0 + float(n["x"]), -60.0 - tt * 20.0)
-		draw_string(font, p + Vector2(1, 1), str(n["v"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, P.INK)
-		draw_string(font, p, str(n["v"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, P.EMBER_RED)
+		UiThemeBuilder.draw_world_text(self, p, str(n["v"]), fs, UiPalette.readable_on(P.EMBER_RED, P.INK))
 	var w: float = 32.0
 	draw_rect(Rect2(-w * 0.5 - 1, -70, w + 2, 4), P.INK)
 	draw_rect(Rect2(-w * 0.5, -69, w * float(health.hp) / float(health.max_hp), 2), P.LICHEN)

@@ -293,8 +293,7 @@ func _draw() -> void:
 			draw_circle(_centre, fr, Color(P.LICHEN, 0.12))
 			draw_arc(_centre, fr, 0.0, TAU, 32, P.INK, 3.0)
 			draw_arc(_centre, fr, 0.0, TAU, 32, P.CANDLE, 1.0)
-			var font: Font = ThemeDB.fallback_font
-			draw_string(font, _centre + Vector2(-14, -fr - 4.0), "FOLD", HORIZONTAL_ALIGNMENT_CENTER, -1, 8, P.CANDLE)
+			UiThemeBuilder.draw_world_text(self, _centre + Vector2(-fr, -fr - 6.0), "FOLD", UiThemeBuilder.live_role_size(&"hud"), P.CANDLE, fr * 2.0, HORIZONTAL_ALIGNMENT_CENTER)
 			if _body_ok():
 				_big_d20(body.global_position + Vector2(0, -body.def.body_size.y - 30.0 - 30.0 * k), 0)
 		&"blink":
@@ -348,6 +347,9 @@ func _big_d20(at: Vector2, value: int) -> void:
 	for p: Vector2 in pts:
 		inner.append(at + (p - at) * 0.88)
 	draw_colored_polygon(inner, P.BONE if value > 0 else Color(P.ARCANE_LIGHT, 0.7))
-	var font: Font = ThemeDB.fallback_font
 	var txt: String = str(value) if value > 0 else "20"
-	draw_string(font, at + Vector2(-12, 5), txt, HORIZONTAL_ALIGNMENT_CENTER, 24, 14, P.EMBER_RED if value > 0 else P.CANDLE)
+	# Numerals sized by the die (most of its face), outlined so they read
+	# over both the Bone face and the Arcane glow.
+	var fs: int = roundi(s * 0.875)
+	var face: Color = UiPalette.readable_on(P.EMBER_RED, P.BONE, UiPalette.AA_LARGE) if value > 0 else P.CANDLE
+	UiThemeBuilder.draw_world_text(self, at + Vector2(-s, roundf(fs * 0.36)), txt, fs, face, s * 2.0, HORIZONTAL_ALIGNMENT_CENTER)

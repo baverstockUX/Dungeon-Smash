@@ -62,18 +62,21 @@ func _build() -> void:
 	_counter.act = _run.act
 	_counter.position = Vector2(15, 30)
 	_counter.size = Vector2(610, 100)
+	# A tap on the shopkeeper (owner playtest 2026-12-06): a nod and a word.
+	_counter.tapped.connect(func() -> void: _flash("Take your time. Pick anything off the counter.", NodeUiKit.CANDLE))
 	add_child(_counter)
 	var frame: PanelContainer = NodeUiKit.panel(NodeUiKit.outline_box(NodeUiKit.OAK))
 	frame.position = Vector2(14, 29)
 	frame.size = Vector2(612, 102)
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(frame)
-	var title: Label = NodeUiKit.label("The Merchant", NodeUiKit.STRAW, 20, true)
+	var title: Label = NodeUiKit.label("The Merchant", NodeUiKit.STRAW, &"heading", true)
 	title.position = Vector2(16, 2)
 	add_child(title)
 
 	var actions := HBoxContainer.new()
-	actions.position = Vector2(300, 4)
+	# Ends short of the corner close button's hit area.
+	actions.position = Vector2(260, 4)
 	actions.size = Vector2(324, 22)
 	actions.alignment = BoxContainer.ALIGNMENT_END
 	actions.add_theme_constant_override(&"separation", 4)
@@ -100,31 +103,35 @@ func _build() -> void:
 	info.add_child(col)
 	var top := HBoxContainer.new()
 	col.add_child(top)
-	_info_title = NodeUiKit.label("", NodeUiKit.STRAW, 12)
+	_info_title = NodeUiKit.label("", NodeUiKit.STRAW, &"body")
 	_info_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(_info_title)
-	_info_price = NodeUiKit.label("", NodeUiKit.GOLD, 10)
+	_info_price = NodeUiKit.label("", NodeUiKit.GOLD, &"micro")
 	top.add_child(_info_price)
-	_info_body = NodeUiKit.label("", NodeUiKit.BONE, 10)
+	_info_body = NodeUiKit.label("", NodeUiKit.BONE, &"micro")
 	_info_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info_body.custom_minimum_size = Vector2(596, 0)
 	col.add_child(_info_body)
 
-	_status = NodeUiKit.label("", NodeUiKit.CANDLE, 10)
+	_status = NodeUiKit.label("", NodeUiKit.CANDLE, &"micro")
 	_status.position = Vector2(18, 336)
 	add_child(_status)
-	_toast = NodeUiKit.label("", NodeUiKit.SPARK, 12, true)
+	_toast = NodeUiKit.label("", NodeUiKit.SPARK, &"body", true)
 	_toast.position = Vector2(200, 336)
 	_toast.size = Vector2(420, 16)
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(_toast)
+	# Corner close button: Leave, finger-sized on a phone. Esc stays the
+	# pause key here, as before.
+	var closer: ModalCloser = ModalCloser.attach(self, self, _on_leave, CloseRules.new(true, CloseRules.Outside.PASS))
+	closer.handle_cancel = false
 
 
 func _small_button(text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(78, 22)
-	b.add_theme_font_size_override(&"font_size", 10)
+	b.add_theme_font_size_override(&"font_size", UiThemeBuilder.live_role_size(&"micro"))
 	b.pressed.connect(cb)
 	return b
 
@@ -167,21 +174,21 @@ func _make_card(slot: int) -> Button:
 	col.add_theme_constant_override(&"separation", 0)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(col)
-	var name_l: Label = NodeUiKit.label(_shop.display_name(slot), NodeUiKit.ASH if sold else NodeUiKit.CANDLE, 10)
+	var name_l: Label = NodeUiKit.label(_shop.display_name(slot), NodeUiKit.ASH if sold else NodeUiKit.CANDLE, &"micro")
 	name_l.clip_text = true
 	name_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(name_l)
-	var price_l: Label = NodeUiKit.label("", NodeUiKit.GOLD, 12, true)
+	var price_l: Label = NodeUiKit.label("", NodeUiKit.GOLD, &"body", true)
 	price_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if sold:
 		price_l.text = "Sold"
-		price_l.add_theme_color_override(&"font_color", NodeUiKit.ASH)
+		price_l.add_theme_color_override(&"font_color", NodeUiKit.text_colour(NodeUiKit.ASH, NodeUiKit.DARK_OAK))
 	else:
 		var p: int = _shop.price_of(slot)
 		price_l.text = "%d gold" % p
 		if p > _run.gold:
-			price_l.add_theme_color_override(&"font_color", NodeUiKit.EMBER_RED)
+			price_l.add_theme_color_override(&"font_color", NodeUiKit.text_colour(NodeUiKit.EMBER_RED, NodeUiKit.DARK_OAK))
 		if not str(it.get("haggle", "")).is_empty():
 			price_l.text += "  haggled" if str(it["haggle"]) != "fumble" else "  marked up"
 	col.add_child(price_l)
@@ -263,10 +270,10 @@ func _confirm(slot: int) -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override(&"separation", 6)
 	box.add_child(col)
-	var q: Label = NodeUiKit.label("Buy %s for %d gold?" % [_shop.display_name(slot), _shop.price_of(slot)], NodeUiKit.CANDLE, 12)
+	var q: Label = NodeUiKit.label("Buy %s for %d gold?" % [_shop.display_name(slot), _shop.price_of(slot)], NodeUiKit.CANDLE, &"body")
 	q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(q)
-	var left: Label = NodeUiKit.label("You will have %d gold left." % (_run.gold - _shop.price_of(slot)), NodeUiKit.PEWTER, 10)
+	var left: Label = NodeUiKit.label("You will have %d gold left." % (_run.gold - _shop.price_of(slot)), NodeUiKit.PEWTER, &"micro")
 	left.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(left)
 	var row := HBoxContainer.new()
@@ -359,7 +366,7 @@ func _save() -> void:
 
 func _flash(text: String, colour: Color) -> void:
 	_toast.text = text
-	_toast.add_theme_color_override(&"font_color", colour)
+	_toast.add_theme_color_override(&"font_color", NodeUiKit.text_colour(colour))
 	_toast.modulate.a = 1.0
 	var t := create_tween()
 	t.tween_interval(2.4)

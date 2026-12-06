@@ -23,6 +23,11 @@ var pop_s: float = 0.12
 var reduce_flashing: bool = false
 ## Colour-blind safe palette.
 var safe_palette: bool = false
+## Text size setting percent (100, 125, 150).
+var text_scale_pct: int = 100
+
+## Size of the little die beside fumble and save popups.
+const DIE_SIZE: int = 20
 
 var _label: Label
 var _burst_t: float = 0.0
@@ -43,12 +48,14 @@ func play(kind: StringName, text: String, at: Vector2, life_s: float) -> void:
 	style = kind
 	_label.text = text
 	var ls := LabelSettings.new()
-	ls.font_size = 20 if kind == &"crit" else (16 if kind == &"level" else 12)
-	ls.font_color = _colour()
-	ls.outline_size = 4
+	ls.font = UiThemeBuilder.numeric_font()
+	ls.font_size = font_size_for(kind, text_scale_pct)
+	# Text sits on its Ink outline (or the Soot save card): keep WCAG AA.
+	ls.font_color = UiPalette.readable_on(_colour(), UiPalette.SOOT)
+	ls.outline_size = UiThemeBuilder.WORLD_OUTLINE + 1
 	ls.outline_color = UiPalette.INK
-	ls.shadow_size = 0
-	ls.shadow_color = Color(UiPalette.INK, 0.8)
+	ls.shadow_size = UiThemeBuilder.WORLD_OUTLINE + 1
+	ls.shadow_color = Color(UiPalette.INK, 0.6)
 	ls.shadow_offset = Vector2(0, 2)
 	_label.label_settings = ls
 	_label.reset_size()
@@ -59,16 +66,16 @@ func play(kind: StringName, text: String, at: Vector2, life_s: float) -> void:
 	position = (at - lsize / 2.0).round()
 	if kind == &"fumble":
 		_die = D20Glyph.new()
-		_die.die_size = 16
+		_die.die_size = DIE_SIZE
 		_die.face = 1
 		_die.look = &"fumble"
-		_die.position = Vector2(-18, floorf((lsize.y - 16) / 2.0))
+		_die.position = Vector2(-DIE_SIZE - 3, floorf((lsize.y - DIE_SIZE) / 2.0))
 		add_child(_die)
 	elif kind == &"save_ok" or kind == &"save_fail":
 		_die = D20Glyph.new()
-		_die.die_size = 16
+		_die.die_size = DIE_SIZE
 		_die.face = 0
-		_die.position = Vector2(-18, floorf((lsize.y - 16) / 2.0))
+		_die.position = Vector2(-DIE_SIZE - 3, floorf((lsize.y - DIE_SIZE) / 2.0))
 		add_child(_die)
 	var t: Tween = create_tween()
 	if kind == &"crit" or kind == &"level":
@@ -88,6 +95,17 @@ func play(kind: StringName, text: String, at: Vector2, life_s: float) -> void:
 	t.chain().tween_callback(queue_free)
 
 
+## Font size for popup [param kind] at text size [param pct]: crits are the
+## biggest, level ups next, everything else a little over HUD size.
+static func font_size_for(kind: StringName, pct: int = 100) -> int:
+	match kind:
+		&"crit":
+			return UiThemeBuilder.role_size(&"heading", pct) + 6
+		&"level":
+			return UiThemeBuilder.role_size(&"heading", pct) + 2
+	return UiThemeBuilder.role_size(&"hud", pct) + 2
+
+
 func _process(delta: float) -> void:
 	if _burst_t > 0.0:
 		_burst_t = maxf(_burst_t - delta * 2.5, 0.0)
@@ -97,9 +115,10 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var c: Vector2 = (size / 2.0).floor()
 	if style == &"save_ok" or style == &"save_fail":
-		draw_rect(Rect2(-21, -2, size.x + 25, size.y + 4), UiPalette.INK)
-		draw_rect(Rect2(-20, -1, size.x + 23, size.y + 2), UiPalette.SOOT)
-		draw_rect(Rect2(-20, -1, size.x + 23, 1), UiPalette.HONEY)
+		var left: float = -DIE_SIZE - 5.0
+		draw_rect(Rect2(left - 1.0, -2, size.x - left + 5.0, size.y + 4), UiPalette.INK)
+		draw_rect(Rect2(left, -1, size.x - left + 3.0, size.y + 2), UiPalette.SOOT)
+		draw_rect(Rect2(left, -1, size.x - left + 3.0, 1), UiPalette.HONEY)
 	if (style == &"crit" or style == &"level") and _burst_t > 0.0:
 		var r_out: float = 14.0 + 26.0 * (1.0 - _burst_t)
 		var r_in: float = r_out * 0.45

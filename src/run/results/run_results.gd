@@ -85,6 +85,10 @@ func _build() -> void:
 	_button.focus_neighbor_top = _button.get_path_to(_button)
 	_button.focus_neighbor_bottom = _button.get_path_to(_button)
 	_button.pressed.connect(_on_continue)
+	# Corner close button on the ledger page, cancel and the back gesture
+	# all go back to the tavern; a tap beside the page does nothing (the
+	# night's tally is worth reading).
+	ModalCloser.attach(self, _page, _on_continue, CloseRules.new(true, CloseRules.Outside.PASS))
 	add_child(_button)
 	_button.grab_focus()
 	# Count the Embers up, then stamp the seal.
@@ -95,6 +99,8 @@ func _build() -> void:
 
 
 func _on_continue() -> void:
+	if _button.disabled:
+		return
 	_button.disabled = true
 	SceneRouter.go(&"tavern")
 

@@ -45,6 +45,10 @@ var flash: bool = false:
 ## Font size of the numeral; 0 picks one from [member die_size].
 var numeral_size: int = 0
 
+## Smallest die that shows its numeral: below this the face is too small
+## for a 10 px numeral (hud-and-menus.md: nothing under 10 px is drawn).
+const MIN_NUMERAL_DIE: int = 16
+
 const LOOKS: Dictionary[StringName, Array] = {
 	# light, mid, dark, face, numeral
 	&"bone": [UiPalette.CANDLE, UiPalette.BONE, UiPalette.PEWTER, UiPalette.CANDLE, UiPalette.SOOT],
@@ -124,19 +128,29 @@ func _draw() -> void:
 			Vector2(floorf(s * 0.38), floorf(s * 0.55)), Vector2(floorf(s * 0.58), floorf(s * 0.86)),
 		])
 		draw_polyline(_offset(crack), UiPalette.INK, 1.0)
-	if face > 0 and s >= 14:
+	if face > 0 and s >= MIN_NUMERAL_DIE:
 		_draw_numeral(tri, colours[4])
 
 
 func _draw_numeral(tri: PackedVector2Array, colour: Color) -> void:
 	var font: Font = get_theme_default_font()
-	var size: int = numeral_size if numeral_size > 0 else maxi(8, floori(die_size * 0.34))
+	var size: int = numeral_size if numeral_size > 0 else numeral_size_for(die_size)
 	var text: String = str(face)
 	var text_size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size)
 	var cx: float = tri[0].x + 0.5
 	var cy: float = (tri[0].y + tri[1].y * 2.0) / 3.0 + 1.0
 	var pos := Vector2(roundf(cx - text_size.x / 2.0), roundf(cy + font.get_ascent(size) / 2.0 - 1.0))
+	# A halo in the face colour keeps facet lines from cutting through the
+	# digits; at full resolution those crossings were the die's noisiest detail.
+	var face_col: Color = UiPalette.CANDLE if flash else (LOOKS.get(look, LOOKS[&"bone"]) as Array)[3]
+	draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, maxi(2, floori(size / 8.0)), face_col)
 	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, colour)
+
+
+## Numeral font size for a die of [param die_px]: a third of the die, never
+## under [constant UiThemeBuilder.MIN_FONT_SIZE].
+static func numeral_size_for(die_px: int) -> int:
+	return maxi(UiThemeBuilder.MIN_FONT_SIZE, floori(die_px * 0.36))
 
 
 # Lines are drawn through pixel centres so 1 px widths stay crisp.

@@ -2,7 +2,7 @@ class_name TavernWalker
 extends CharacterBody2D
 ## The Newcomer's stand-in in the tavern when the real player scene is not
 ## available (tavern-hub.md: walk, jump, no combat). Reads only the
-## move_left, move_right and jump actions. Speeds come from
+## move_left, move_right and jump actions, or [member scripted_input]. Speeds come from
 ## balance.meta.tavern (set by the composition root). Origin at the feet.
 
 const P = preload("res://src/meta/tavern/tavern_palette.gd")
@@ -11,6 +11,9 @@ var speed: float = 300.0
 var accel: float = 2400.0
 var jump_velocity: float = 670.0
 var gravity: float = 1960.0
+## When set, read instead of the InputMap (tap to walk; same contract as
+## [member PlayerBody.scripted_input]).
+var scripted_input: PlayerInputFrame = null
 var _locked: bool = false
 var _facing: int = 1
 var _anim: AnimatedSprite2D
@@ -56,12 +59,18 @@ func facing() -> int:
 func _physics_process(delta: float) -> void:
 	_t += delta
 	var axis: float = 0.0
-	if not _locked:
+	var jump: bool = false
+	if not _locked and scripted_input != null:
+		axis = scripted_input.move_x
+		jump = scripted_input.jump_pressed
+		scripted_input.consume()
+	elif not _locked:
 		axis = Input.get_axis(&"move_left", &"move_right")
+		jump = Input.is_action_just_pressed(&"jump")
 	velocity.x = move_toward(velocity.x, axis * speed, accel * delta)
 	if not is_on_floor():
 		velocity.y += gravity * delta
-	elif not _locked and Input.is_action_just_pressed(&"jump"):
+	elif jump:
 		velocity.y = -jump_velocity
 	move_and_slide()
 	if absf(axis) > 0.1:

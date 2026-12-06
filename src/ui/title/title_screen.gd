@@ -98,9 +98,14 @@ func _build_glows() -> void:
 		s.position = Vector2(l.x, l.y)
 		s.scale = Vector2.ONE * (l.z * 2.0 / 64.0)
 		s.modulate = Color(UiPalette.HEARTH_4, 0.6)
+		# Soft light, not pixel art: filter it so the falloff is smooth at
+		# full resolution instead of 64 blocky steps.
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		_glow_layer.add_child(s)
 		_glows.append(s)
-	_logo_glow.texture = glow_texture(128)
+	_logo_glow.texture = glow_texture(256)
+	_logo_glow.scale = Vector2(1.5, 0.5)
+	_logo_glow.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_logo_glow.material = add
 
 

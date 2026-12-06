@@ -28,9 +28,20 @@ func test_apply_scales_theme_font_sizes_and_never_below_10() -> void:
 	var t := Theme.new()
 	var a := AccessibilityApplier.new(t)
 	a.apply({"text_scale_pct": 150})
-	assert_int(t.get_font_size(&"font_size", &"LabelBody")).is_equal(18)
-	assert_int(t.get_font_size(&"font_size", &"LabelMicro")).is_equal(15)
+	assert_int(t.get_font_size(&"font_size", &"LabelBody")).is_equal(UiThemeBuilder.role_size(&"body", 150))
+	assert_int(t.get_font_size(&"font_size", &"LabelMicro")).is_equal(UiThemeBuilder.role_size(&"micro", 150))
 	a.apply({"text_scale_pct": 100})
-	assert_int(t.get_font_size(&"font_size", &"LabelMicro")).is_equal(10)
+	assert_int(t.get_font_size(&"font_size", &"LabelMicro")).is_equal(UiThemeBuilder.ROLE_SIZES[&"micro"])
 	for type_name: StringName in UiThemeBuilder.TYPE_ROLES:
-		assert_int(t.get_font_size(&"font_size", type_name)).is_greater_equal(10)
+		assert_int(t.get_font_size(&"font_size", type_name)).is_greater_equal(UiThemeBuilder.MIN_FONT_SIZE)
+
+
+func test_content_stretch_follows_pixel_perfect() -> void:
+	assert_int(AccessibilityApplier.content_stretch(true, "fractional")).is_equal(Window.CONTENT_SCALE_STRETCH_INTEGER)
+	assert_int(AccessibilityApplier.content_stretch(false, "integer")).is_equal(Window.CONTENT_SCALE_STRETCH_FRACTIONAL)
+
+
+func test_content_stretch_auto_uses_project_mode() -> void:
+	assert_int(AccessibilityApplier.content_stretch("auto", "integer")).is_equal(Window.CONTENT_SCALE_STRETCH_INTEGER)
+	assert_int(AccessibilityApplier.content_stretch("auto", "fractional")).is_equal(Window.CONTENT_SCALE_STRETCH_FRACTIONAL)
+	assert_int(AccessibilityApplier.content_stretch(null, "fractional")).is_equal(Window.CONTENT_SCALE_STRETCH_FRACTIONAL)

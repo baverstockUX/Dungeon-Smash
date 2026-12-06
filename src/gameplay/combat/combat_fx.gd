@@ -2,9 +2,16 @@ class_name CombatFx
 extends Node2D
 ## World-space combat VFX (combat.md R12, art-bible.md 7 feedback VFX): hit
 ## sparks, the crit starburst and gold puff, fumble puffs, dust, rising
-## damage numbers and roll words in the 5 x 7 [PixelFont], the Frost Nova
-## ring, Ward shell flashes and dash afterimages. Drawn on the pixel grid in
-## master palette colours. A thin view: callers decide what to show.
+## damage numbers and roll words, the Frost Nova ring, Ward shell flashes and
+## dash afterimages. Drawn in master palette colours. A thin view: callers
+## decide what to show.
+##
+## Numbers and words are drawn in a bold cut of the UI font at the UI text
+## roles (hud-and-menus.md rule 1), so they rasterise crisply at the screen's
+## own resolution and follow the Text size setting: a thick Ink outline and a
+## drop shadow keep them legible over any background. Each pops in large and
+## snaps down to size (balance.combat.fx number_pop_*); crits are bigger and
+## gold.
 ##
 ## The node is top level, so add it anywhere (the player keeps one as a child)
 ## and pass world positions. Randomness is cosmetic only ([member rng]).
@@ -23,6 +30,9 @@ var rng: RandomNumberGenerator = null
 var cfg: Dictionary = {}
 
 var _fx: Array[Dictionary] = []
+
+## The bold face shared by every pop-up (built once).
+static var _bold: FontVariation = null
 
 
 func _ready() -> void:
@@ -80,27 +90,68 @@ func burst(pos: Vector2, n: int, colours: Array, speed: float) -> void:
 			"life": _r(0.25, 0.45), "c": colours[i % colours.size()]})
 
 
-## Rising words in the pixel face (crit and fumble text, save pop-ups).
+## Rising words (crit and fumble text, save pop-ups). [param scale] 1 is the
+## HUD text role, 2 or more the Heading role.
 func word(pos: Vector2, text: String, colour: Color, scale: int = 1, rise: float = -1.0, life: float = -1.0) -> void:
 	_add({"k": KIND_TEXT, "p": pos, "text": text, "c": colour, "s": scale,
+		"fs": text_size(&"heading" if scale >= 2 else &"hud"), "pop": _f("word_pop_scale", 1.2),
 		"rise": rise if rise >= 0.0 else _f("roll_text_rise_px", 12.0), "life": life if life > 0.0 else _f("roll_text_s", 0.8)})
 
 
-## A rising damage number: Candle normal, Spark at 2x for crits, Pewter for
-## fumbles, Ember red for damage to the player.
+## A rising damage number: Candle at the Body role normally; crits in the
+## semantic crit gold at the larger Heading role with a bigger pop; fumbles
+## Pewter; damage to the player in the damage-taken red. The colour-blind
+## palette setting swaps the semantic colours.
 func number(pos: Vector2, amount: int, crit: bool = false, fumble: bool = false, to_player: bool = false) -> void:
-	var colour: Color = CombatPalette.CANDLE
-	if to_player:
-		colour = CombatPalette.EMBER_RED
-	elif crit:
-		colour = CombatPalette.SPARK
-	elif fumble:
-		colour = CombatPalette.PEWTER
 	var p: Vector2 = pos + Vector2(_r(-4.0, 4.0), 0.0)
+	var colour: Color = number_colour(crit, fumble, to_player, UiThemeBuilder.live_colourblind())
 	if crit:
-		word(p, str(amount), colour, 2, _f("crit_number_rise_px", 12.0), _f("crit_number_s", 0.4) + 0.25)
+		_add({"k": KIND_TEXT, "p": p, "text": str(amount), "c": colour, "s": 2, "fs": text_size(&"heading"),
+			"pop": _f("crit_number_pop_scale", 1.8), "rise": _f("crit_number_rise_px", 12.0), "life": _f("crit_number_s", 0.4) + 0.25})
 	else:
-		word(p, str(amount), colour, 1, _f("number_rise_px", 8.0), _f("number_s", 0.3) + 0.2)
+		_add({"k": KIND_TEXT, "p": p, "text": str(amount), "c": colour, "s": 1, "fs": text_size(&"body"),
+			"pop": _f("number_pop_scale", 1.4), "rise": _f("number_rise_px", 8.0), "life": _f("number_s", 0.3) + 0.2})
+
+
+## The colour of a damage number (see [method number]). [param safe] picks
+## the colour-blind safe semantic set.
+static func number_colour(crit: bool, fumble: bool, to_player: bool, safe: bool = false) -> Color:
+	if to_player:
+		return UiPalette.semantic_text(&"damage_taken", UiPalette.INK, safe)
+	if crit:
+		return UiPalette.semantic(&"crit", safe)
+	if fumble:
+		return UiPalette.semantic_text(&"fumble", UiPalette.INK, safe)
+	return UiPalette.CANDLE
+
+
+## Font size of pop-up text in UI text [param role] at the player's Text size.
+static func text_size(role: StringName) -> int:
+	return UiThemeBuilder.live_role_size(role)
+
+
+## Pop scale at [param t] seconds into a pop-up: starts at [param peak] and
+## eases out to 1.0 over [param pop_s] (a quick punch, then it holds).
+static func pop_scale(t: float, peak: float, pop_s: float) -> float:
+	if pop_s <= 0.0 or t >= pop_s:
+		return 1.0
+	var u: float = clampf(t / pop_s, 0.0, 1.0)
+	return 1.0 + (peak - 1.0) * pow(1.0 - u, 3.0)
+
+
+## Outline width (px) for pop-up text of [param font_size]: thick enough to
+## read over sparks and bright tiles.
+static func outline_for(font_size: int) -> int:
+	return maxi(UiThemeBuilder.WORLD_OUTLINE * 2, roundi(font_size * 0.5))
+
+
+## The bold pop-up face: the default UI font, emboldened.
+static func bold_font() -> Font:
+	if _bold == null:
+		_bold = FontVariation.new()
+		_bold.base_font = ThemeDB.fallback_font
+		_bold.variation_embolden = 0.7
+	return _bold
 
 
 ## Expanding ring (Frost Nova 112 px, Ward pop).
@@ -163,14 +214,7 @@ func _draw() -> void:
 				var sz: float = 2.0 if k < 0.5 else 1.0
 				draw_rect(Rect2(p, Vector2(sz, sz)), pc)
 			KIND_TEXT:
-				var tc: Color = e["c"]
-				var fade: float = 1.0 if k < 0.6 else 1.0 - (k - 0.6) / 0.4
-				tc.a = fade
-				var ease_k: float = 1.0 - pow(1.0 - k, 3.0)
-				var ink := CombatPalette.INK
-				ink.a = fade
-				var sc: int = int(e["s"])
-				PixelFont.draw_centred(self, p.x, roundf(p.y - float(e["rise"]) * ease_k - PixelFont.GLYPH_H * sc), String(e["text"]), tc, sc, ink)
+				_draw_text(e, p, k)
 			KIND_RING:
 				var rc: Color = e["c"]
 				rc.a *= 1.0 - k
@@ -189,6 +233,27 @@ func _draw() -> void:
 				draw_set_transform(p, 0.0, Vector2(-1, 1) if bool(e["flip"]) else Vector2.ONE)
 				draw_texture(tex, (e["o"] as Vector2) - size / 2.0, gc)
 				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _draw_text(e: Dictionary, p: Vector2, k: float) -> void:
+	var tc: Color = e["c"]
+	var fade: float = 1.0 if k < 0.6 else 1.0 - (k - 0.6) / 0.4
+	tc.a = fade
+	var ease_k: float = 1.0 - pow(1.0 - k, 3.0)
+	var ink := CombatPalette.INK
+	ink.a = fade
+	var shadow := CombatPalette.INK
+	shadow.a = fade * 0.6
+	var fs: int = maxi(1, roundi(float(e["fs"]) * pop_scale(float(e["t"]), float(e["pop"]), _f("number_pop_s", 0.12))))
+	var font: Font = bold_font()
+	var text: String = String(e["text"])
+	var w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	# The anchor is the bottom of the text, as before; the pop grows upwards.
+	var base := Vector2(roundf(p.x - w * 0.5), roundf(p.y - float(e["rise"]) * ease_k - font.get_descent(fs)))
+	var ol: int = outline_for(fs)
+	draw_string_outline(font, base + Vector2(0, 2), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ol, shadow)
+	draw_string_outline(font, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ol, ink)
+	draw_string(font, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, tc)
 
 
 func _draw_shards(p: Vector2, k: float, dir: int, core: Color, edge: Color) -> void:

@@ -75,3 +75,20 @@ func test_keys_in_tab_hides_desktop_and_touch_only() -> void:
 	assert_bool(SettingsModel.keys_in_tab(&"display", false, true).has("display_mode")).is_false()
 	assert_bool(SettingsModel.keys_in_tab(&"display", true, true).has("display_mode")).is_true()
 	assert_int(SettingsModel.keys_in_tab(&"controls", true, false).size()).is_equal(0)
+
+
+func test_pixel_perfect_is_auto_on_off_on_display_tab() -> void:
+	var m: SettingsModel = _model()
+	assert_str(str(m.value("pixel_perfect"))).is_equal("auto")
+	assert_str(m.display("pixel_perfect")).is_equal("Auto")
+	m.step("pixel_perfect", 1)
+	assert_bool(m.value("pixel_perfect") is bool and m.value("pixel_perfect")).is_true()
+	assert_str(m.display("pixel_perfect")).is_equal("On")
+	m.step("pixel_perfect", 1)
+	assert_str(m.display("pixel_perfect")).is_equal("Off")
+	assert_bool(SettingsModel.keys_in_tab(&"display", false, false).has("pixel_perfect")).is_true()
+
+
+func test_pixel_perfect_keeps_saved_bool_and_drops_junk() -> void:
+	assert_str(SettingsModel.new({"pixel_perfect": false}).display("pixel_perfect")).is_equal("Off")
+	assert_str(str(SettingsModel.new({"pixel_perfect": "sharp"}).value("pixel_perfect"))).is_equal("auto")

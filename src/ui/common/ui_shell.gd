@@ -1,7 +1,7 @@
 class_name UiShell
 extends RefCounted
 ## Installs the UI's persistent overlays on the SceneRouter shell, once:
-## [ToastLayer], [Fader] and, in debug builds, [UiShot] when
+## [ToastLayer], [Fader], [BackRouter] (the phone's back gesture as Esc) and, in debug builds, [UiShot] when
 ## [code]--shot=[/code] is on the command line. Safe to call from every
 ## screen's composition root (title, HUD, menus); only the first call adds
 ## anything. The first call also applies the Text size setting to the shared
@@ -13,6 +13,7 @@ extends RefCounted
 const TOAST_NAME: StringName = &"UiToastLayer"
 const FADER_NAME: StringName = &"UiFader"
 const SHOT_NAME: StringName = &"UiShot"
+const BACK_NAME: StringName = &"UiBackRouter"
 const THEME_PATH: String = "res://assets/ui/theme.tres"
 
 
@@ -30,6 +31,10 @@ static func install(router: Node) -> void:
 		var fader := Fader.new()
 		fader.name = FADER_NAME
 		router.add_child(fader)
+	if not router.has_node(NodePath(BACK_NAME)):
+		var back := BackRouter.new()
+		back.name = BACK_NAME
+		router.add_child(back)
 	if OS.is_debug_build() and not router.has_node(NodePath(SHOT_NAME)):
 		var shot := UiShot.new()
 		shot.name = SHOT_NAME

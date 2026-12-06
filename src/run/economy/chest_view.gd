@@ -11,7 +11,13 @@ extends Control
 ## chest.locked = true
 ## chest.rattle()
 ## chest.open()      # tweens [member open_amount] to 1
+## chest.tapped.connect(_on_chest_tapped)   # a tap or click on the chest
 ## [/codeblock]
+
+## The chest itself was tapped or clicked (owner playtest 2026-12-06: tap
+## the thing to use it). The chest hops as press feedback; the screen
+## decides what a tap means.
+signal tapped
 
 ## Seconds the lid takes to open.
 const OPEN_S: float = 0.7
@@ -34,12 +40,15 @@ var open_amount: float = 0.0:
 
 var _t: float = 0.0
 var _rattle: float = 0.0
+var _pop: float = 0.0
 var _motes: Array[Dictionary] = []
 var _rng: RandomNumberGenerator
 
 
 func _init() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Only the chest and its plinth take taps (see _has_point).
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_rng = Rng.streams.cosmetic() if Rng != null and Rng.streams != null else RandomNumberGenerator.new()
 
 
@@ -55,9 +64,29 @@ func open() -> void:
 	tw.tween_property(self, "open_amount", 1.0, OPEN_S).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
+## The chest's tap target in local px: body, lid and plinth, padded and
+## grown to the 44 CSS px finger minimum.
+func chest_rect() -> Rect2:
+	var c := Vector2(size.x * 0.5, size.y - 40.0)
+	var r := Rect2(c.x - 70.0, c.y - 84.0, 140.0, 96.0).grow(6.0)
+	return TapTargeting.ensure_min(r, TapTargeting.min_target_px(TapTargeting.MIN_TARGET_CSS, TapTargeting.live_css_scale()))
+
+
+func _has_point(point: Vector2) -> bool:
+	return chest_rect().has_point(point)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if TapTargeting.is_tap_press(event):
+		accept_event()
+		_pop = 1.0
+		tapped.emit()
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	_rattle = maxf(0.0, _rattle - delta * 2.5)
+	_pop = maxf(0.0, _pop - delta * 5.0)
 	if open_amount > 0.5 and _motes.size() < 24 and _rng.randf() < delta * 14.0:
 		_motes.append({"pos": _mouth() + Vector2(_rng.randf_range(-36.0, 36.0), 0),
 			"vy": -_rng.randf_range(10.0, 26.0), "life": 1.6, "phase": _rng.randf_range(0.0, TAU)})
@@ -70,7 +99,8 @@ func _process(delta: float) -> void:
 
 func _centre() -> Vector2:
 	var shake: float = sin(_t * 60.0) * 3.0 * _rattle
-	return Vector2(size.x * 0.5 + shake, size.y - 40.0)
+	var hop: float = roundf(sin(_pop * PI) * 4.0)
+	return Vector2(size.x * 0.5 + shake, size.y - 40.0 - hop)
 
 
 func _mouth() -> Vector2:

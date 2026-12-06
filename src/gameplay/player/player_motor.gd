@@ -119,6 +119,10 @@ func step(f: PlayerInputFrame, floor_contact: bool, on_one_way: bool, dt: float)
 	if state == State.DEAD:
 		return _step_dead(dt)
 	if locked:
+		# A locked hero stands still: without this the body would keep moving
+		# by its last move_velocity (a hub conversation opened mid-stride).
+		velocity.x = 0.0
+		move_velocity.x = 0.0
 		return 0
 	_tick_timers(dt)
 	if drop_timer > 0.0:
@@ -291,13 +295,16 @@ func pogo_bounce(bounce_velocity: float, refresh_double_jump: bool) -> void:
 		air_jumps_left = params.air_jumps
 
 
-## Locked state (R13) for UI that does not pause the tree; timers freeze.
+## Locked state (R13) for UI that does not pause the tree; timers freeze and
+## horizontal velocity stops, so the hero does not slide on while locked.
 func set_locked(value: bool) -> void:
 	if value == locked or state == State.DEAD:
 		return
 	locked = value
 	if locked:
 		_state_before_lock = state
+		velocity.x = 0.0
+		move_velocity.x = 0.0
 		_set_state(State.LOCKED)
 	else:
 		_set_state(_state_before_lock)

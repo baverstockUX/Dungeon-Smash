@@ -90,9 +90,7 @@ func _draw() -> void:
 			var pos: Vector2 = _from.lerp(p + Vector2(0, -8), k) + Vector2(0, -sin(k * PI) * 60.0)
 			_draw_die(pos, k < 1.0)
 			if k >= 1.0:
-				var font: Font = ThemeDB.fallback_font
-				draw_string(font, p + Vector2(-4, -30), str(face), HORIZONTAL_ALIGNMENT_CENTER, -1, 16, P.INK)
-				draw_string(font, p + Vector2(-5, -31), str(face), HORIZONTAL_ALIGNMENT_CENTER, -1, 16, P.SPARK)
+				UiThemeBuilder.draw_world_text(self, p + Vector2(-30, -31), str(face), UiThemeBuilder.live_role_size(&"heading"), P.SPARK, 60.0, HORIZONTAL_ALIGNMENT_CENTER)
 		return
 	if not released:
 		return

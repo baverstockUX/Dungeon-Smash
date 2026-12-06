@@ -67,4 +67,4 @@ func _draw() -> void:
 				var bx: float = sin(_t * 9.0 + k * 1.7) * 14.0
 				draw_circle(at + Vector2(bx, -6.0 - fmod(_t * 40.0 + k * 9.0, 24.0)), 2.0, P.ICE)
 	if debug_text != "":
-		draw_string(ThemeDB.fallback_font, Vector2(-30, y - 10.0), debug_text, HORIZONTAL_ALIGNMENT_CENTER, 60.0, 8, P.CANDLE)
+		UiThemeBuilder.draw_world_text(self, Vector2(-60, y - 10.0), debug_text, UiThemeBuilder.live_role_size(&"micro"), P.CANDLE, 120.0, HORIZONTAL_ALIGNMENT_CENTER)

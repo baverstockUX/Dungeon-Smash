@@ -58,7 +58,7 @@ func _ready() -> void:
 	head.add_child(icon)
 	_header = Label.new()
 	_header.theme_type_variation = &"LabelHeading"
-	_header.add_theme_color_override(&"font_color", UiPalette.EMBER_RED)
+	_header.add_theme_color_override(&"font_color", UiPalette.readable_on(UiPalette.EMBER_RED, UiPalette.SOOT))
 	head.add_child(_header)
 	_summary = Label.new()
 	_summary.theme_type_variation = &"LabelMicro"
@@ -105,7 +105,7 @@ func _add_line(text: String, colour: Color) -> void:
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.add_theme_font_override(&"font", _mono)
-	l.add_theme_font_size_override(&"font_size", 10)
+	l.add_theme_font_size_override(&"font_size", UiThemeBuilder.role_size(&"micro"))
 	l.add_theme_color_override(&"font_color", colour)
 	_list.add_child(l)
 

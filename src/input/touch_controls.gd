@@ -23,6 +23,8 @@ extends Control
 ## var touch: TouchControls = $TouchLayer/TouchControls
 ## touch.setup(GameData.db.controls().get("touch", {}), Profile.data.effective_settings())
 ## touch.set_action_shown(&"interact", prompt_visible)
+## touch.set_hidden_actions(PackedStringArray(["attack", "map"]))  # hub scenes
+## touch.set_suppressed(true)  # a conversation or a panel owns the screen
 ## [/codeblock]
 
 ## Emitted when a finger presses a button.
@@ -38,6 +40,8 @@ var _ring: Color = Color(1, 1, 1, 0.45)
 var _pressed: Color = Color(1, 0.85, 0.45, 0.45)
 var _text: Color = Color(1, 1, 1, 0.85)
 var _active: bool = false
+var _suppressed: bool = false
+var _hidden: PackedStringArray = PackedStringArray()
 
 
 func _ready() -> void:
@@ -126,9 +130,34 @@ func release_all() -> void:
 	_release_all()
 
 
+## Hides every button and ignores touches while [param on] (a conversation
+## or a service panel owns the screen, so a tap anywhere reaches it). Held
+## buttons are released.
+func set_suppressed(on: bool) -> void:
+	_suppressed = on
+	if on:
+		_release_all()
+	visible = _active and not _suppressed
+
+
+## Hides the buttons for [param actions] in this scene (the tavern hub has
+## no use for attack, heavy, dash, cast, item or map). Held ones are released.
+func set_hidden_actions(actions: PackedStringArray) -> void:
+	_hidden = actions
+	for index: int in _touches.keys():
+		if _hidden.has(_touches[index]):
+			_press(index, "")
+	queue_redraw()
+
+
+## True while [method set_suppressed] holds the buttons away.
+func is_suppressed() -> bool:
+	return _suppressed
+
+
 func _on_scheme_changed(s: StringName) -> void:
 	_active = s == InputService.SCHEME_TOUCH
-	visible = _active
+	visible = _active and not _suppressed
 	if not _active:
 		_release_all()
 
@@ -148,6 +177,8 @@ func _button_at(p: Vector2) -> String:
 
 
 func _is_shown(b: Dictionary) -> bool:
+	if _hidden.has(b["action"]):
+		return false
 	return not b["contextual"] or _shown.get(b["action"], false)
 
 
@@ -180,6 +211,8 @@ func _release_all() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _suppressed:
+		return
 	if event is InputEventScreenTouch:
 		var t: InputEventScreenTouch = event
 		if not _active:

@@ -349,3 +349,36 @@ func test_params_reject_world_scale() -> void:
 
 func test_iframe_share_is_0_80() -> void:
 	assert_float(CombatTestData.params().iframe_share()).is_equal_approx(0.80, 0.0001)
+
+
+func test_locked_mid_stride_stops_horizontal_motion() -> void:
+	f.move_x = 1.0
+	_ticks(30)
+	assert_float(motor.move_velocity.x).is_greater(0.0)
+	motor.set_locked(true)
+	assert_float(motor.velocity.x).is_zero()
+	assert_float(motor.move_velocity.x).is_zero()
+	var start_x: float = x
+	_ticks(30)
+	assert_float(x).is_equal_approx(start_x, 0.0001)
+	assert_float(motor.move_velocity.x).is_zero()
+
+
+func test_locked_step_zeroes_horizontal_velocity_set_while_locked() -> void:
+	motor.set_locked(true)
+	motor.velocity.x = 250.0
+	motor.move_velocity.x = 250.0
+	_tick()
+	assert_float(motor.velocity.x).is_zero()
+	assert_float(motor.move_velocity.x).is_zero()
+
+
+func test_unlock_after_lock_runs_again() -> void:
+	f.move_x = 1.0
+	_ticks(20)
+	motor.set_locked(true)
+	_ticks(5)
+	motor.set_locked(false)
+	_ticks(20)
+	assert_float(motor.move_velocity.x).is_greater(0.0)
+	assert_int(motor.illegal_transitions).is_equal(0)

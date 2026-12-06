@@ -7,7 +7,9 @@ extends Node
 ## Screens: title, title_run, hud, hud_low, hud_scaled, roll, roll_tumble, roll_offer, roll_adv,
 ## pause, abandon, settings, settings_display, settings_audio, settings_controls,
 ## rebind, rebind_swap, toasts, errors, fader. Options: --text=125|150,
-## --hud-scale=125|150, --touch.
+## --hud-scale=125|150, --touch, --settle=<seconds> (wait before the shot),
+## --pixel-perfect=auto|on|off (window stretch; "off" is what the browser
+## build does on a phone).
 
 const DUMMY: Script = preload("res://src/ui/dev/dummy_body.gd")
 
@@ -21,6 +23,10 @@ func _ready() -> void:
 		var kv: PackedStringArray = a.trim_prefix("--").split("=", true, 1)
 		_args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	_boot()
+	if _args.has("pixel-perfect"):
+		var pp: String = str(_args["pixel-perfect"])
+		var v: Variant = true if pp == "on" else (false if pp == "off" else "auto")
+		get_window().content_scale_stretch = AccessibilityApplier.content_stretch(v, AccessibilityApplier.project_stretch_mode())
 	# Never hang a capture run.
 	get_tree().create_timer(20.0, true, false, true).timeout.connect(get_tree().quit)
 	UiShell.install(SceneRouter)

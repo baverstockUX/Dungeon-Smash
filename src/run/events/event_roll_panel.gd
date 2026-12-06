@@ -61,7 +61,7 @@ func _build() -> void:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override(&"separation", 4)
 	_box.add_child(col)
-	var title: Label = NodeUiKit.label(_title_text(), NodeUiKit.STRAW, 12)
+	var title: Label = NodeUiKit.label(_title_text(), NodeUiKit.STRAW, &"body")
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.name = "Title"
 	col.add_child(title)
@@ -73,10 +73,10 @@ func _build() -> void:
 	_lines = VBoxContainer.new()
 	_lines.add_theme_constant_override(&"separation", 0)
 	col.add_child(_lines)
-	_total = NodeUiKit.label("", NodeUiKit.CANDLE, 12)
+	_total = NodeUiKit.label("", NodeUiKit.CANDLE, &"body")
 	_total.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(_total)
-	_banner = NodeUiKit.label("", NodeUiKit.CANDLE, 20, true)
+	_banner = NodeUiKit.label("", NodeUiKit.CANDLE, &"heading", true)
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(_banner)
 	_buttons = HBoxContainer.new()
@@ -143,7 +143,7 @@ func _land() -> void:
 
 func _add_line(p: Dictionary) -> void:
 	var v: int = int(p.get("value", 0))
-	var l: Label = NodeUiKit.label("%+d  %s" % [v, str(p.get("label", ""))], NodeUiKit.LICHEN if v > 0 else (NodeUiKit.EMBER_RED if v < 0 else NodeUiKit.BONE), 12)
+	var l: Label = NodeUiKit.label("%+d  %s" % [v, str(p.get("label", ""))], NodeUiKit.LICHEN if v > 0 else (NodeUiKit.EMBER_RED if v < 0 else NodeUiKit.BONE), &"body")
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.modulate.a = 0.0
 	_lines.add_child(l)
@@ -163,7 +163,7 @@ func _finish() -> void:
 	elif _result.natural == 1:
 		nat = "NATURAL 1  "
 	_banner.text = nat + ("SUCCESS" if _result.success else "FAILURE")
-	_banner.add_theme_color_override(&"font_color", NodeUiKit.SPARK if _result.natural == 20 else (NodeUiKit.LICHEN if _result.success else NodeUiKit.EMBER_RED))
+	_banner.add_theme_color_override(&"font_color", NodeUiKit.text_colour(NodeUiKit.SPARK if _result.natural == 20 else (NodeUiKit.LICHEN if _result.success else NodeUiKit.EMBER_RED)))
 	AudioDirector.play_sfx(&"check_success" if _result.success else &"check_failure")
 	if not _result.success and _luck > 0 and _reroll.is_valid():
 		_add_button("Spend Luck (%d left)" % _luck, _on_spend)

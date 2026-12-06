@@ -66,6 +66,24 @@ static func hit_stop_multiplier(settings: Dictionary, reduced_factor: float = 0.
 	return 1.0
 
 
+## Window stretch for the "pixel_perfect" setting (save-and-settings.md,
+## ADR-0001): true forces whole-number scaling (every art pixel an exact
+## square of screen pixels, black bars around), false forces fractional
+## (fills the screen), anything else ("auto") uses [param project_mode], the
+## project's own [code]display/window/stretch/scale_mode[/code] ("integer"
+## on desktop, "fractional" on web). Text and UI are drawn at full screen
+## resolution either way (stretch mode canvas_items).
+static func content_stretch(pixel_perfect: Variant, project_mode: String = "integer") -> Window.ContentScaleStretch:
+	if pixel_perfect is bool:
+		return Window.CONTENT_SCALE_STRETCH_INTEGER if pixel_perfect else Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+	return Window.CONTENT_SCALE_STRETCH_INTEGER if project_mode == "integer" else Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+
+
+## The project's stretch scale mode for this platform ("integer" or "fractional").
+static func project_stretch_mode() -> String:
+	return str(ProjectSettings.get_setting("display/window/stretch/scale_mode", "integer"))
+
+
 ## Size a root Control must take so that, scaled by [param scale], it fills
 ## [param viewport_size] exactly (HUD scale keeps anchors on screen edges).
 static func scaled_root_size(viewport_size: Vector2, scale: float) -> Vector2:

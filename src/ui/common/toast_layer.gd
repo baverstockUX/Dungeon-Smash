@@ -55,7 +55,11 @@ func show_toast(text: String) -> void:
 	label.theme_type_variation = &"LabelBody"
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.custom_minimum_size.x = mini(text.length() * 6 + 8, 380)
+	# One line when it fits, wrapped at 380 px otherwise (measured, so it
+	# follows the Text size setting).
+	var font: Font = _box.get_theme_font(&"font", &"LabelBody")
+	var fs: int = _box.get_theme_font_size(&"font_size", &"LabelBody")
+	label.custom_minimum_size.x = minf(ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x) + 4.0, 380.0)
 	tag.add_child(label)
 	_box.add_child(tag)
 	_views[id] = tag

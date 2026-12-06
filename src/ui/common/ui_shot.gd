@@ -2,8 +2,10 @@ class_name UiShot
 extends Node
 ## Debug-only evidence capture: with [code]-- --shot=<path.png>[/code] (and
 ## optionally [code]--shot-delay=<seconds>[/code], default 1.5) the game saves
-## a screenshot of the viewport, upscaled 2x with nearest filtering, and quits.
-## Paths may be res:// or relative to the project.
+## a screenshot of the window at its real resolution and quits. The UI draws
+## at full screen resolution (canvas_items), so the shot is what the player
+## sees; a window at the 640x360 base is upscaled 2x (nearest) so it is still
+## easy to inspect. Paths may be absolute, res:// or relative to the project.
 ## [codeblock]
 ## godot --path . -- --route=title --shot=production/qa/evidence/ui/title.png
 ## [/codeblock]
@@ -32,11 +34,29 @@ func _ready() -> void:
 	get_tree().quit()
 
 
-## Saves the current viewport to [param out] (2x nearest).
+## Saves the current viewport to [param out].
 func save_now(out: String) -> void:
 	var img: Image = get_viewport().get_texture().get_image()
-	img.resize(img.get_width() * 2, img.get_height() * 2, Image.INTERPOLATE_NEAREST)
-	var abs_path: String = ProjectSettings.globalize_path(out) if out.begins_with("res://") else ProjectSettings.globalize_path("res://" + out)
+	var k: int = upscale_for(img.get_size())
+	if k > 1:
+		img.resize(img.get_width() * k, img.get_height() * k, Image.INTERPOLATE_NEAREST)
+	var abs_path: String = resolve_path(out)
 	DirAccess.make_dir_recursive_absolute(abs_path.get_base_dir())
 	var err: Error = img.save_png(abs_path)
 	print("UiShot: saved %s (%s)" % [abs_path, error_string(err)])
+
+
+## Nearest-neighbour factor for a capture of [param px]: 2 at or below the
+## 640x360 base, else 1 (already full resolution).
+static func upscale_for(px: Vector2i) -> int:
+	return 2 if px.x <= 640 and px.y <= 360 else 1
+
+
+## [param out] as an absolute file path: absolute paths stay, res:// and
+## user:// are globalised, anything else is relative to the project.
+static func resolve_path(out: String) -> String:
+	if out.is_absolute_path() and not out.begins_with("res://") and not out.begins_with("user://"):
+		return out
+	if out.begins_with("res://") or out.begins_with("user://"):
+		return ProjectSettings.globalize_path(out)
+	return ProjectSettings.globalize_path("res://" + out)

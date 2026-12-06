@@ -11,7 +11,12 @@ extends Control
 ## fire.size = Vector2(300, 200)
 ## add_child(fire)
 ## fire.flare()   # a burst of sparks when an option is chosen
+## fire.tapped.connect(_on_fire_tapped)   # a tap or click on the fire
 ## [/codeblock]
+
+## The fire was tapped or clicked (owner playtest 2026-12-06); it flares as
+## press feedback.
+signal tapped
 
 const SPARK_MAX: int = 28
 const SPARK_BURST: int = 14
@@ -31,7 +36,9 @@ var _rng: RandomNumberGenerator
 
 
 func _init() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Only the fire pit takes taps (see _has_point).
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_rng = Rng.streams.cosmetic() if Rng != null and Rng.streams != null else RandomNumberGenerator.new()
 
 
@@ -64,6 +71,25 @@ func _spawn_spark(burst: bool) -> void:
 	_sparks.append({"pos": base + Vector2(_rng.randf_range(-16.0, 16.0), -20.0),
 		"vel": Vector2(_rng.randf_range(-12.0, 12.0), -_rng.randf_range(22.0, 48.0) * (1.6 if burst else 1.0)),
 		"life": life, "max": life, "phase": _rng.randf_range(0.0, TAU)})
+
+
+## The fire's tap target in local px: stones, logs and flames, padded and
+## grown to the 44 CSS px finger minimum.
+func fire_rect() -> Rect2:
+	var base: Vector2 = _fire_base()
+	var r := Rect2(base.x - 56.0, base.y - 96.0, 112.0, 112.0)
+	return TapTargeting.ensure_min(r, TapTargeting.min_target_px(TapTargeting.MIN_TARGET_CSS, TapTargeting.live_css_scale()))
+
+
+func _has_point(point: Vector2) -> bool:
+	return fire_rect().has_point(point)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if TapTargeting.is_tap_press(event):
+		accept_event()
+		flare()
+		tapped.emit()
 
 
 func _fire_base() -> Vector2:

@@ -4,6 +4,10 @@ extends Control
 ## shopkeeper with lantern-lit eyes who sways and blinks, a hanging lantern,
 ## and the oak counter the stock sits on. Palette colours only.
 
+## The shopkeeper was tapped or clicked (owner playtest 2026-12-06); they
+## nod as press feedback.
+signal tapped
+
 ## Act 1 to 3 (shelf glass takes the act ramp).
 var act: int = 1:
 	set(v):
@@ -16,7 +20,28 @@ var _t: float = 0.0
 
 
 func _init() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Only the shopkeeper takes taps (see _has_point).
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+
+
+## The shopkeeper's tap target in local px (hood and shoulders), padded and
+## grown to the 44 CSS px finger minimum.
+func keeper_rect() -> Rect2:
+	var counter_y: float = size.y - 18.0
+	var r := Rect2(size.x * 0.5 - 46.0, counter_y - 92.0, 92.0, 94.0)
+	return TapTargeting.ensure_min(r, TapTargeting.min_target_px(TapTargeting.MIN_TARGET_CSS, TapTargeting.live_css_scale()))
+
+
+func _has_point(point: Vector2) -> bool:
+	return keeper_rect().has_point(point)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if TapTargeting.is_tap_press(event):
+		accept_event()
+		nod = 1.0
+		tapped.emit()
 
 
 func _process(delta: float) -> void:

@@ -28,6 +28,7 @@ var _hint: Label
 var _result_box: VBoxContainer
 var _status: Label
 var _busy: bool = false
+var _closer: ModalCloser
 
 
 func _ready() -> void:
@@ -81,11 +82,11 @@ func _build() -> void:
 	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
 
-	_title = NodeUiKit.label(_runner.title(), NodeUiKit.STRAW, 20, true)
+	_title = NodeUiKit.label(_runner.title(), NodeUiKit.STRAW, &"heading", true)
 	_title.position = Vector2(20, 10)
 	_title.size = Vector2(600, 26)
 	add_child(_title)
-	var sub: Label = NodeUiKit.label(_subtitle(), NodeUiKit.PEWTER, 10)
+	var sub: Label = NodeUiKit.label(_subtitle(), NodeUiKit.PEWTER, &"micro")
 	sub.position = Vector2(22, 34)
 	add_child(sub)
 
@@ -109,7 +110,7 @@ func _build() -> void:
 	_text = TypewriterLabel.new()
 	_text.chars_per_s = _db.balance_float(SEC, "events.text_chars_per_s")
 	_text.add_theme_color_override(&"font_color", NodeUiKit.SOOT)
-	_text.add_theme_font_size_override(&"font_size", 12)
+	_text.add_theme_font_size_override(&"font_size", UiThemeBuilder.live_role_size(&"body"))
 	_text.custom_minimum_size = Vector2(334, 84)
 	parchment.add_child(_text)
 
@@ -120,16 +121,16 @@ func _build() -> void:
 	_result_box.add_theme_constant_override(&"separation", 3)
 	_result_box.visible = false
 	right.add_child(_result_box)
-	_hint = NodeUiKit.label("", NodeUiKit.BONE, 10)
+	_hint = NodeUiKit.label("", NodeUiKit.BONE, &"micro")
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint.custom_minimum_size = Vector2(354, 0)
 	right.add_child(_hint)
 
-	var strip: PanelContainer = NodeUiKit.panel(NodeUiKit.frame_box(NodeUiKit.SOOT, NodeUiKit.DARK_OAK))
+	var strip: PanelContainer = NodeUiKit.panel(NodeUiKit.strip_box())
 	strip.position = Vector2(20, 334)
 	strip.size = Vector2(600, 20)
 	add_child(strip)
-	_status = NodeUiKit.label("", NodeUiKit.CANDLE, 10)
+	_status = NodeUiKit.label("", NodeUiKit.CANDLE, &"micro")
 	strip.add_child(_status)
 	_refresh_status()
 
@@ -194,6 +195,8 @@ func _intro() -> void:
 
 
 func _show_options() -> void:
+	if _closer != null:
+		_closer.rules.closable = false
 	_text.reveal(_runner.text())
 	_result_box.visible = false
 	_choices.visible = true
@@ -223,20 +226,20 @@ func _make_choice(v: Dictionary) -> Button:
 	odds.offset_right = -8
 	odds.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	odds.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	odds.add_theme_font_size_override(&"font_size", 10)
+	odds.add_theme_font_size_override(&"font_size", UiThemeBuilder.live_role_size(&"micro"))
 	odds.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if not bool(v["available"]):
 		odds.text = str(v["reason"])
-		odds.add_theme_color_override(&"font_color", NodeUiKit.ASH)
+		odds.add_theme_color_override(&"font_color", NodeUiKit.text_colour(NodeUiKit.ASH, NodeUiKit.DARK_OAK))
 	elif bool(v["has_check"]):
 		odds.text = "%s %d: need %d+, %d%%" % [String(v["stat"]).capitalize(), int(v["dc"]), int(v["need"]), roundi(float(v["chance"]) * 100.0)]
-		odds.add_theme_color_override(&"font_color", NodeUiKit.STAT_COLOURS.get(String(v["stat"]), NodeUiKit.CANDLE))
+		odds.add_theme_color_override(&"font_color", NodeUiKit.text_colour(NodeUiKit.STAT_COLOURS.get(String(v["stat"]), NodeUiKit.CANDLE), NodeUiKit.DARK_OAK))
 	elif int(v["cost_gold"]) > 0:
 		odds.text = "%d gold" % int(v["cost_gold"])
-		odds.add_theme_color_override(&"font_color", NodeUiKit.GOLD)
+		odds.add_theme_color_override(&"font_color", NodeUiKit.text_colour(NodeUiKit.GOLD, NodeUiKit.DARK_OAK))
 	else:
 		odds.text = "Certain"
-		odds.add_theme_color_override(&"font_color", NodeUiKit.PEWTER)
+		odds.add_theme_color_override(&"font_color", NodeUiKit.text_colour(NodeUiKit.PEWTER, NodeUiKit.DARK_OAK))
 	b.add_child(odds)
 	b.accessibility_name = "%s. %s" % [str(v["text"]), odds.text]
 	var id := StringName(str(v["id"]))
@@ -272,7 +275,7 @@ func _hint_text(v: Dictionary) -> String:
 
 func _show_hint(b: Button) -> void:
 	_hint.text = str(b.get_meta(&"hint", ""))
-	_hint.add_theme_color_override(&"font_color", NodeUiKit.EMBER_RED if bool(b.get_meta(&"warn", false)) else NodeUiKit.BONE)
+	_hint.add_theme_color_override(&"font_color", NodeUiKit.text_colour(NodeUiKit.EMBER_RED if bool(b.get_meta(&"warn", false)) else NodeUiKit.BONE))
 
 
 func _on_choice(option_id: StringName) -> void:
@@ -325,9 +328,9 @@ func _fill_result(lines: Array, tier: String) -> void:
 	if tier in ["great", "success", "failure", "fumble"]:
 		var names: Dictionary = {"great": "Great success", "success": "Success", "failure": "Failure", "fumble": "Fumble"}
 		var colours: Dictionary = {"great": NodeUiKit.SPARK, "success": NodeUiKit.LICHEN, "failure": NodeUiKit.EMBER_RED, "fumble": NodeUiKit.PEWTER}
-		_result_box.add_child(NodeUiKit.label(str(names[tier]).to_upper(), colours[tier], 14, true))
+		_result_box.add_child(NodeUiKit.label(str(names[tier]).to_upper(), colours[tier], &"heading", true))
 	for l: Variant in lines:
-		var line: Label = NodeUiKit.label(str(l), NodeUiKit.line_colour(str(l)), 12, true)
+		var line: Label = NodeUiKit.label(str(l), NodeUiKit.line_colour(str(l)), &"body", true)
 		line.modulate.a = 0.0
 		_result_box.add_child(line)
 		var t := create_tween()
@@ -337,7 +340,7 @@ func _fill_result(lines: Array, tier: String) -> void:
 
 func _show_pending(pending: Array, outcome: Dictionary) -> void:
 	var p: Dictionary = pending[0]
-	_result_box.add_child(NodeUiKit.label(str(p.get("prompt", "Choose")), NodeUiKit.STRAW, 12))
+	_result_box.add_child(NodeUiKit.label(str(p.get("prompt", "Choose")), NodeUiKit.STRAW, &"body"))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 4)
 	_result_box.add_child(row)
@@ -351,7 +354,7 @@ func _show_pending(pending: Array, outcome: Dictionary) -> void:
 			pending.remove_at(0)
 			_save_progress(outcome)
 			row.queue_free()
-			_result_box.add_child(NodeUiKit.label(b.text + " chosen", NodeUiKit.LICHEN, 12, true))
+			_result_box.add_child(NodeUiKit.label(b.text + " chosen", NodeUiKit.LICHEN, &"body", true))
 			if pending.is_empty():
 				_add_continue(outcome)
 			else:
@@ -376,8 +379,18 @@ func _add_continue(outcome: Dictionary) -> void:
 	else:
 		b.text = "Continue"
 		b.pressed.connect(_finish)
+		_offer_close()
 	_result_box.add_child(b)
 	b.grab_focus.call_deferred()
+
+
+# The corner close button appears once the node is settled and does what
+# Continue does (finger-sized on a phone). Esc stays the pause key here.
+func _offer_close() -> void:
+	if _closer == null:
+		_closer = ModalCloser.attach(self, self, _finish, CloseRules.new(true, CloseRules.Outside.PASS))
+		_closer.handle_cancel = false
+	_closer.rules.closable = true
 
 
 func _show_saved(saved: Dictionary) -> void:

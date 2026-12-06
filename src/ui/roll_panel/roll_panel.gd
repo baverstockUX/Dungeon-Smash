@@ -58,6 +58,7 @@ var _spend: Button
 var _keep: Button
 var _continue: Button
 var _hint: Label
+var _closer: ModalCloser
 
 
 func _ready() -> void:
@@ -118,6 +119,7 @@ func _start(result: RollResult, luck: int) -> void:
 func _process(delta: float) -> void:
 	if flow == null or not visible:
 		return
+	_sync_close_rules()
 	var before: RollPanelFlow.State = flow.state
 	if before == RollPanelFlow.State.TUMBLING:
 		_tumble_t += delta
@@ -162,6 +164,7 @@ func _on_state(state: RollPanelFlow.State) -> void:
 			_land()
 			_reveal_lines()
 			_show_result()
+			_sync_close_rules()
 		RollPanelFlow.State.CLOSED:
 			_close()
 
@@ -192,7 +195,7 @@ func _add_tag(line: Dictionary) -> void:
 	label.theme_type_variation = &"LabelBody"
 	label.text = RollText.tag(line)
 	var v: int = int(line.get("value", 0))
-	label.add_theme_color_override(&"font_color", UiPalette.semantic(&"success", _safe) if v > 0 else UiPalette.semantic(&"failure", _safe))
+	label.add_theme_color_override(&"font_color", UiPalette.semantic_text(&"success" if v > 0 else &"failure", UiPalette.SOOT, _safe))
 	tag.add_child(label)
 	_tags.add_child(tag)
 	tag.modulate.a = 0.0
@@ -207,11 +210,14 @@ func _show_result() -> void:
 	_sum.text = RollText.equation(r) if r.kind != &"fortune" else "%s  (row %d)" % [RollText.equation(r), r.total()]
 	var success: bool = r.success or r.kind == &"fortune"
 	_banner.text = RollText.verdict(r)
-	_banner.add_theme_color_override(&"font_color", UiPalette.semantic(&"success" if success else &"failure", _safe))
+	_banner.add_theme_color_override(&"font_color", UiPalette.semantic_text(&"success" if success else &"failure", UiPalette.SOOT, _safe))
 	_banner_icon.icon = &"tick" if success else &"cross"
+	# The 12 px pixel icon at a whole multiple, matched to the verdict text.
+	var px: int = maxi(24, floori(_banner.get_theme_font_size(&"font_size") * 0.9 / 12.0) * 12)
+	_banner_icon.custom_minimum_size = Vector2(px, px)
 	_banner_icon.visible = r.kind != &"fortune"
 	_natural.text = RollText.natural_tag(r)
-	_natural.add_theme_color_override(&"font_color", UiPalette.semantic(&"crit_hi" if r.natural == 20 else &"fumble", _safe))
+	_natural.add_theme_color_override(&"font_color", UiPalette.semantic_text(&"crit_hi" if r.natural == 20 else &"fumble", UiPalette.SOOT, _safe))
 	_banner_row.modulate.a = 1.0
 	_banner_row.pivot_offset = (_banner_row.size / 2.0).floor()
 	_banner_row.scale = Vector2(1.8, 1.8)
@@ -245,6 +251,22 @@ func _on_spend() -> void:
 
 func _on_keep() -> void:
 	flow.keep()
+
+
+func _sync_close_rules() -> void:
+	if _closer == null or flow == null:
+		return
+	var st: RollPanelFlow.State = flow.state
+	_closer.rules.busy = st == RollPanelFlow.State.TUMBLING or st == RollPanelFlow.State.REVEALING or st == RollPanelFlow.State.IDLE
+	_closer.rules.outside = CloseRules.Outside.NUDGE if st == RollPanelFlow.State.OFFER else CloseRules.Outside.CLOSE
+
+
+func _on_close_requested() -> void:
+	match flow.state if flow != null else RollPanelFlow.State.IDLE:
+		RollPanelFlow.State.RESOLVED:
+			_on_continue()
+		RollPanelFlow.State.OFFER:
+			_on_keep()
 
 
 func _on_continue() -> void:
@@ -281,6 +303,7 @@ func _build() -> void:
 	_panel.theme_type_variation = &"PanelOak"
 	_panel.custom_minimum_size = Vector2(340, 0)
 	centre.add_child(_panel)
+	UiFit.keep_on_screen(_panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override(&"separation", 4)
 	_panel.add_child(box)
@@ -328,7 +351,7 @@ func _build() -> void:
 	box.add_child(_banner_row)
 	_banner_icon = PixelIcon.new()
 	_banner_icon.icon = &"tick"
-	# Shown at 2x (whole-pixel scale) beside the 24 px verdict word.
+	# Shown at 2x (whole-pixel scale) beside the verdict word.
 	_banner_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_banner_icon.stretch_mode = TextureRect.STRETCH_SCALE
 	_banner_icon.custom_minimum_size = Vector2(24, 24)
@@ -358,6 +381,11 @@ func _build() -> void:
 	_hint.text = tr("Press to skip")
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_hint)
+	# The roll is never closed while the die is in the air (the close button
+	# greys out; a tap still skips). Once it lands, the close button, cancel
+	# and back keep the result; a tap outside continues, or nudges Keep and
+	# Spend Luck while that choice is open.
+	_closer = ModalCloser.attach(_root, _panel, _on_close_requested, CloseRules.new())
 
 
 func _button(text: String, cb: Callable) -> Button:
@@ -423,7 +451,7 @@ func _reduce_flashing() -> bool:
 
 func _touch_h() -> int:
 	if SceneRouter.input_service.scheme != InputService.SCHEME_TOUCH:
-		return 20
+		return 22
 	var s: float = float(get_window().size.y) / 360.0
 	return maxi(20, UiFormat.touch_target(s, _f("touch_min_target_css", 44)))
 

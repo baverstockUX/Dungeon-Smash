@@ -2,7 +2,9 @@ class_name ConfirmDialog
 extends Control
 ## A modal yes or no question on an oak panel. The safe answer (No) is
 ## focused by default (input-and-controls.md rule 5: every screen opens with
-## a focused default that is never destructive); cancel answers No.
+## a focused default that is never destructive); cancel, the corner close
+## button, a tap outside the panel and the back gesture answer No
+## ([ModalCloser]).
 ## [codeblock]
 ## var d := ConfirmDialog.new()
 ## add_child(d)
@@ -17,6 +19,7 @@ var _label: Label
 var _yes: Button
 var _no: Button
 var _restore: Control
+var _done: bool = false
 
 
 func _init() -> void:
@@ -37,6 +40,7 @@ func _ready() -> void:
 	panel.theme_type_variation = &"PanelOak"
 	panel.custom_minimum_size = Vector2(300, 0)
 	centre.add_child(panel)
+	UiFit.keep_on_screen(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override(&"separation", 8)
 	panel.add_child(box)
@@ -60,6 +64,9 @@ func _ready() -> void:
 	_yes.pressed.connect(func() -> void: _answer(true))
 	row.add_child(_yes)
 	UiFocus.chain([_no, _yes], false)
+	# Cancel, the corner close button, a tap outside and the back gesture all
+	# answer No, the safe answer.
+	ModalCloser.attach(self, panel, func() -> void: _answer(false))
 
 
 ## Shows [param question] with [param yes_text] and [param no_text]
@@ -75,13 +82,10 @@ func ask(question: String, yes_text: String, no_text: String, min_h: int = 20) -
 	_no.grab_focus()
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"ui_cancel"):
-		get_viewport().set_input_as_handled()
-		_answer(false)
-
-
 func _answer(yes: bool) -> void:
+	if _done:
+		return
+	_done = true
 	AudioDirector.play_sfx(&"ui_confirm" if yes else &"ui_back")
 	if _restore != null and is_instance_valid(_restore) and _restore.is_visible_in_tree():
 		_restore.grab_focus()

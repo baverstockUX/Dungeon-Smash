@@ -27,6 +27,7 @@ var _caption: Label
 var _status: Label
 var _toast: Label
 var _busy: bool = false
+var _closer: ModalCloser
 
 
 func _ready() -> void:
@@ -68,7 +69,7 @@ func _build() -> void:
 	backdrop.act = _run.act
 	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
-	var title: Label = NodeUiKit.label("Treasure", NodeUiKit.STRAW, 20, true)
+	var title: Label = NodeUiKit.label("Treasure", NodeUiKit.STRAW, &"heading", true)
 	title.position = Vector2(16, 2)
 	add_child(title)
 	_view = ChestView.new()
@@ -76,13 +77,14 @@ func _build() -> void:
 	_view.locked = _chest.is_locked()
 	_view.position = Vector2(15, 30)
 	_view.size = Vector2(610, 170)
+	_view.tapped.connect(_on_chest_tapped)
 	add_child(_view)
 	var frame: PanelContainer = NodeUiKit.panel(NodeUiKit.outline_box(NodeUiKit.OAK))
 	frame.position = Vector2(14, 29)
 	frame.size = Vector2(612, 172)
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(frame)
-	_caption = NodeUiKit.label("", NodeUiKit.CANDLE, 12, true)
+	_caption = NodeUiKit.label("", NodeUiKit.CANDLE, &"body", true)
 	_caption.position = Vector2(15, 206)
 	_caption.size = Vector2(610, 16)
 	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -92,16 +94,16 @@ func _build() -> void:
 	_panel.size = Vector2(610, 104)
 	_panel.add_theme_constant_override(&"separation", 6)
 	add_child(_panel)
-	var strip: PanelContainer = NodeUiKit.panel(NodeUiKit.frame_box(NodeUiKit.SOOT, NodeUiKit.DARK_OAK))
+	var strip: PanelContainer = NodeUiKit.panel(NodeUiKit.strip_box())
 	strip.position = Vector2(15, 334)
 	strip.size = Vector2(610, 20)
 	add_child(strip)
 	var row := HBoxContainer.new()
 	strip.add_child(row)
-	_status = NodeUiKit.label("", NodeUiKit.CANDLE, 10)
+	_status = NodeUiKit.label("", NodeUiKit.CANDLE, &"micro")
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_status)
-	_toast = NodeUiKit.label("", NodeUiKit.SPARK, 10)
+	_toast = NodeUiKit.label("", NodeUiKit.SPARK, &"micro")
 	row.add_child(_toast)
 	_refresh_status()
 
@@ -144,14 +146,14 @@ func _show_lock() -> void:
 		var v: Dictionary = _chest.lock_view(stat)
 		var verb: String = "Pick the lock" if stat == &"finesse" else "Force it"
 		var b: Button = _button("%s  (%s)" % [verb, v["label"]], _try_lock.bind(stat), 280.0)
-		b.add_theme_color_override(&"font_color", NodeUiKit.STAT_COLOURS.get(String(stat), NodeUiKit.CANDLE))
-		b.add_theme_font_size_override(&"font_size", 10)
+		b.add_theme_color_override(&"font_color", NodeUiKit.text_colour(NodeUiKit.STAT_COLOURS.get(String(stat), NodeUiKit.CANDLE), NodeUiKit.DARK_OAK))
+		b.add_theme_font_size_override(&"font_size", UiThemeBuilder.live_role_size(&"micro"))
 		b.accessibility_name = "%s. %s check, DC %d, need %d or more, %d percent." % [verb, String(stat).capitalize(),
 			int(v["dc"]), int(v["need"]), roundi(float(v["chance"]) * 100.0)]
 		row.add_child(b)
 		if first == null:
 			first = b
-	var hint: Label = NodeUiKit.label("Either way the chest opens. Success adds gold; failure springs a needle trap (Wits save).", NodeUiKit.PEWTER, 10)
+	var hint: Label = NodeUiKit.label("Either way the chest opens. Success adds gold; failure springs a needle trap (Wits save).", NodeUiKit.PEWTER, &"micro")
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_panel.add_child(hint)
 	first.grab_focus.call_deferred()
@@ -198,6 +200,23 @@ func _open() -> void:
 	_show_loot()
 
 
+## A tap on the chest uses it (owner playtest 2026-12-06): a shut chest
+## opens; a locked one rattles and points at the two ways in, because which
+## stat to risk is the player's choice; an open chest has nothing more to do.
+func _on_chest_tapped() -> void:
+	if _busy or bool(_chest.state.get("opened", false)):
+		return
+	if not _chest.is_locked():
+		_open()
+		return
+	_view.rattle()
+	AudioDirector.play_sfx(&"door_rattle")
+	_caption.text = "Locked tight. Pick the lock or force it."
+	var buttons: Array[Node] = _panel.find_children("*", "Button", true, false)
+	if not buttons.is_empty():
+		(buttons[0] as Button).grab_focus()
+
+
 func _show_loot() -> void:
 	_clear_panel()
 	var total: int = int(_chest.state.get("gold", 0)) + int(_chest.state.get("bonus_gold", 0))
@@ -218,6 +237,16 @@ func _show_loot() -> void:
 	cont.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_panel.add_child(cont)
 	(first if first != null else cont).grab_focus.call_deferred()
+	_offer_close()
+
+
+# The corner close button appears once the node is settled and does what
+# Continue does (finger-sized on a phone). Esc stays the pause key here.
+func _offer_close() -> void:
+	if _closer == null:
+		_closer = ModalCloser.attach(self, self, _finish, CloseRules.new(true, CloseRules.Outside.PASS))
+		_closer.handle_cancel = false
+	_closer.rules.closable = true
 
 
 func _offer(kind: StringName) -> Dictionary:
@@ -271,19 +300,19 @@ func _offer_card(kind: StringName, offer: Dictionary, width: float) -> Button:
 	var top := HBoxContainer.new()
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(top)
-	var name_l: Label = NodeUiKit.label(str(offer["name"]), NodeUiKit.ASH if taken else NodeUiKit.STRAW, 12, true)
+	var name_l: Label = NodeUiKit.label(str(offer["name"]), NodeUiKit.ASH if taken else NodeUiKit.STRAW, &"body", true)
 	name_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_l.clip_text = true
 	name_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(name_l)
-	var act_l: Label = NodeUiKit.label("Taken" if taken else "Take", NodeUiKit.LICHEN if taken else NodeUiKit.GOLD, 10)
+	var act_l: Label = NodeUiKit.label("Taken" if taken else "Take", NodeUiKit.LICHEN if taken else NodeUiKit.GOLD, &"micro", false, NodeUiKit.UMBRA if taken else NodeUiKit.DARK_OAK)
 	act_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(act_l)
-	var tag: Label = NodeUiKit.label(str(offer["tag"]), NodeUiKit.PEWTER, 10)
+	var tag: Label = NodeUiKit.label(str(offer["tag"]), NodeUiKit.PEWTER, &"micro", false, NodeUiKit.UMBRA if taken else NodeUiKit.DARK_OAK)
 	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(tag)
-	var body: Label = NodeUiKit.label(str(offer["body"]), NodeUiKit.BONE if not taken else NodeUiKit.ASH, 10)
+	var body: Label = NodeUiKit.label(str(offer["body"]), NodeUiKit.BONE if not taken else NodeUiKit.ASH, &"micro", false, NodeUiKit.UMBRA if taken else NodeUiKit.DARK_OAK)
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.custom_minimum_size = Vector2(width - 16, 0)
 	body.max_lines_visible = 2
@@ -324,7 +353,7 @@ func _save() -> void:
 
 func _flash(text: String, colour: Color) -> void:
 	_toast.text = text
-	_toast.add_theme_color_override(&"font_color", colour)
+	_toast.add_theme_color_override(&"font_color", NodeUiKit.text_colour(colour))
 
 
 func _refresh_status() -> void:

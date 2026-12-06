@@ -70,16 +70,18 @@ const TILE_W: float = 640.0
 const WINDOWS: Array[Rect2] = [Rect2(42, 83, 43, 37), Rect2(548, 83, 44, 37)]
 const CLOCK: Vector2 = Vector2(225, 52)
 ## Stations: layout against the painted art (x in world pixels, prompt height).
+## "w" is the tap target's width for stations that are not people (the door,
+## the board, the cellar door); a patron's target is their figure.
 const STATIONS: Array[Dictionary] = [
-	{"id": "front_door", "x": 53.0, "verb": "Try the front door", "height": 132.0},
+	{"id": "front_door", "x": 53.0, "verb": "Try the front door", "height": 132.0, "w": 40.0},
 	{"id": "mara", "x": 250.0, "verb": "Talk to Mara", "height": 84.0},
 	{"id": "tobin", "x": 336.0, "verb": "Talk to Old Tobin", "height": 84.0},
 	{"id": "hal", "x": 462.0, "verb": "Talk to Hal", "height": 84.0},
 	{"id": "brenna", "x": 512.0, "verb": "Talk to Brenna", "height": 84.0},
-	{"id": "tale_board", "x": 593.0, "verb": "Read the Tale board", "height": 104.0},
+	{"id": "tale_board", "x": 593.0, "verb": "Read the Tale board", "height": 104.0, "w": 48.0},
 	{"id": "pip", "x": 820.0, "verb": "Talk to Pip", "height": 84.0},
 	{"id": "ysolde", "x": 1026.0, "verb": "Talk to Ysolde", "height": 88.0},
-	{"id": "cellar", "x": 1233.0, "verb": "Go down to the cellar", "height": 124.0},
+	{"id": "cellar", "x": 1233.0, "verb": "Go down to the cellar", "height": 124.0, "w": 44.0},
 ]
 ## Patron services offered after a conversation: [label, action].
 const SERVICES: Dictionary = {
@@ -147,6 +149,18 @@ var _flash: float = 0.0
 var _selftest: TavernSelftest
 var _room_w: float = 1280.0
 var _floor_y: float = 304.0
+## Tap to use (owner playtest 2026-12-06): balance.meta.tavern.tap.
+var _tap_cfg: Dictionary = {}
+var _walk := WalkToTarget.new()
+var _walk_frame := PlayerInputFrame.new()
+var _highlights: Dictionary = {}
+var _marker: TapHighlight
+var _hover: String = ""
+var _focus: String = ""
+## Touch affordances (pools of light, prompts a walk away) are on.
+var _touch_ui: bool = false
+## CSS px per viewport px for the finger minimum; 0 reads the live window.
+var tap_css_scale: float = 0.0
 
 
 func _ready() -> void:
@@ -160,6 +174,10 @@ func _ready() -> void:
 	_cfg = db.balance("meta").get("tavern", {})
 	_room_w = _num("room_width_px", 1280.0)
 	_floor_y = _num("floor_y", 304.0)
+	_tap_cfg = _cfg.get("tap", {}) if _cfg.get("tap") is Dictionary else {}
+	_walk.configure(_tap_cfg)
+	_touch_ui = _touch_first()
+	Bus.input_scheme_changed.connect(_on_scheme_changed)
 	if not _is_demo():
 		_record_last_run()
 	director = TavernDirector.new(db, profile, flags)
@@ -183,6 +201,11 @@ func _ready() -> void:
 	elif _demo.has("selftest"):
 		_selftest = TavernSelftest.new(self)
 		_selftest.run.call_deferred()
+
+
+func _exit_tree() -> void:
+	if not _hover.is_empty():
+		Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 
 
 # --- Arrival ------------------------------------------------------------------
@@ -217,7 +240,10 @@ func _arrive() -> void:
 			_hud.show_caption("\"%s\"  Old Tobin" % caption, _num("tale_caption_s", 5.0))
 	if flags.get_int("runs_started") == 0 and profile.dialogue_history.is_empty():
 		var g: String = _glyph()
-		_hud.hint("Walk with A and D or the arrows. Press %s to talk." % g, _num("walk_hint_s", 6.0))
+		var text: String = "Walk with A and D or the arrows. Press %s to talk." % g
+		if _touch_ui:
+			text = "Tap someone to walk over and talk. Tap the floor to walk there."
+		_hud.hint(text, _num("walk_hint_s", 6.0))
 
 
 # --- Building the room ----------------------------------------------------------
@@ -466,9 +492,19 @@ func _build_people() -> void:
 		var pr := InteractionPrompt.new()
 		pr.position = Vector2(float(st["x"]), _floor_y - float(st["height"]))
 		pr.z_index = 8
-		pr.tapped.connect(_interact.bind(str(st["id"])))
 		add_child(pr)
 		_prompts[st["id"]] = pr
+		var hl := TapHighlight.new()
+		hl.position = Vector2(float(st["x"]), _floor_y + 1.0)
+		hl.radius_x = maxf(16.0, float(st.get("w", float(PixelFigures.W))) * 0.5)
+		hl.z_index = -2
+		add_child(hl)
+		_highlights[st["id"]] = hl
+	_marker = TapHighlight.new()
+	_marker.marker = true
+	_marker.visible = false
+	_marker.z_index = -2
+	add_child(_marker)
 
 
 func _make_player() -> Node2D:
@@ -523,6 +559,9 @@ func _build_ui() -> void:
 		var tc: Node = _touch.get_node_or_null("TouchControls")
 		if tc != null and tc.has_method(&"setup"):
 			tc.call(&"setup", db.controls().get("touch", {}), profile.effective_settings())
+		if tc != null and tc.has_method(&"set_hidden_actions"):
+			# The hub has no fighting and no map: walk, jump and pause only.
+			tc.call(&"set_hidden_actions", PackedStringArray(_tap_cfg.get("hidden_touch_buttons", ["attack", "heavy", "dash", "cast", "use_item", "map"])))
 
 
 # --- Per frame ------------------------------------------------------------------
@@ -533,6 +572,31 @@ func _process(delta: float) -> void:
 	_flicker()
 	_follow_camera()
 	_update_prompts()
+
+
+## Drives a tap-to-walk: the hero's scripted stick for this tick, then the
+## station is used on arrival. Any movement input of the player's own cancels.
+func _physics_process(delta: float) -> void:
+	if not _walk.is_walking():
+		return
+	if _mode != Mode.WALK:
+		_end_walk()
+		return
+	if _patrons.has(_walk.target_id):
+		_walk.retarget_x(_station_x(_walk.target_id))
+	var intent: Dictionary = _walk.step(_player.position.x, delta, _manual_move())
+	match _walk.state:
+		WalkToTarget.State.WALKING:
+			_walk_frame.move_x = float(intent["move_x"])
+			_walk_frame.jump_held = bool(intent["jump_held"])
+			_walk_frame.jump_pressed = _walk_frame.jump_pressed or bool(intent["jump"])
+		WalkToTarget.State.ARRIVED:
+			var id: String = _walk.target_id
+			_end_walk()
+			if not id.is_empty():
+				_interact(id)
+		_:
+			_end_walk()
 
 
 func _flicker() -> void:
@@ -561,26 +625,61 @@ func _follow_camera() -> void:
 
 func _update_prompts() -> void:
 	var best: String = ""
-	var best_d: float = _num("interact_range_px", 48.0)
 	if _mode == Mode.WALK:
-		for st: Dictionary in STATIONS:
-			var id: String = st["id"]
-			if not _station_active(id):
-				continue
-			var d: float = absf(_station_x(id) - _player.position.x)
-			if d <= best_d:
-				best_d = d
-				best = id
+		best = _nearest_station(_num("interact_range_px", 48.0))
 	if best != _near:
 		_near = best
 		_set_touch_interact(not best.is_empty())
+	_focus = focus_station()
 	var g: String = _glyph()
 	for st: Dictionary in STATIONS:
 		var id: String = st["id"]
 		var pr: InteractionPrompt = _prompts[id]
-		pr.position.x = _station_x(id)
-		pr.set_text(_verb(id, str(st["verb"])), g)
-		pr.show_prompt(id == _near)
+		var x: float = _station_x(id)
+		pr.set_text(_verb(id, str(st["verb"])), "Click" if id == _hover and id != _near and not _touch_ui else g)
+		# Keep the whole label inside the room (the front door hugs the wall).
+		var half: float = pr.rect().size.x * 0.5 + 4.0
+		pr.position.x = clampf(x, half, maxf(half, _room_w - half))
+		pr.show_prompt(id == _focus, id == _near)
+		var hl: TapHighlight = _highlights[id]
+		hl.position.x = x
+		var level: int = 0
+		if _mode == Mode.WALK and _station_active(id):
+			if id == _focus and (_touch_ui or id == _hover):
+				level = 2
+			elif _touch_ui:
+				level = 1
+		hl.level = level
+
+
+## The station whose prompt shows: the one in reach; on touch, else the
+## one being walked to, else the nearest within the touch prompt range;
+## with a mouse, the hovered one wins.
+func focus_station() -> String:
+	if _mode != Mode.WALK:
+		return ""
+	if not _hover.is_empty() and _station_active(_hover):
+		return _hover
+	if _walk.is_walking() and not _walk.target_id.is_empty():
+		return _walk.target_id
+	if not _near.is_empty() or not _touch_ui:
+		return _near
+	return _nearest_station(_tap_num("prompt_range_px", 160.0))
+
+
+## The active station nearest the Newcomer within [param range_px], or "".
+func _nearest_station(range_px: float) -> String:
+	var best: String = ""
+	var best_d: float = range_px
+	for st: Dictionary in STATIONS:
+		var id: String = st["id"]
+		if not _station_active(id):
+			continue
+		var d: float = absf(_station_x(id) - _player.position.x)
+		if d <= best_d:
+			best_d = d
+			best = id
+	return best
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -588,7 +687,150 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(&"interact") and not _near.is_empty():
 		get_viewport().set_input_as_handled()
+		_end_walk()
 		_interact(_near)
+	elif TapTargeting.is_hover(event):
+		_set_hover(station_at(_event_point(event)))
+	elif TapTargeting.is_tap_press(event):
+		get_viewport().set_input_as_handled()
+		tap_at(_event_point(event))
+
+
+# --- Tap to use (owner playtest 2026-12-06) ---------------------------------------
+
+## A finger or a click landed on [param world] (world px). On a station:
+## use it now if the Newcomer is in reach, else walk there and use it on
+## arrival. On bare floor: walk there (balance tap.floor_walk). Returns the
+## station tapped, or "" for the floor.
+func tap_at(world: Vector2) -> String:
+	if _mode != Mode.WALK:
+		return ""
+	var id: String = station_at(world)
+	if id.is_empty():
+		if bool(_tap_cfg.get("floor_walk", true)):
+			var margin: float = _tap_num("floor_margin_px", 16.0)
+			var x: float = clampf(world.x, margin, _room_w - margin)
+			if _walk.start("", x, _player.position.x, _tap_num("floor_arrive_px", 6.0)) == WalkToTarget.State.WALKING:
+				_begin_walk()
+				_marker.position = Vector2(x, _floor_y + 1.0)
+				_marker.ping()
+			else:
+				_end_walk()
+		return ""
+	_press_feedback(id)
+	if _walk.start(id, _station_x(id), _player.position.x, _num("interact_range_px", 48.0)) == WalkToTarget.State.ARRIVED:
+		_end_walk()
+		_interact(id)
+	else:
+		_begin_walk()
+	return id
+
+
+## The active station whose tap target holds [param world], or "".
+func station_at(world: Vector2) -> String:
+	return TapTargeting.pick(world, tap_targets())
+
+
+## Every active station's tap target (see [TapTargeting]): the patron's
+## figure, or the station's width up to its prompt, merged with the prompt
+## when it shows, padded, and grown to the finger minimum.
+func tap_targets() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var min_px: float = min_tap_px()
+	var pad: float = _tap_num("pad_px", 4.0)
+	for st: Dictionary in STATIONS:
+		var id: String = st["id"]
+		if not _station_active(id):
+			continue
+		var x: float = _station_x(id)
+		var body: Rect2
+		if _patrons.has(id):
+			body = (_patrons[id] as PatronView).body_rect()
+		else:
+			var w: float = float(st.get("w", 40.0))
+			var h: float = float(st["height"])
+			body = Rect2(x - w * 0.5, _floor_y - h, w, h)
+		var pr: InteractionPrompt = _prompts[id]
+		var label: Rect2 = pr.rect() if pr.is_shown() else Rect2()
+		out.append(TapTargeting.target(id, body, Vector2(x, _floor_y), min_px, label, pad))
+	return out
+
+
+## The finger minimum (balance tap.min_target_css_px) in world px.
+func min_tap_px() -> float:
+	var s: float = tap_css_scale if tap_css_scale > 0.0 else TapTargeting.live_css_scale()
+	var zoom: float = maxf(get_viewport().get_canvas_transform().get_scale().x, 0.01) if is_inside_tree() else 1.0
+	return TapTargeting.min_target_px(_tap_num("min_target_css_px", TapTargeting.MIN_TARGET_CSS), s) / zoom
+
+
+## True while the Newcomer is walking to a tap.
+func is_tap_walking() -> bool:
+	return _walk.is_walking()
+
+
+## The station a tap-walk is heading for ("" for floor or none).
+func tap_walk_target() -> String:
+	return _walk.target_id if _walk.is_walking() else ""
+
+
+func _begin_walk() -> void:
+	_walk_frame.clear()
+	if &"scripted_input" in _player:
+		_player.set(&"scripted_input", _walk_frame)
+
+
+func _end_walk() -> void:
+	_walk_frame.clear()
+	if &"scripted_input" in _player and _player.get(&"scripted_input") == _walk_frame:
+		_player.set(&"scripted_input", null)
+	if _walk.state != WalkToTarget.State.IDLE:
+		_walk.reset()
+
+
+## Any movement input of the player's own (keys, stick, the touch pad).
+func _manual_move() -> bool:
+	return absf(Input.get_axis(&"move_left", &"move_right")) > 0.0 \
+		or Input.is_action_pressed(&"jump") or Input.is_action_pressed(&"move_down")
+
+
+func _press_feedback(id: String) -> void:
+	var peak: float = _tap_num("pulse_scale", 1.12)
+	var secs: float = _tap_num("pulse_s", 0.18)
+	if _patrons.has(id):
+		(_patrons[id] as PatronView).pulse(peak, secs)
+	(_prompts[id] as InteractionPrompt).pulse(peak, secs)
+	(_highlights[id] as TapHighlight).flash()
+	AudioDirector.play_sfx(&"ui_tick")
+
+
+func _set_hover(id: String) -> void:
+	if id == _hover:
+		return
+	_hover = id
+	Input.set_default_cursor_shape(Input.CURSOR_POINTING_HAND if not id.is_empty() else Input.CURSOR_ARROW)
+
+
+func _event_point(event: InputEvent) -> Vector2:
+	var local: InputEvent = make_input_local(event)
+	var p: Variant = local.get(&"position")
+	return p if p is Vector2 else Vector2.ZERO
+
+
+func _on_scheme_changed(scheme: StringName) -> void:
+	_touch_ui = scheme == InputService.SCHEME_TOUCH
+	if _touch_ui:
+		_set_hover("")
+
+
+func _touch_first() -> bool:
+	if SceneRouter.input_service != null and SceneRouter.input_service.scheme == InputService.SCHEME_TOUCH:
+		return true
+	return DisplayServer.is_touchscreen_available() or "--touch" in OS.get_cmdline_user_args()
+
+
+func _tap_num(key: String, fallback: float) -> float:
+	var v: Variant = _tap_cfg.get(key, fallback)
+	return float(v) if (v is float or v is int) else fallback
 
 
 # --- Interaction ----------------------------------------------------------------
@@ -800,12 +1042,16 @@ func _start_run() -> void:
 func _set_mode(m: Mode) -> void:
 	_mode = m
 	var locked: bool = m != Mode.WALK
+	if locked:
+		_end_walk()
+		_set_hover("")
 	if _player.has_method(&"set_locked"):
 		_player.call(&"set_locked", locked)
 	if locked and SceneRouter.input_service != null:
 		SceneRouter.input_service.release_all()
 	if locked:
 		_set_touch_interact(false)
+	_suppress_touch_pad(locked)
 
 
 func _refresh() -> void:
@@ -886,12 +1132,24 @@ func _sparks(at: Vector2) -> void:
 	get_tree().create_timer(1.0).timeout.connect(s.queue_free)
 
 
+## The touch Use button. In the tavern a tap on the station itself does the
+## same with a far larger target, so the button stays hidden unless
+## balance tap.use_button asks for it.
 func _set_touch_interact(on: bool) -> void:
 	if _touch == null:
 		return
 	var tc: Node = _touch.get_node_or_null("TouchControls")
 	if tc != null and tc.has_method(&"set_action_shown"):
-		tc.call(&"set_action_shown", &"interact", on)
+		tc.call(&"set_action_shown", &"interact", on and bool(_tap_cfg.get("use_button", false)))
+
+
+## Hides the touch pad while a conversation or a panel owns the screen.
+func _suppress_touch_pad(on: bool) -> void:
+	if _touch == null:
+		return
+	var tc: Node = _touch.get_node_or_null("TouchControls")
+	if tc != null and tc.has_method(&"set_suppressed"):
+		tc.call(&"set_suppressed", on)
 
 
 # --- Helpers ----------------------------------------------------------------------
@@ -922,6 +1180,8 @@ func _verb(id: String, fallback: String) -> String:
 
 
 func _glyph() -> String:
+	if _touch_ui:
+		return "Tap"
 	var scheme: StringName = SceneRouter.input_service.scheme if SceneRouter.input_service != null else &"keyboard_mouse"
 	match scheme:
 		InputService.SCHEME_GAMEPAD:

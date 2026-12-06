@@ -85,6 +85,10 @@ var _rain_lowpass: AudioEffectLowPassFilter
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# The buses live in res://default_bus_layout.tres. Adding a bus at run time
+	# silences every sound in the web build (Godot's sample playback mirrors
+	# the bus layout into Web Audio and loses it), so this is only a fallback
+	# for a missing layout and must not run in the shipped game.
 	for bus: StringName in BUSES:
 		if AudioServer.get_bus_index(bus) == -1:
 			AudioServer.add_bus()
@@ -356,6 +360,7 @@ func _apply_rain() -> void:
 func _build_rain_bus() -> void:
 	var idx: int = AudioServer.get_bus_index(RAIN_BUS)
 	if idx == -1:
+		# Fallback only: the layout file defines this bus (see _ready).
 		AudioServer.add_bus()
 		idx = AudioServer.bus_count - 1
 		AudioServer.set_bus_name(idx, RAIN_BUS)

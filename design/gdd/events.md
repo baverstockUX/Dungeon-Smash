@@ -241,7 +241,7 @@ One or more tale-only events per Tale (`tale_only: <tale_id>`), pinned by `tales
 
 | Choice | Check | Success | Failure |
 | - | - | - | - |
-| Plead for the ring | Charm DC 12 | `run.tale_progress.tamsin_rescued`; +1 Luck | The table bursts into flame: `start_fight {ember, 6}`, then rescued |
+| Plead for the ring | Charm DC 12 | `run.tale_progress.bride_rescued`; +1 Luck | The table bursts into flame: `start_fight {ember, 6}`, then rescued |
 | Buy back the stake (needs 40) | None | `lose_gold 40`; rescued | |
 | Leave | None | Nothing (the Tale cannot complete) | |
 
@@ -249,7 +249,7 @@ One or more tale-only events per Tale (`tale_only: <tale_id>`), pinned by `tales
 
 | Choice | Check | Success | Failure |
 | - | - | - | - |
-| Answer the toast | Wits DC 12 | `run.tale_progress.rook_rescued`; heal 15% | `start_fight {ember, 6}`, then rescued |
+| Answer the toast | Wits DC 12 | `run.tale_progress.groom_rescued`; heal 15% | `start_fight {ember, 6}`, then rescued |
 | Buy back the stake (needs 60) | None | `lose_gold 60`; rescued | |
 | Leave | None | Nothing (the Tale cannot complete) | |
 

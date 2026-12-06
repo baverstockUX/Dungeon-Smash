@@ -1,0 +1,146 @@
+{
+ "cell": [
+  128,
+  80
+ ],
+ "anchor": [
+  64,
+  79
+ ],
+ "ink_l": 9,
+ "ink_share": 0.33,
+ "chroma": 1.6,
+ "median": 3,
+ "materials": {
+  "fringe_dark": {
+   "refs": [
+    "310733",
+    "510A4C",
+    "8B1973",
+    "350633",
+    "5C0B4D",
+    "901E75"
+   ],
+   "ramp": [
+    "0E0A12"
+   ],
+   "as_ink": true
+  },
+  "fringe_light": {
+   "refs": [
+    "E77DBF",
+    "C050B0"
+   ],
+   "ramp": [
+    "0E0A12"
+   ],
+   "as_clear": true
+  },
+  "dark": {
+   "refs": [
+    "282132",
+    "3B3C4D",
+    "58535D",
+    "2A2331",
+    "3D3B47"
+   ],
+   "ramp": [
+    "1C1622",
+    "463B4F",
+    "6A5E6E"
+   ]
+  },
+  "skin": {
+   "refs": [
+    "F7D4AF",
+    "F2D0B5",
+    "C3B1AA",
+    "B79994"
+   ],
+   "ramp": [
+    "85502F",
+    "B07444",
+    "D9A066"
+   ]
+  },
+  "tunic": {
+   "refs": [
+    "4E729E",
+    "3C5074",
+    "557091",
+    "7A93AD"
+   ],
+   "ramp": [
+    "1F3550",
+    "2F5470",
+    "4C7F94",
+    "7FB3B8"
+   ],
+   "torso": true
+  },
+  "scarf": {
+   "refs": [
+    "F6BE51",
+    "CE923D",
+    "F2AF58",
+    "C78547",
+    "DFA15E"
+   ],
+   "ramp": [
+    "B07444",
+    "D9A066",
+    "D9A066",
+    "F2CF8C"
+   ],
+   "dl": [
+    -6,
+    9
+   ]
+  },
+  "leather": {
+   "refs": [
+    "6C452E",
+    "583426",
+    "412120",
+    "A6784C",
+    "744B36",
+    "5A392F",
+    "402623"
+   ],
+   "ramp": [
+    "3A1F1A",
+    "5C3324",
+    "85502F"
+   ]
+  },
+  "steel": {
+   "refs": [
+    "BFB7B1",
+    "938E8B",
+    "E8E4E0",
+    "C8C8D0"
+   ],
+   "ramp": [
+    "6A5E6E",
+    "988C94",
+    "CBBFB8",
+    "F4EDE1"
+   ]
+  }
+ },
+ "rim": "F2CF8C",
+ "rim_depth": 0.35,
+ "rim_mats": [
+  "dark",
+  "tunic",
+  "skin"
+ ],
+ "rim_flat": true,
+ "ink_keep_in": [
+  "skin"
+ ],
+ "tone_smooth": 1,
+ "outline_outside": [
+  "steel"
+ ]
+}

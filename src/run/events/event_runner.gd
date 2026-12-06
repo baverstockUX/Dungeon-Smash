@@ -278,15 +278,18 @@ func resolve_pending(pending: Dictionary, pick: String) -> bool:
 
 ## The result for [method RunFlow.complete_node]:
 ## {"event_id", "option_id", "outcome_id", "checks_passed" (checks won, for
-## check XP), "xp" (event XP, already final), "start_fight"?}.
+## check XP), "checks_made" (checks rolled), "xp" (event XP, already final),
+## "start_fight"?}.
 func completion_result() -> Dictionary:
-	var result: Dictionary = {"event_id": event_id, "option_id": "", "outcome_id": "", "checks_passed": 0, "xp": 0}
+	var result: Dictionary = {"event_id": event_id, "option_id": "", "outcome_id": "", "checks_passed": 0, "checks_made": 0, "xp": 0}
 	for o: Dictionary in _outcomes:
 		result["option_id"] = o["option_id"]
 		result["outcome_id"] = String(o["tier"])
 		result["xp"] = int(result["xp"]) + int(o.get("xp", 0))
 		if [&"great", &"success"].has(o["tier"]):
 			result["checks_passed"] = int(result["checks_passed"]) + 1
+		if [&"great", &"success", &"failure", &"fumble"].has(o["tier"]):
+			result["checks_made"] = int(result["checks_made"]) + 1
 		if not (o["start_fight"] as Dictionary).is_empty():
 			result["start_fight"] = o["start_fight"]
 	return result

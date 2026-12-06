@@ -65,8 +65,10 @@ func set_facing(f: int) -> void:
 	scale.x = float(f)
 
 
-## Plays [param anim]; [param length_s] > 0 stretches a non-looping
-## animation to that length (tells match their data time).
+## Plays [param anim]. With [param length_s] > 0 a non-looping animation
+## that is longer than that is sped up to fit it; a shorter one plays at its
+## authored frame times (sprite.json frame_ms) and holds its last frame, the
+## tell glint, for the rest (tells match their data time).
 func play(anim: StringName, length_s: float = -1.0) -> void:
 	if anim == _anim:
 		return
@@ -78,7 +80,8 @@ func play(anim: StringName, length_s: float = -1.0) -> void:
 		if length_s > 0.0 and frames.has_animation(use) and not frames.get_animation_loop(use):
 			var n: int = frames.get_frame_count(use)
 			var natural: float = float(n) / maxf(0.001, frames.get_animation_speed(use))
-			sprite.speed_scale = natural / length_s
+			if natural > length_s:
+				sprite.speed_scale = natural / length_s
 		sprite.play(use)
 	elif art != null:
 		art.play(anim)

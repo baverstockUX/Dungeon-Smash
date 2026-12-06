@@ -38,7 +38,7 @@ func all() -> Array[Dictionary]:
 ## True when [param tale] is unlocked for the flags in [param flags].
 func is_unlocked(tale: Dictionary, flags: FlagStore) -> bool:
 	var acts: int = _db.balance_int("meta", "tales.acts_available", 3)
-	if int(tale.get("_requires_act", 1)) > acts:
+	if int(tale.get("requires_act", 1)) > acts:
 		return false
 	return flags.evaluator().evaluate_all(tale.get("unlock", []))
 
@@ -54,7 +54,7 @@ func unlocked(flags: FlagStore) -> Array[Dictionary]:
 
 ## Offer weight w_i of [param tale] (tales.md formula).
 func weight(tale: Dictionary, flags: FlagStore, last_tale_id: String) -> float:
-	var base: float = float(tale.get("_base_weight", _db.balance_float("meta", "tales.base_weight", 10.0)))
+	var base: float = float(tale.get("base_weight", _db.balance_float("meta", "tales.base_weight", 10.0)))
 	var id: String = str(tale["id"])
 	var novelty: float = _db.balance_float("meta", "tales.novelty_mult", 2.0) if flags.get_int("tale_completed." + id) == 0 else 1.0
 	var repeat: float = _db.balance_float("meta", "tales.repeat_mult", 0.25) if id == last_tale_id else 1.0
@@ -63,7 +63,7 @@ func weight(tale: Dictionary, flags: FlagStore, last_tale_id: String) -> float:
 
 ## True when [param tale] is a patron Tale that holds a pinned slot until drawn.
 func is_pinned(tale: Dictionary, drawn: Array) -> bool:
-	return bool(tale.get("_pinned", false)) and not drawn.has(str(tale["id"]))
+	return bool(tale.get("pinned", false)) and not drawn.has(str(tale["id"]))
 
 
 ## The ids offered tonight. [param drawn] lists Tale ids already chosen at

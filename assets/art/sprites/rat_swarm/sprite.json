@@ -1,53 +1,61 @@
 {
   "cell": [
-    64,
-    32
+    128,
+    48
   ],
   "anchor": [
-    32,
-    31
+    64,
+    47
   ],
   "anims": {
     "idle": {
-      "file": "enemy_rat_idle_strip02.png",
-      "frames": 2,
-      "fps": 3.33,
+      "file": "enemy_rat_idle_strip04.png",
+      "frames": 4,
+      "fps": 6.67,
       "loop": true,
       "frame_ms": [
-        300,
-        300
+        150,
+        150,
+        150,
+        150
       ]
     },
     "move": {
-      "file": "enemy_rat_move_strip04.png",
-      "frames": 4,
-      "fps": 14.29,
+      "file": "enemy_rat_move_strip06.png",
+      "frames": 6,
+      "fps": 10.0,
       "loop": true,
       "frame_ms": [
-        70,
-        70,
-        70,
-        70
+        100,
+        100,
+        100,
+        100,
+        100,
+        100
       ]
     },
     "windup": {
-      "file": "enemy_rat_windup_strip02.png",
-      "frames": 2,
-      "fps": 5.0,
+      "file": "enemy_rat_windup_strip04.png",
+      "frames": 4,
+      "fps": 7.14,
       "loop": false,
       "frame_ms": [
-        150,
-        250
+        60,
+        100,
+        100,
+        300
       ]
     },
     "attack": {
-      "file": "enemy_rat_attack_strip02.png",
-      "frames": 2,
-      "fps": 9.09,
+      "file": "enemy_rat_attack_strip04.png",
+      "frames": 4,
+      "fps": 13.33,
       "loop": false,
       "frame_ms": [
         70,
-        150
+        70,
+        80,
+        80
       ]
     },
     "hurt": {
@@ -61,13 +69,17 @@
       ]
     },
     "death": {
-      "file": "enemy_rat_death_strip03.png",
-      "frames": 3,
-      "fps": 4.62,
+      "file": "enemy_rat_death_strip07.png",
+      "frames": 7,
+      "fps": 7.95,
       "loop": false,
       "frame_ms": [
-        100,
-        150,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
         400
       ]
     }

@@ -22,32 +22,32 @@ extends RefCounted
 ## The event's tags (song_eligible, story, fallback).
 static func tags(event: Dictionary) -> PackedStringArray:
 	var out := PackedStringArray()
-	for t: Variant in event.get("_tags", []):
+	for t: Variant in event.get("tags", []):
 		out.append(str(t))
 	return out
 
 
 ## The Tale id this event belongs to, or "" for a normal event.
 static func tale_only(event: Dictionary) -> String:
-	var v: Variant = event.get("_tale_only")
+	var v: Variant = event.get("tale_only")
 	return str(v) if v is String else ""
 
 
 ## {"act": int, "rows": [lo, hi], "replaces"?: "treasure"} for Tale pins, else {}.
 static func placement(event: Dictionary) -> Dictionary:
-	var v: Variant = event.get("_placement")
+	var v: Variant = event.get("placement")
 	return v if v is Dictionary else {}
 
 
 ## Procedural vignette motif (cask, chest, candles, figure, table, water, bells,
 ## desk, chain, token, crown, notice, glass, pillar, dice).
 static func motif(event: Dictionary) -> String:
-	return str(event.get("_motif", "candles"))
+	return str(event.get("motif", "candles"))
 
 
 ## The event text, using the active Tale's override when there is one.
 static func text_for(event: Dictionary, tale_id: String) -> String:
-	var by_tale: Variant = event.get("_text_by_tale", {})
+	var by_tale: Variant = event.get("text_by_tale", {})
 	if by_tale is Dictionary and not tale_id.is_empty() and (by_tale as Dictionary).has(tale_id):
 		return str(by_tale[tale_id])
 	return str(event.get("text", ""))
@@ -55,7 +55,7 @@ static func text_for(event: Dictionary, tale_id: String) -> String:
 
 ## The round an option belongs to (0 for events without rounds).
 static func option_round(option: Dictionary) -> int:
-	return int(option.get("_round", 0))
+	return int(option.get("round", 0))
 
 
 ## The last round of a multi-round event (0 when it has none).

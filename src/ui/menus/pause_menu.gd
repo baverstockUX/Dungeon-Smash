@@ -39,6 +39,17 @@ var _quit: Button
 var _sub: Control
 
 
+## Adds a pause menu to [param host] (a gameplay scene's root) and returns
+## it. One line in each scene's composition root:
+## [codeblock]
+## PauseMenu.attach(self)
+## [/codeblock]
+static func attach(host: Node) -> PauseMenu:
+	var menu: PauseMenu = (load("res://src/ui/menus/pause_menu.tscn") as PackedScene).instantiate() as PauseMenu
+	host.add_child(menu)
+	return menu
+
+
 func _ready() -> void:
 	layer = LAYER
 	process_mode = Node.PROCESS_MODE_ALWAYS

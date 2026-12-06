@@ -135,7 +135,10 @@ func compose(wave_budget: int, pool: Array[Dictionary], max_ranged: int, need_me
 
 
 ## The full wave plan for [param room]. [param ctx]: {"act", "row",
-## "first_room" (bool), "tale_id", "boss_id", "extra_wave_enemy_id"}.
+## "first_room" (bool), "tale_id", "boss_id", "extra_wave_enemy_id"}, and
+## optionally "budget" (an event's start_fight budget, replacing F1),
+## "extra_tags" (Array: tags added to the room's for the enemy pool) and
+## "extra_grunt" (Fortune Bad Company: that many Cellar Grunts join wave 1).
 func plan(room: Dictionary, ctx: Dictionary) -> Array[Dictionary]:
 	var kind: String = str(room.get("kind", "fight"))
 	var act: int = int(ctx.get("act", room.get("act", 1)))
@@ -145,10 +148,23 @@ func plan(room: Dictionary, ctx: Dictionary) -> Array[Dictionary]:
 		waves = _authored(authored, act, str(ctx.get("boss_id", "")))
 	elif kind == "elite":
 		waves = _elite(room, authored, act, str(ctx.get("tale_id", "")))
+	elif int(ctx.get("budget", 0)) > 0:
+		var tagged: Dictionary = room.duplicate()
+		var tags: Array = (room.get("tags", []) as Array).duplicate()
+		for t: Variant in ctx.get("extra_tags", []):
+			if not tags.has(t):
+				tags.append(t)
+		tagged["tags"] = tags
+		waves = _fight(tagged, authored, act, int(ctx.get("row", 1)), str(ctx.get("tale_id", "")), int(ctx["budget"]))
 	elif bool(ctx.get("first_room", false)):
 		waves = _scripted_first(authored)
 	else:
 		waves = _fight(room, authored, act, int(ctx.get("row", 1)), str(ctx.get("tale_id", "")))
+	var grunts: int = int(ctx.get("extra_grunt", 0))
+	var grunt_id: String = _db.balance_string("rooms", "extra_grunt_id", "cellar_grunt")
+	if grunts > 0 and not waves.is_empty() and _db.has_entry(&"enemies", grunt_id):
+		for i: int in grunts:
+			(waves[0]["spawns"] as Array).append({"enemy_id": grunt_id, "spawn_point": "", "bodies": 1})
 	var extra: String = str(ctx.get("extra_wave_enemy_id", ""))
 	if extra != "" and _db.has_entry(&"enemies", extra):
 		waves.append({"delay_s": 0.0, "ignore_cap": true, "spawns": [{"enemy_id": extra, "spawn_point": "", "bodies": 1}]})
@@ -159,8 +175,8 @@ func plan(room: Dictionary, ctx: Dictionary) -> Array[Dictionary]:
 	return kept
 
 
-func _fight(room: Dictionary, authored: Array, act: int, row: int, tale_id: String) -> Array[Dictionary]:
-	var tb: int = budget(row, _db.balance_int("rooms", "budget_base", 8), _db.balance_int("rooms", "budget_per_row", 2))
+func _fight(room: Dictionary, authored: Array, act: int, row: int, tale_id: String, fixed_budget: int = 0) -> Array[Dictionary]:
+	var tb: int = fixed_budget if fixed_budget > 0 else budget(row, _db.balance_int("rooms", "budget_base", 8), _db.balance_int("rooms", "budget_per_row", 2))
 	var w: int = wave_count(tb, _db.balance_int("rooms", "wave_count_min_budget.two", 8), _db.balance_int("rooms", "wave_count_min_budget.three", 14))
 	var shares: Variant = _db.balance_value("rooms", "wave_shares.%d" % w, [1.0])
 	var parts: Array[int] = split(tb, shares if shares is Array else [1.0])

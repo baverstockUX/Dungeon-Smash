@@ -46,13 +46,13 @@ func boss_for_act(act: int, default_boss: String) -> String:
 	var key: String = "act%d" % act
 	var v: String = str(_tale.get("boss_overrides", {}).get(key, ""))
 	if v.is_empty():
-		v = str(_tale.get("_planned_boss_overrides", {}).get(key, ""))
+		v = str(_tale.get("planned_boss_overrides", {}).get(key, ""))
 	return v if not v.is_empty() and _db.has_entry(&"enemies", v) else default_boss
 
 
 ## The elite id for a named slot such as "act2_first", or [param default_elite].
 func elite_override(slot: String, default_elite: String) -> String:
-	var v: String = str(_tale.get("_elite_overrides", {}).get(slot, ""))
+	var v: String = str(_tale.get("elite_overrides", {}).get(slot, ""))
 	return v if not v.is_empty() and _db.has_entry(&"enemies", v) else default_elite
 
 
@@ -60,7 +60,7 @@ func elite_override(slot: String, default_elite: String) -> String:
 ## [code][{"event_id": "brewer_barrels", "act": 1, "rows": [2, 2]}][/code].
 func inserted_events() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var planned: Dictionary = _tale.get("_planned_events", {})
+	var planned: Dictionary = _tale.get("planned_events", {})
 	var ids: Array = (_tale.get("extra_event_ids", []) as Array).duplicate()
 	for id: String in planned:
 		if not ids.has(id):
@@ -85,18 +85,18 @@ func inserted_events_for_act(act: int) -> Array[Dictionary]:
 
 ## Spawn weight multiplier for [param enemy_id] (1.0 when the Tale leaves it alone).
 func enemy_weight_mult(enemy_id: String) -> float:
-	return float(_tale.get("_enemy_weight_mult", {}).get(enemy_id, 1.0))
+	return float(_tale.get("enemy_weight_mult", {}).get(enemy_id, 1.0))
 
 
 ## The enemy that replaces [param enemy_id] under this Tale, when it exists.
 func enemy_swap(enemy_id: String) -> String:
-	var v: String = str(_tale.get("_enemy_swaps", {}).get(enemy_id, ""))
+	var v: String = str(_tale.get("enemy_swaps", {}).get(enemy_id, ""))
 	return v if not v.is_empty() and _db.has_entry(&"enemies", v) else enemy_id
 
 
 ## Event pool name for [param act] ("song" for The Drowned Choir), or "".
 func event_pool(act: int) -> String:
-	return str(_tale.get("_event_pool", {}).get("act%d" % act, ""))
+	return str(_tale.get("event_pool", {}).get("act%d" % act, ""))
 
 
 ## Room theme tags (["ember"] for The Ember Wedding).
@@ -106,7 +106,7 @@ func room_tags() -> Array:
 
 ## The Tale's opening line for the act boss, or "".
 func boss_line() -> String:
-	return str(_tale.get("_boss_line", ""))
+	return str(_tale.get("boss_line", ""))
 
 
 ## Applies the Tale's run_effects to [param run] at run start. Returns the

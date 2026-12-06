@@ -123,9 +123,7 @@ func _paint_tiles(layout: RoomLayout, solid: TileMapLayer, oneway: TileMapLayer)
 	for cell: Vector2i in layout.cells:
 		match layout.cells[cell]:
 			RoomLayout.TILE_SOLID:
-				var top: bool = not layout.is_solid(cell + Vector2i.UP) and cell.y > 0
-				var v: int = RoomPalette.hash3(cell.x, cell.y, 1) % RoomTileset.COLS
-				solid.set_cell(cell, RoomTileset.SOURCE_ID, Vector2i(v, RoomTileset.ROW_TOP if top else RoomTileset.ROW_FILL))
+				solid.set_cell(cell, RoomTileset.SOURCE_ID, solid_coords(layout, cell, _tiles.has_edges))
 			RoomLayout.TILE_ONEWAY:
 				var left: bool = not layout.is_oneway(cell + Vector2i.LEFT)
 				var right: bool = not layout.is_oneway(cell + Vector2i.RIGHT)
@@ -140,6 +138,41 @@ func _paint_tiles(layout: RoomLayout, solid: TileMapLayer, oneway: TileMapLayer)
 		solid.set_cell(Vector2i(x, -1), RoomTileset.SOURCE_ID, Vector2i(v, RoomTileset.ROW_FILL))
 		solid.set_cell(Vector2i(x, layout.height), RoomTileset.SOURCE_ID, Vector2i(v, RoomTileset.ROW_FILL))
 		solid.set_cell(Vector2i(x, layout.height + 1), RoomTileset.SOURCE_ID, Vector2i((v + 3) % RoomTileset.COLS, RoomTileset.ROW_FILL))
+
+
+## Atlas coordinates for the solid [param cell]: a lit top variant where open
+## above, a fill variant elsewhere. With [param edges] (the atlas has row 3)
+## the exposed ends of a ledge get caps, open side faces get a shadowed face
+## and open undersides get the ceiling pieces. Cells outside the grid count
+## as solid, so the room's outer walls never show an edge to the void.
+static func solid_coords(layout: RoomLayout, cell: Vector2i, edges: bool) -> Vector2i:
+	var top: bool = not layout.is_solid(cell + Vector2i.UP) and cell.y > 0
+	var v: int = RoomPalette.hash3(cell.x, cell.y, 1) % RoomTileset.COLS
+	var plain := Vector2i(v, RoomTileset.ROW_TOP if top else RoomTileset.ROW_FILL)
+	if not edges:
+		return plain
+	var open_l: bool = not layout.is_solid(cell + Vector2i.LEFT)
+	var open_r: bool = not layout.is_solid(cell + Vector2i.RIGHT)
+	if top:
+		if open_l and open_r:
+			return RoomTileset.EDGE_TOP_SINGLE
+		if open_l:
+			return RoomTileset.EDGE_TOP_LEFT
+		if open_r:
+			return RoomTileset.EDGE_TOP_RIGHT
+		return plain
+	var open_below: bool = not layout.is_solid(cell + Vector2i.DOWN)
+	if open_below:
+		if open_l and not open_r:
+			return RoomTileset.EDGE_CEILING_LEFT
+		if open_r and not open_l:
+			return RoomTileset.EDGE_CEILING_RIGHT
+		return RoomTileset.EDGE_CEILING
+	if open_l:
+		return RoomTileset.EDGE_FACE_LEFT
+	if open_r:
+		return RoomTileset.EDGE_FACE_RIGHT
+	return plain
 
 
 func _paint_decor(layout: RoomLayout, decor: TileMapLayer) -> void:

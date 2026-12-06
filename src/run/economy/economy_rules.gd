@@ -114,6 +114,8 @@ static func relic_effects(db: GameDb, run: RunData, key: StringName) -> Array[Di
 				var copy: Dictionary = (e as Dictionary).duplicate()
 				copy["_relic_name"] = str(def.get("name", owned.get("id", "")))
 				out.append(copy)
+	# Fortune and forge run modifiers (mod.*) that read like relic effects.
+	out.append_array(RunModifiers.economy_effects(run, key))
 	return out
 
 

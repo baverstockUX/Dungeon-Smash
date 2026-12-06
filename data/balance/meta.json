@@ -290,6 +290,8 @@
       "interact_range_px": 48,
       "room_width_px": 1280,
       "floor_y": 304,
+      "road_scroll": 0.15,
+      "foreground_scroll": 1.25,
       "spawn_x": 64,
       "return_x": 176,
       "walker_speed": 150,

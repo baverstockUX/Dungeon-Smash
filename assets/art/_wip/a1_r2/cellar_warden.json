@@ -1,0 +1,112 @@
+{
+ "ink_l": 9,
+ "ink_share": 0.33,
+ "chroma": 1.6,
+ "median": 5,
+ "tone_smooth": 1,
+ "materials": {
+  "fringe_dark": {
+   "refs": [
+    "350633",
+    "5C0B4D",
+    "901E75",
+    "3A0A3A"
+   ],
+   "ramp": [
+    "0E0A12"
+   ],
+   "as_ink": true
+  },
+  "fringe_light": {
+   "refs": [
+    "E77DBF",
+    "C050B0",
+    "F0A0E0"
+   ],
+   "ramp": [
+    "0E0A12"
+   ],
+   "as_clear": true
+  },
+  "coat": {
+   "refs": [
+    "424240",
+    "2B2A28",
+    "3C3B37",
+    "34322F",
+    "211D18",
+    "161411"
+   ],
+   "ramp": [
+    "2E2536",
+    "463B4F",
+    "6A5E6E",
+    "988C94"
+   ],
+   "torso": true
+  },
+  "leather": {
+   "refs": [
+    "513F32",
+    "44362C",
+    "362B23",
+    "29241E",
+    "5A5047"
+   ],
+   "ramp": [
+    "3A1F1A",
+    "5C3324",
+    "85502F"
+   ]
+  },
+  "metal": {
+   "refs": [
+    "ACAAA5",
+    "E9E8E6",
+    "7F7D7A",
+    "666462"
+   ],
+   "ramp": [
+    "6A5E6E",
+    "988C94",
+    "CBBFB8",
+    "F4EDE1"
+   ]
+  },
+  "mould": {
+   "refs": [
+    "6E713E",
+    "8A8D48",
+    "5A5C30"
+   ],
+   "ramp": [
+    "5C5A2A",
+    "8A8638",
+    "B8B254"
+   ]
+  },
+  "eye": {
+   "refs": [
+    "B11011",
+    "601A15",
+    "D02020",
+    "813621",
+    "C01818",
+    "E02828"
+   ],
+   "ramp": [
+    "B3322F"
+   ],
+   "emissive": true
+  }
+ },
+ "rim": "DCD98E",
+ "rim_depth": 0.4,
+ "rim_mats": [
+  "coat",
+  "metal"
+ ],
+ "rim_flat": true,
+ "rim_width": 2,
+ "min_cluster": 3
+}

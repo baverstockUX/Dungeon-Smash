@@ -80,11 +80,11 @@ static func events() -> Array:
 			leave()]),
 		event("story_event", [1], [leave(), opt("look", "Look", [{"type": "set_flag", "flag": "brother_seen", "value": true}])],
 			{"requires": [{"flag": "brother_found", "op": "==", "value": false}]}),
-		event("song_a", [2], [opt("sing", "Sing", [{"type": "luck", "amount": 1}], [], {"stat": "charm", "dc": 8}), leave()], {"_tags": ["song_eligible"]}),
+		event("song_a", [2], [opt("sing", "Sing", [{"type": "luck", "amount": 1}], [], {"stat": "charm", "dc": 8}), leave()], {"tags": ["song_eligible"]}),
 		event("plain_b", [2], [opt("look", "Look", [{"type": "nothing"}]), leave()]),
 		event("tale_ev", [1], [opt("go", "Go", [{"type": "set_flag", "flag": "run.tale_progress.done", "value": true}]), leave()],
-			{"_tale_only": "missing_brewer", "_placement": {"act": 1, "rows": [2, 2]}}),
-		event("quiet_corner", [1, 2, 3], [opt("rest", "Rest", [{"type": "heal_pct", "pct": 10}]), leave()], {"weight": 0, "_tags": ["fallback"]}),
+			{"tale_only": "missing_brewer", "placement": {"act": 1, "rows": [2, 2]}}),
+		event("quiet_corner", [1, 2, 3], [opt("rest", "Rest", [{"type": "heal_pct", "pct": 10}]), leave()], {"weight": 0, "tags": ["fallback"]}),
 	]
 
 
@@ -134,11 +134,21 @@ static func db(overrides: Dictionary = {}) -> GameDb:
 		"flags.json": DataFactory.envelope("flags", [
 			DataFactory.make_flag({"id": "brother_found", "type": "bool", "default": false}),
 			DataFactory.make_flag({"id": "brother_seen", "type": "bool", "default": false}),
-			DataFactory.make_flag({"id": "event_seen.*", "type": "int", "default": 0})]),
+			DataFactory.make_flag({"id": "event_seen.*", "type": "int", "default": 0}),
+			DataFactory.make_flag({"id": "tale_completed.*", "type": "int", "default": 0})]),
 		"balance/economy.json": DataFactory.balance_file("economy", economy_balance()),
+		# tale_only is a schema ref to tales: the Tale event's Tale must exist.
+		"tales.json": DataFactory.envelope("tales", [tale_stub("missing_brewer")]),
 	}
 	files.merge(overrides, true)
 	return DataFactory.db(files, registry())
+
+
+## A minimal valid tales.json entry for [param id] (no changes of its own).
+static func tale_stub(id: String) -> Dictionary:
+	return {"id": id, "name": id.capitalize(), "ledger_text": "A Tale.", "unlock": [], "run_effects": [],
+		"boss_overrides": {}, "extra_event_ids": [], "room_tags": [], "completion": [],
+		"completion_flag": "tale_completed.%s" % id}
 
 
 ## A run in [param act] with typical numbers.

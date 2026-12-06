@@ -15,6 +15,11 @@
       "touch_mirror": false,
       "display_mode": "windowed",
       "pause_on_focus_loss": true,
+      "ui_scale_pct": 100,
+      "show_all_rolls": false,
+      "damage_numbers": true,
+      "reduce_flashing": false,
+      "roll_speed": "normal",
       "bindings": {}
     },
     "hit_stop_reduced_factor": 0.5,

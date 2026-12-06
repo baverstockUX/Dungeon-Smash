@@ -15,6 +15,15 @@ static func schema() -> Dictionary:
 			"weight": {"type": "number", "min": 0, "max": 1000},
 			"once_per_run": {"type": "bool"},
 			"requires": {"type": "conditions"},
+			"tags": {"type": "array", "of": {"type": "string"}, "optional": true},
+			"motif": {"type": "string", "optional": true},
+			"text_by_tale": {"type": "map", "value": {"type": "string"}, "optional": true},
+			"tale_only": {"type": "ref", "to": "tales", "optional": true},
+			"placement": {"type": "dict", "optional": true, "fields": {
+				"act": {"type": "int", "min": 1, "max": 3},
+				"rows": {"type": "array", "of": {"type": "int", "min": 1}, "min_len": 2, "max_len": 2},
+				"replaces": {"type": "string", "optional": true},
+			}},
 			"options": {"type": "array", "min_len": 1, "of": {"type": "dict", "fields": {
 				"id": {"type": "id"},
 				"text": {"type": "string"},
@@ -29,6 +38,7 @@ static func schema() -> Dictionary:
 				}},
 				"success": {"type": "effects"},
 				"failure": {"type": "effects", "optional": true},
+				"round": {"type": "int", "min": 1, "optional": true},
 			}}},
 		},
 	}

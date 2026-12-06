@@ -14,7 +14,11 @@ extends Node2D
 ## and [code]--ending-shot-at=<s>[/code] for a screenshot.
 
 const P = preload("res://src/meta/tavern/tavern_palette.gd")
-const FAR_PATH: String = "res://assets/art/backgrounds/tavern/far.png"
+## The tavern art layers, as the tavern draws them (manifest-environments.md).
+const NEAR_PATH: String = TavernView.NEAR_PATH
+const FAR_PATH: String = TavernView.FAR_PATH
+const MID_PATH: String = TavernView.MID_PATH
+const TILES_PATH: String = TavernView.TILES_PATH
 const TILE_W: float = 640.0
 const FOCUS_X: Dictionary = {"mara": 250.0, "tobin": 336.0, "brenna": 500.0, "ysolde": 1010.0, "pip": 820.0, "front_door": 120.0}
 
@@ -40,9 +44,12 @@ func _ready() -> void:
 	profile = ProfileData.new() if not _demo.is_empty() else Profile.data
 	flags = FlagStore.new(profile, db)
 	if _demo.is_empty() and not _record_final_hand():
+		# Not the Final Hand (RunFlow only routes the Final Hand here; this is
+		# the safety net): straight on to the results once the router has
+		# finished fading this scene in, so the hand-off is never refused.
 		_build_black()
 		_black.color.a = 1.0
-		SceneRouter.go.call_deferred(&"run_results")
+		_leave_when_ready()
 		return
 	if not _demo.is_empty():
 		_seed_demo()
@@ -51,6 +58,16 @@ func _ready() -> void:
 	_build_stage()
 	_build_black()
 	_play()
+
+
+func _tex(path: String) -> Texture2D:
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+
+
+func _leave_when_ready() -> void:
+	while SceneRouter.is_transitioning():
+		await get_tree().process_frame
+	SceneRouter.go(&"run_results")
 
 
 ## Records the run (RunFlow already counted the Hand). Returns true when it
@@ -70,32 +87,70 @@ func _record_final_hand() -> bool:
 
 
 func _build_stage() -> void:
-	var far: Texture2D = load(FAR_PATH) as Texture2D if ResourceLoader.exists(FAR_PATH) else null
+	var road: Texture2D = _tex(FAR_PATH)
+	if road != null:
+		# The road outside, through the window glass, at its own slow scroll.
+		var road_par := Parallax2D.new()
+		road_par.scroll_scale = Vector2(float(db.balance_value("meta", "tavern.road_scroll", 0.15)), 1.0)
+		road_par.repeat_size = Vector2(TILE_W, 0)
+		road_par.repeat_times = 3
+		road_par.z_index = -12
+		var rs := Sprite2D.new()
+		rs.texture = road
+		rs.centered = false
+		road_par.add_child(rs)
+		add_child(road_par)
+	var near: Texture2D = _tex(NEAR_PATH)
 	for i: int in 2:
-		if far != null:
+		if near != null:
 			var s := Sprite2D.new()
-			s.texture = far
+			s.texture = near
 			s.centered = false
 			s.position = Vector2(TILE_W * float(i), 0)
+			s.z_index = -10
 			add_child(s)
 	var planks := ColorRect.new()
 	planks.color = P.W1
-	planks.position = Vector2(0, 262)
-	planks.size = Vector2(TILE_W * 2.0, 98)
-	planks.z_index = -1
+	planks.position = Vector2(0, TavernView.WALL_BOTTOM)
+	planks.size = Vector2(TILE_W * 2.0, 360.0 - TavernView.WALL_BOTTOM)
+	planks.z_index = -11
 	add_child(planks)
+	var atlas: Texture2D = _tex(TILES_PATH)
+	if atlas != null and atlas.get_width() >= 128 and atlas.get_height() >= 48:
+		var boards := TavernFloor.new()
+		boards.atlas = atlas
+		boards.floor_y = _floor_y
+		boards.width = TILE_W * 2.0
+		boards.decor = TavernView.FLOOR_DECOR
+		boards.z_index = -9
+		add_child(boards)
+	var foreground: Texture2D = _tex(MID_PATH)
+	if foreground != null:
+		var fg := Parallax2D.new()
+		fg.scroll_scale = Vector2(float(db.balance_value("meta", "tavern.foreground_scroll", 1.25)), 1.0)
+		fg.repeat_size = Vector2(TILE_W, 0)
+		fg.repeat_times = 3
+		fg.z_index = 6
+		var fs := Sprite2D.new()
+		fs.texture = foreground
+		fs.centered = false
+		fg.add_child(fs)
+		add_child(fg)
 	var amb := TavernAmbience.new()
+	amb.z_index = -4
 	amb.dawn = true
 	amb.rain_intensity = 0.0
 	amb.lightning_s = Vector2.ZERO
 	amb.clock_minutes = 64
 	amb.clock_running = true
+	amb.clock_centre = TavernView.CLOCK
 	for i: int in 2:
-		amb.windows.append(Rect2(Vector2(41 + TILE_W * float(i), 83), Vector2(46, 38)))
-		amb.windows.append(Rect2(Vector2(548 + TILE_W * float(i), 83), Vector2(45, 38)))
+		for w: Rect2 in TavernView.WINDOWS:
+			amb.windows.append(Rect2(w.position + Vector2(TILE_W * float(i), 0), w.size))
 	add_child(amb)
 	var props := TavernProps.new()
 	props.hands = 3
+	props.z_index = -3
 	add_child(props)
 	var front := TavernProps.new()
 	front.front = true

@@ -185,7 +185,7 @@ func test_kill_after_death_counts_only_for_summary() -> void:
 	assert_int(int(env.run().run_stats["kills"])).is_equal(1)
 
 
-func test_victory_after_act_three_boss_routes_to_ending_when_built() -> void:
+func test_victory_after_act_three_boss_routes_to_results_before_the_final_hand() -> void:
 	var s: Array = _flow()
 	var flow: RunFlow = s[0]
 	var env: FakeEnv = s[1]
@@ -196,7 +196,8 @@ func test_victory_after_act_three_boss_routes_to_ending_when_built() -> void:
 	run.node_state = {"kind": "boss"}
 	flow.complete_node({})
 	assert_str(String(run.status)).is_equal("ended")
-	assert_str(String(env.routes.back())).is_equal("ending")
+	# Only the Final Hand plays the ending (dialogue-and-story.md Endings).
+	assert_str(String(env.routes.back())).is_equal("run_results")
 	assert_int(int(env.profile().get_flag("hands_won", 0))).is_equal(1)
 	# 5 tip + 25 x 2 boss + 25 won
 	assert_int(int(run.last_result["embers"])).is_equal(80)

@@ -1,0 +1,114 @@
+{
+ "ink_l": 9,
+ "ink_share": 0.33,
+ "chroma": 1.6,
+ "median": 3,
+ "tone_smooth": 1,
+ "materials": {
+  "fringe_dark": {
+   "refs": [
+    "350633",
+    "5C0B4D",
+    "901E75",
+    "3A0A3A"
+   ],
+   "ramp": [
+    "0E0A12"
+   ],
+   "as_ink": true
+  },
+  "fringe_light": {
+   "refs": [
+    "E77DBF",
+    "C050B0",
+    "F0A0E0"
+   ],
+   "ramp": [
+    "0E0A12"
+   ],
+   "as_clear": true
+  },
+  "skin": {
+   "refs": [
+    "8F9159",
+    "6A6D40",
+    "7E7B4E",
+    "5A593E",
+    "4A4435"
+   ],
+   "ramp": [
+    "5C5A2A",
+    "8A8638",
+    "B8B254"
+   ]
+  },
+  "wood": {
+   "refs": [
+    "5E442C",
+    "4E351F",
+    "755130",
+    "332A1E",
+    "3E3327",
+    "271F13",
+    "A08145"
+   ],
+   "ramp": [
+    "3A1F1A",
+    "5C3324",
+    "85502F",
+    "B07444"
+   ],
+   "torso": true
+  },
+  "iron": {
+   "refs": [
+    "626368",
+    "848384"
+   ],
+   "ramp": [
+    "463B4F",
+    "6A5E6E",
+    "988C94"
+   ]
+  },
+  "tusk": {
+   "refs": [
+    "D6D2C7"
+   ],
+   "ramp": [
+    "988C94",
+    "CBBFB8"
+   ]
+  },
+  "gold": {
+   "refs": [
+    "D3A64A",
+    "E0B040"
+   ],
+   "ramp": [
+    "F7A13B"
+   ]
+  },
+  "eye": {
+   "refs": [
+    "B11011",
+    "601A15",
+    "D02020",
+    "813621",
+    "C01818",
+    "E02828"
+   ],
+   "ramp": [
+    "B3322F"
+   ],
+   "emissive": true
+  }
+ },
+ "rim": "F7A13B",
+ "rim_depth": 0.4,
+ "rim_mats": [
+  "skin",
+  "wood"
+ ],
+ "rim_flat": true
+}

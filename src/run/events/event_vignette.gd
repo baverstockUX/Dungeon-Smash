@@ -3,7 +3,7 @@ extends Control
 ## Procedural scene card for an event when no painted art exists
 ## (res://assets/art/events/<event_id>.png). A moody cellar wall in the act's
 ## accent ramp, a pool of candlelight that breathes, and a silhouette motif
-## (events.json "_motif"). Pure drawing: no randomness, palette colours only.
+## (events.json "motif"). Pure drawing: no randomness, palette colours only.
 
 ## Motif id (cask, chest, candles, figure, table, dice, token, water, bells,
 ## desk, notice, chain, pillar, crown, glass).

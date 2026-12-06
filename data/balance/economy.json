@@ -188,7 +188,12 @@
     "belt": {
       "slots": 2,
       "pouch_forge_id": "belt_pouch",
-      "pouch_slots": 3
+      "pouch_slots": 3,
+      "_comment": "Timed belt buffs (consumables.json effect type buff): buff id -> the stat its value adds to, in percent. mana_regen_pct raises mana regeneration, run_speed_pct changes run speed.",
+      "buff_stats": {
+        "mana_regen": "mana_regen_pct",
+        "tipsy": "run_speed_pct"
+      }
     },
     "weapon_found": {
       "masterwork_forge_id": "brennas_masterwork"

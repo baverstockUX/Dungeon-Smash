@@ -1,14 +1,13 @@
-# Builds the Last Orders feel prototype for the web with Godot 4.7.2 and
-# publishes it to GitHub Pages, so it can be played from a link.
+# Builds Last Orders for the web with Godot 4.7.2 and publishes it to GitHub
+# Pages in one deploy: the main game at the site root and the feel prototype
+# under /feel-room/. Both use the threadless web template (ADR-0001), so the
+# site needs no COOP/COEP headers.
 # Needs Pages enabled once: Settings > Pages > Source: GitHub Actions.
-name: Web prototype
+name: Web build (GitHub Pages)
 
 on:
   push:
     branches: [main]
-    paths:
-      - "prototypes/feel-room-concept/**"
-      - ".github/workflows/web-prototype.yml"
   workflow_dispatch:
 
 permissions:
@@ -41,10 +40,10 @@ jobs:
         run: |
           mkdir -p ~/godot && cd ~/godot
           base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
-          curl -sSL -o godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          curl -fsSL --retry 3 -o godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
           unzip -q godot.zip && rm godot.zip
           mv "Godot_v${GODOT_VERSION}-stable_linux.x86_64" godot
-          curl -sSL -o t.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          curl -fsSL --retry 3 -o t.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
           unzip -q t.tpz 'templates/web_nothreads_release.zip' 'templates/web_nothreads_debug.zip' 'templates/version.txt'
           rm t.tpz
 
@@ -54,19 +53,34 @@ jobs:
           mkdir -p "$dest"
           cp ~/godot/templates/* "$dest/"
 
-      - name: Export for the web
+      - name: Import the main game
+        # The 4.7 first import has been seen to segfault now and then (ADR-0010).
+        run: |
+          ~/godot/godot --headless --path . --import \
+            || ~/godot/godot --headless --path . --import
+
+      - name: Export the main game (site root)
+        run: |
+          site="$RUNNER_TEMP/site"
+          mkdir -p "$site"
+          ~/godot/godot --headless --path . --export-release "Web" "$site/index.html"
+          test -f "$site/index.wasm" && test -f "$site/index.pck"
+          ls -la "$site"
+
+      - name: Export the feel prototype (/feel-room/)
         working-directory: prototypes/feel-room-concept
         run: |
-          mkdir -p "$GITHUB_WORKSPACE/build/web"
+          out="$RUNNER_TEMP/site/feel-room"
+          mkdir -p "$out"
           ~/godot/godot --headless --path . --import || true
-          ~/godot/godot --headless --path . --export-release "Web" "$GITHUB_WORKSPACE/build/web/index.html"
-          test -f "$GITHUB_WORKSPACE/build/web/index.wasm"
+          ~/godot/godot --headless --path . --export-release "Web" "$out/index.html"
+          test -f "$out/index.wasm"
 
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: build/web
+          path: ${{ runner.temp }}/site
 
   deploy:
     needs: build

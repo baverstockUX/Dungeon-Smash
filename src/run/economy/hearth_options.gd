@@ -53,6 +53,9 @@ func rest_pct() -> float:
 	var pct: float = _db.balance_float(SEC, "hearth.rest_pct")
 	for e: Dictionary in mods:
 		pct = maxf(pct, EconomyRules.num(e))
+	# Fortune Cold Hearth or Second Wind: the first Rest heals this instead.
+	if RunModifiers.is_active(_run, "hearth_heal_pct"):
+		pct = float(RunModifiers.value(_run, "hearth_heal_pct")) / 100.0
 	return pct
 
 

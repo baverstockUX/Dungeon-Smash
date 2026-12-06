@@ -139,7 +139,7 @@ func _show_result(animate: bool) -> void:
 	var top: bool = int(r.get("natural", 0)) == FortuneDie.FACES
 	_row_name.add_theme_color_override("font_color", P.F6 if top else (P.V5 if bad else P.H5))
 	_tier.add_theme_color_override("font_color", P.V5 if bad else P.L3)
-	_desc.text = str(band.get("_desc", ""))
+	_desc.text = str(band.get("desc", ""))
 	if bool(r.get("rerolled", false)):
 		_note.text = "Luck spent. The first throw showed row %d; this one stands." % int(r.get("first_row", 0))
 	elif session.is_final():

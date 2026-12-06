@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 ## controls.json builds actions. The one test allowed to read res://data.
 
 const SECTIONS: PackedStringArray = ["player", "combat", "d20", "luck", "progression", "economy",
-	"meta", "ui", "input", "enemies", "debug", "settings"]
+	"meta", "ui", "input", "enemies", "debug", "settings", "rooms"]
 
 
 func test_shipped_data_has_no_errors() -> void:

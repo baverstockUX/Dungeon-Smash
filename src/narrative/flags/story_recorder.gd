@@ -92,9 +92,9 @@ func record_run_end(run: RunData, outcome: String, killer_id: String = "", info:
 			first = _flags.get_int("tale_completed." + run.tale_id) == 0
 			_flags.add("tale_completed." + run.tale_id, 1)
 		_flags.set_value("tales_completed_total", _flags.sum_family("tale_completed"))
-		_apply(tale.get("_on_complete", []), run)
+		_apply(tale.get("on_complete", []), run)
 		if first:
-			_apply(tale.get("_on_first_complete", []), run)
+			_apply(tale.get("on_first_complete", []), run)
 	_flags.set_value("last_run.result", outcome)
 	_flags.set_value("last_run.killer", killer_id if outcome == "death" else "")
 	_flags.set_value("last_run.act", run.act)

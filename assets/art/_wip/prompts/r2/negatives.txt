@@ -1,0 +1,1 @@
+Avoid: blurry, anti-aliasing, gradient, soft shading, airbrush, glow, 3D render, photo, painterly, isometric, perspective, front view, text, letters, numbers, watermark, signature, logo, frame, border, grid lines, drop shadow, dithering noise, JPEG artefacts, extra limbs, extra fingers, cropped, cut off, figures touching each other.

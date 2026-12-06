@@ -204,6 +204,8 @@ static func _max_hp(e: Dictionary, ctx: EffectContext) -> void:
 	var before: int = run.max_hp
 	run.max_hp = maxi(floor_hp, run.max_hp + amount) if amount < 0 else run.max_hp + amount
 	var delta: int = run.max_hp - before
+	# Kept as a flat bonus so RunFlow's max HP refresh does not undo it.
+	run.run_stats["max_hp_flat"] = int(run.run_stats.get("max_hp_flat", 0)) + delta
 	if delta > 0:
 		run.hp += delta
 	run.hp = clampi(run.hp, 1, run.max_hp)

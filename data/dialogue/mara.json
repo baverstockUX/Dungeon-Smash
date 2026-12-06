@@ -34,7 +34,7 @@
           ],
           "once": true,
           "effects": [],
-          "_chain": true
+          "chain": true
         },
         {
           "id": "mara_first_death",
@@ -158,7 +158,7 @@
           ],
           "once": true,
           "effects": [],
-          "_chain": true
+          "chain": true
         },
         {
           "id": "mara_hand_two",
@@ -222,7 +222,7 @@
           ],
           "once": true,
           "effects": [],
-          "_chain": true
+          "chain": true
         },
         {
           "id": "mara_final",

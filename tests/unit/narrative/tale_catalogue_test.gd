@@ -84,7 +84,7 @@ func test_only_one_pinned_tale_per_offer() -> void:
 	for i: int in 50:
 		var pinned: int = 0
 		for id: String in _cat.offer(_flags, "", [], _rng):
-			if bool(_db.tale(id).get("_pinned", false)):
+			if bool(_db.tale(id).get("pinned", false)):
 				pinned += 1
 		assert_int(pinned).is_equal(1)
 

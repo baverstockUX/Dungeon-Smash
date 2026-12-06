@@ -30,6 +30,8 @@ func _ready() -> void:
 		if OS.is_debug_build():
 			_start_demo()
 		else:
+			while SceneRouter.is_transitioning():
+				await get_tree().process_frame
 			SceneRouter.go(&"title")
 			return
 	if RunState.data.phase == RunData.PHASE_NODE_ENTERED:
@@ -39,6 +41,7 @@ func _ready() -> void:
 		_flow.resume_node()
 		return
 	_build()
+	PauseMenu.attach(self)
 	_flow.run_changed.connect(_on_run_changed)
 	RunShot.arm(self)
 	if _flow.act_intro() > 0:

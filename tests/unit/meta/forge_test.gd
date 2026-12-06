@@ -19,7 +19,7 @@ func before_test() -> void:
 func _total(category: String) -> int:
 	var sum: int = 0
 	for e: Dictionary in _forge.items():
-		if str(e.get("_category", "")) == category:
+		if str(e.get("category", "")) == category:
 			for c: Variant in e["cost_embers"]:
 				sum += int(c)
 	return sum

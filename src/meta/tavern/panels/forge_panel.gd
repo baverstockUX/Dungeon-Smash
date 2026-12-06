@@ -74,7 +74,7 @@ func _refresh() -> void:
 		var st: StringName = forge.state(id)
 		if st == Forge.HIDDEN:
 			continue
-		var cat: String = str(e.get("_category", ""))
+		var cat: String = str(e.get("category", ""))
 		if cat != last_cat and vendor == "brenna":
 			last_cat = cat
 			var head := label({"forge": "Upgrades", "weapon": "Weapons", "renovation": "Renovations"}.get(cat, cat), 10, P.N6)
@@ -137,8 +137,8 @@ func _select(id_or_name: String) -> void:
 	_detail_name.text = str(e.get("name", id))
 	var max_level: int = int(e.get("max_level", 1))
 	var rank: String = " | rank %d of %d" % [forge.level(id), max_level] if max_level > 1 else ""
-	_detail_kind.text = str(e.get("_kind", "")).to_upper() + rank
-	_detail_text.text = str(e.get("_desc", ""))
+	_detail_kind.text = str(e.get("kind", "")).to_upper() + rank
+	_detail_text.text = str(e.get("desc", ""))
 	match st:
 		Forge.PURCHASED:
 			_detail_state.text = "Forged. Brenna nods at it, once."

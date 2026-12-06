@@ -54,6 +54,18 @@ var _selector: SpawnSelector
 var _hazard_centres: Array[Vector2] = []
 var _alive: Array[Node2D] = []
 var _finished: bool = false
+var _feedback: RoomFeedbackBus
+var _enemy_ctx: EnemyContext
+var _bounds: Rect2 = Rect2()
+var _water_mult: float = 1.0
+var _wading: bool = false
+var _wade_mult: float = 1.0
+## The player's own run speed before wading or a belt buff changed it.
+var _dry_speed: float = 0.0
+var _speed_modified: bool = false
+## Timed belt buffs (Mana Tonic regen, Flagon Ale tipsy) for this room.
+var _buffs: ConsumableBuffs
+var _last_hit_by: String = ""
 
 
 func _ready() -> void:
@@ -61,6 +73,8 @@ func _ready() -> void:
 	_run = RunState.data
 	_streams = Rng.streams
 	_args = _debug_args()
+	_feedback = RoomFeedbackBus.new(Bus, Profile.data.effective_settings(), _db.balance_float("settings", "hit_stop_reduced_factor", 0.5))
+	Bus.settings_changed.connect(_on_settings_changed)
 	if not _streams.is_running():
 		_streams.begin_run(int(_args.get("seed", _run.run_seed if _run.run_seed != 0 else 1)))
 	_resolve_room()
@@ -74,7 +88,25 @@ func _ready() -> void:
 	_setup_camera()
 	_setup_hud()
 	_setup_waves()
+	_add_pause_menu()
 	_start_debug_capture()
+
+
+func _exit_tree() -> void:
+	if _enemy_ctx != null and Bus.hit_stop_requested.is_connected(_enemy_ctx.clock.request):
+		Bus.hit_stop_requested.disconnect(_enemy_ctx.clock.request)
+	if Bus.settings_changed.is_connected(_on_settings_changed):
+		Bus.settings_changed.disconnect(_on_settings_changed)
+	if _camera != null and Bus.camera_shake_requested.is_connected(_camera.shake):
+		Bus.camera_shake_requested.disconnect(_camera.shake)
+
+
+func _on_settings_changed(_key: StringName) -> void:
+	_feedback.configure(Profile.data.effective_settings(), _db.balance_float("settings", "hit_stop_reduced_factor", 0.5))
+
+
+func _add_pause_menu() -> void:
+	PauseMenu.attach(self)
 
 
 ## Picks the room: node_state first, then debug args, then the picker.
@@ -116,7 +148,7 @@ func _build_scene() -> void:
 	if _room.is_empty():
 		push_error("CombatRoom: no room for act %d kind %s" % [act, kind])
 		_overlay.status("No room data for act %d" % act, 2.0)
-		get_tree().create_timer(2.0).timeout.connect(func() -> void: RunState.flow.complete_node({"cleared": true}))
+		get_tree().create_timer(2.0).timeout.connect(func() -> void: _finish({"cleared": true}))
 		return
 	layout = RoomParser.parse(_room, bool(_run.node_state.get("flipped", false)))
 	if not layout.errors.is_empty():
@@ -134,8 +166,8 @@ func _build_scene() -> void:
 	ctx.d20 = D20.new(_streams)
 	ctx.stat_lookup = func(stat_name: StringName) -> int: return RunState.flow.stat(stat_name)
 	ctx.on_roll = func(r: RollResult) -> void: Bus.roll_presented.emit(r)
-	ctx.on_hit_stop = func(s: float) -> void: Bus.hit_stop_requested.emit(s)
-	ctx.on_shake = func(a: float, d: float) -> void: Bus.camera_shake_requested.emit(a, d)
+	ctx.on_hit_stop = func(s: float) -> void: _feedback.hit_stop(s)
+	ctx.on_shake = func(a: float, d: float) -> void: _feedback.shake(a, d)
 	ctx.on_sfx = func(cue: StringName) -> void: AudioDirector.play_sfx(cue)
 	ctx.cosmetic = _streams.cosmetic()
 	var builder := RoomBuilder.new(tiles, tuning.get("hazards", {}), act, kind == "elite", ctx)
@@ -146,6 +178,8 @@ func _build_scene() -> void:
 	if str(hook.get("theme", "")) == "ember" and (hook.get("theme_acts", []) as Array).has(act) and kind == "fight":
 		builder.hazard_swaps = {"mould": "ember"}
 	_built = builder.build(layout, _world)
+	_bounds = layout.bounds_px()
+	_water_mult = builder.water_speed_mult
 	_hazard_centres = layout.hazard_centres_px()
 	_actors = Node2D.new()
 	_actors.name = "Actors"
@@ -170,12 +204,15 @@ func _spawn_player() -> void:
 	_player_health = h as Health
 	if _player.has_signal(&"died"):
 		Signal(_player, &"died").connect(_on_player_died)
+	var hurt: Node = _player.get_node_or_null(^"Hurtbox")
+	if hurt != null and hurt.has_signal(&"hurt"):
+		Signal(hurt, &"hurt").connect(_on_player_hurt)
 	var entry: RoomDoor = _built.get("entry")
 	if entry != null:
 		get_tree().create_timer(_db.balance_float("rooms", "entry_bar_delay_s", 0.5)).timeout.connect(func() -> void:
 			entry.set_open(false, true, 0.25)
 			AudioDirector.play_sfx(&"door_slam")
-			Bus.camera_shake_requested.emit(2.0, 0.15))
+			_feedback.shake(2.0, 0.15))
 	var exit: RoomDoor = _built.get("exit")
 	if exit != null:
 		exit.set_open(false, false)
@@ -188,18 +225,13 @@ func _setup_camera() -> void:
 	add_child(_camera)
 	_camera.configure(_db.balance("rooms").get("camera", {}), layout.bounds_px(), TOP_BAND_PX)
 	_camera.target = _player
-	_camera.shake_scale = _shake_scale()
+	# Every shake reaching the bus is already scaled at its source (the
+	# player's HitFeedback and this room's RoomFeedbackBus).
+	_camera.shake_scale = 1.0
 	_camera.make_current()
 	_camera.snap_to_target()
 	_overlay.bind_camera(_camera)
 	Bus.camera_shake_requested.connect(_camera.shake)
-	Bus.settings_changed.connect(func(key: StringName) -> void:
-		if key == &"screen_shake_pct":
-			_camera.shake_scale = _shake_scale())
-
-
-func _shake_scale() -> float:
-	return clampf(float(Profile.data.get_setting("screen_shake_pct", 100)) / 100.0, 0.0, 2.0)
 
 
 func _setup_hud() -> void:
@@ -227,8 +259,20 @@ func _setup_waves() -> void:
 	_selector = SpawnSelector.new(_streams, &"rooms", float(t.get("spawn_min_distance_px", 192)),
 		float(t.get("spawn_hazard_clearance_px", 96)), float(t.get("spawn_edge_pref_px", 160)))
 	var ns: Dictionary = _run.node_state
+	_enemy_ctx = EnemyFactory.make_context(act, _db, _streams, _tale_id())
+	_enemy_ctx.arena = _bounds
+	_enemy_ctx.has_arena = true
+	_enemy_ctx.spawn_parent = _actors
+	_enemy_ctx.bus = _feedback
+	_enemy_ctx.audio = AudioDirector
+	_enemy_ctx.stat_lookup = func(stat_name: StringName) -> int: return RunState.flow.stat(stat_name)
+	_enemy_ctx.gold_taker = func(pct: float, minimum: int) -> int: return RunState.flow.take_gold(pct, minimum)
+	_enemy_ctx.gold_returner = func(amount: int) -> void: RunState.flow.return_gold(amount)
+	Bus.hit_stop_requested.connect(_enemy_ctx.clock.request)
 	var ctx: Dictionary = {
 		"act": act, "row": _row(), "tale_id": _tale_id(),
+		"budget": int(ns.get("fight_budget", 0)), "extra_tags": ns.get("fight_tags", []),
+		"extra_grunt": int(ns.get("extra_grunt", 0)),
 		"boss_id": str(ns.get("boss_id", "")),
 		"extra_wave_enemy_id": str(ns.get("extra_wave_enemy_id", "")),
 		"first_room": bool(ns.get("first_room", act == 1 and _row() == 1 and int(Profile.data.get_flag("runs_started", 0)) == 1 and not _args.has("room"))),
@@ -252,13 +296,176 @@ func _setup_waves() -> void:
 func _physics_process(delta: float) -> void:
 	if director != null:
 		director.tick(delta)
+	if _player != null and is_instance_valid(_player) and layout != null and not _finished:
+		_check_fall()
+		_update_wading()
+		_tick_buffs(delta)
+		if Input.is_action_just_pressed(&"use_item"):
+			_use_item()
+
+
+## Pit safety net (player-controller.md edge case): falling below the room
+## costs the pit damage and puts the player back on the last safe floor.
+func _check_fall() -> void:
+	if _player.global_position.y > _bounds.end.y + float(RoomLayout.TILE_PX) * 2.0 and _player.has_method(&"fall_out"):
+		_player.call(&"fall_out")
+
+
+## Water zones (group water_zone, metadata speed_mult) slow the player while
+## the feet are inside one (rooms-and-floors.md: channels are wadeable).
+func _update_wading() -> void:
+	var feet: Vector2 = _player.global_position + Vector2(0, -2)
+	var mult: float = 1.0
+	var wading: bool = false
+	for zone: Node in get_tree().get_nodes_in_group(&"water_zone"):
+		var area := zone as Area2D
+		if area == null:
+			continue
+		for child: Node in area.get_children():
+			var cs := child as CollisionShape2D
+			if cs == null or not (cs.shape is RectangleShape2D):
+				continue
+			var half: Vector2 = (cs.shape as RectangleShape2D).size * 0.5
+			if Rect2(cs.global_position - half, half * 2.0).has_point(feet):
+				wading = true
+				mult = minf(mult, float(area.get_meta(&"speed_mult", _water_mult)))
+	if wading == _wading:
+		return
+	_wading = wading
+	_wade_mult = mult if wading else 1.0
+	_apply_speed()
+
+
+## Run speed = the player's own speed x wading x belt buffs (tipsy).
+func _apply_speed() -> void:
+	var motor: Object = _player.get(&"motor") if _player != null and is_instance_valid(_player) else null
+	if motor == null or not ("run_speed" in motor):
+		return
+	if not _speed_modified:
+		_dry_speed = float(motor.get(&"run_speed"))
+	var buff_mult: float = _buffs.mult(ConsumableBuffs.RUN_SPEED) if _buffs != null else 1.0
+	var total: float = _wade_mult * buff_mult
+	_speed_modified = not is_equal_approx(total, 1.0)
+	motor.set(&"run_speed", _dry_speed * total)
+
+
+## Ticks the belt buffs: extra mana regeneration while a regen buff lasts,
+## and the run speed put back when a speed buff wears off.
+func _tick_buffs(delta: float) -> void:
+	if _buffs == null:
+		return
+	var regen_pct: float = _buffs.pct(ConsumableBuffs.MANA_REGEN)
+	if regen_pct > 0.0:
+		var caster: Object = _player.get(&"caster")
+		if caster != null and caster.has_method(&"regen"):
+			caster.call(&"regen", delta * regen_pct / 100.0)
+	if _buffs.tick(delta):
+		_apply_speed()
+
+
+func _on_buff_expired(id: String) -> void:
+	if id == "tipsy":
+		_overlay.status("The ale wears off", 1.0)
+
+
+## use_item: drinks or throws the first filled belt slot through [method Belt.use].
+func _use_item() -> void:
+	var belt := Belt.new(_db, _run, Profile.data.forge_level(_db.balance_string("economy", "belt.pouch_forge_id")))
+	var slot: int = -1
+	for i: int in belt.capacity():
+		if belt.item(i) != "":
+			slot = i
+			break
+	if slot < 0:
+		_overlay.status("Belt empty", 1.0)
+		return
+	var item_id: String = belt.item(slot)
+	var ctx: EffectContext = EventEffects.make_context(_db, _streams, _run, Profile.data, StringName("consumable:" + item_id))
+	if _player_health != null:
+		ctx.extra["health"] = _player_health
+	if not belt.use(slot, GameData.effects, ctx):
+		return
+	AudioDirector.play_sfx(&"item_use")
+	_overlay.status(str(_db.consumable(item_id).get("name", item_id)), 1.2)
+	for intent: Variant in ctx.extra.get("realtime", []):
+		if intent is Dictionary:
+			_apply_realtime(intent)
+	RunState.flow.run_changed.emit()
+
+
+## Real-time consumable intents left by Belt.use: mana refills the caster, a
+## buff starts or refreshes a timed [ConsumableBuffs] entry, a throw bursts
+## on the nearest enemy in range (run-economy.md Consumables).
+func _apply_realtime(intent: Dictionary) -> void:
+	match str(intent.get("type", "")):
+		"mana":
+			var caster: Object = _player.get(&"caster")
+			if caster != null and caster.has_method(&"add_mana"):
+				caster.call(&"add_mana", int(intent.get("amount", 0)))
+		"buff":
+			if _buffs == null:
+				_buffs = ConsumableBuffs.new(_db.balance_value("economy", "belt.buff_stats", {}))
+				_buffs.expired.connect(_on_buff_expired)
+			_buffs.add_intent(intent)
+			_apply_speed()
+		"throw":
+			var dmg: int = int(intent.get("damage", 0)) + int(intent.get("damage_per_act", 0)) * maxi(0, act - 1)
+			var radius: float = float(intent.get("radius", 64.0))
+			var reach: float = float(intent.get("range", 256.0))
+			var face: int = int(_player.call(&"facing")) if _player.has_method(&"facing") else 1
+			var centre: Vector2 = _player.global_position + Vector2(face * reach * 0.5, -16)
+			var best: float = INF
+			for body: Node2D in _alive:
+				if is_instance_valid(body):
+					var d: float = body.global_position.distance_to(_player.global_position)
+					if d <= reach and d < best:
+						best = d
+						centre = body.global_position
+			_feedback.shake(4.0, 0.25)
+			for body: Node2D in _alive.duplicate():
+				if is_instance_valid(body) and body.global_position.distance_to(centre) <= radius:
+					var h: Health = body.get(&"health") as Health
+					if h != null and h.hp > 0:
+						h.apply(dmg)
+
+
+## Remembers what last hurt the player (run_stats.killed_by): the enemy, the
+## enemy that fired a projectile or left a patch, or the room hazard's id.
+func _on_player_hurt(info: HitInfo) -> void:
+	var id: String = killer_id(info)
+	if id != "":
+		_last_hit_by = id
+
+
+## The story id of whatever dealt [param info]: an enemy id, the owner of an
+## enemy projectile or patch, or the room hazard id ("spikes", "mould").
+static func killer_id(info: HitInfo) -> String:
+	if info == null or info.source == null or not is_instance_valid(info.source):
+		return ""
+	var src: Node = info.source
+	var id: Variant = src.get(&"enemy_id")
+	if id != null and str(id) != "":
+		return str(id)
+	var owner_body: Variant = src.get(&"owner_body")
+	if owner_body is Node and is_instance_valid(owner_body):
+		var oid: Variant = (owner_body as Node).get(&"enemy_id")
+		if oid != null and str(oid) != "":
+			return str(oid)
+	if info.element != &"" and str(info.element).is_valid_identifier():
+		return str(info.element)
+	return ""
 
 
 func _on_wave_started(index: int, total: int) -> void:
 	if _args.has("autoclear"):
 		print("CombatRoom: wave %d / %d" % [index + 1, total])
+	if _hud != null and _hud.has_method(&"set_wave"):
+		_hud.call(&"set_wave", index + 1, total if kind != "boss" else 0)
 	if total > 1 or kind != "boss":
-		_overlay.banner("Wave %d / %d" % [index + 1, total], _db.balance_float("rooms", "wave_banner_s", 2.0))
+		if _hud != null and _hud.has_method(&"show_banner"):
+			_hud.call(&"show_banner", "Wave %d / %d" % [index + 1, total])
+		else:
+			_overlay.banner("Wave %d / %d" % [index + 1, total], _db.balance_float("rooms", "wave_banner_s", 2.0))
 	AudioDirector.play_sfx(&"wave_start")
 
 
@@ -266,21 +473,28 @@ func _on_spawn_requested(enemy_id: String, spawn_point: String, bodies: int) -> 
 	var view := Rect2(_camera.get_screen_center_position() - get_viewport_rect().size * 0.5, get_viewport_rect().size)
 	var marker: Dictionary = _selector.choose(_built.get("markers", [] as Array[Dictionary]), spawn_point, _player.global_position, _hazard_centres, view)
 	var pos: Vector2 = marker.get("pos", layout.feet_px(layout.player_spawn) + Vector2(256, 0))
-	var body: Node2D = _make_enemy(enemy_id)
-	if body == null:
+	var group: Array[Node2D] = _make_enemies(enemy_id)
+	if group.is_empty():
 		director.adjust_alive(1 - bodies)
 		director.on_enemy_died()
 		return
-	body.set_meta(&"room_bodies", bodies)
-	body.position = pos
-	_actors.add_child(body)
-	if body.has_method(&"set_target"):
-		body.call(&"set_target", _player)
-	_alive.append(body)
-	if body.has_signal(&"killed"):
-		Signal(body, &"killed").connect(_on_enemy_killed.bind(body), CONNECT_ONE_SHOT)
-	if not view.has_point(pos):
-		_overlay.track(body, 1.2, RoomPalette.EMBER_RED)
+	# The director counts [param bodies] deaths for this draw: spread them
+	# over the bodies actually made (a Rat Swarm pack is several bodies).
+	if group.size() != bodies:
+		director.adjust_alive(group.size() - bodies)
+	var body: Node2D = group[0]
+	for b: Node2D in group:
+		b.set_meta(&"room_bodies", 1)
+		b.position = pos + b.position
+		b.position.x = clampf(b.position.x, _bounds.position.x + 24.0, _bounds.end.x - 24.0)
+		_actors.add_child(b)
+		if b.has_method(&"set_target"):
+			b.call(&"set_target", _player)
+		_alive.append(b)
+		if b.has_signal(&"killed"):
+			Signal(b, &"killed").connect(_on_enemy_killed.bind(b), CONNECT_ONE_SHOT)
+		if not view.has_point(b.position):
+			_overlay.track(b, 1.2, RoomPalette.EMBER_RED)
 	if _args.has("autoclear"):
 		print("CombatRoom: spawned %s at %s" % [enemy_id, pos])
 		get_tree().create_timer(0.6).timeout.connect(func() -> void:
@@ -288,18 +502,50 @@ func _on_spawn_requested(enemy_id: String, spawn_point: String, bodies: int) -> 
 			if h != null and h.hp > 0:
 				h.apply(h.hp))
 	if bool(body.get(&"is_boss")):
-		var boss_health: Health = body.get(&"health") as Health
-		if _hud != null and _hud.has_method(&"show_boss"):
-			_hud.call(&"show_boss", body)
-		elif boss_health != null:
-			_overlay.show_boss(str(body.get(&"display_name")), boss_health)
+		_boss_intro(body)
 
 
-## EnemyFactory when it exists (P2's contract), else the stand-in.
+## Boss entrance (enemies.md boss intro): the body holds its intro pose while
+## the HUD shows the name banner and the boss bar, and the Tale's boss line
+## plays as a status caption.
+func _boss_intro(body: Node2D) -> void:
+	var boss_health: Health = body.get(&"health") as Health
+	var title: String = str(body.get(&"display_name"))
+	if _hud != null and _hud.has_method(&"show_boss"):
+		_hud.call(&"show_boss", body)
+		if _hud.has_method(&"show_banner") and title != "":
+			_hud.call(&"show_banner", title)
+	elif boss_health != null:
+		_overlay.show_boss(title, boss_health)
+	var line: String = str(_db.tale(_tale_id()).get("boss_line", "")) if _tale_id() != "" and _db.has_entry(&"tales", _tale_id()) else ""
+	if line != "":
+		_overlay.status("\"%s\"" % line, _db.balance_float("enemies", "intro_s", 2.0) + 1.0)
+	if body.has_method(&"play_intro"):
+		body.call(&"play_intro")
+
+
+## The bodies for one spawn draw: [method EnemyFactory.create_group] with the
+## room's shared context (a Rat Swarm is a pack), else one stand-in.
+func _make_enemies(enemy_id: String) -> Array[Node2D]:
+	var out: Array[Node2D] = []
+	if _factory != null and _db.has_entry(&"enemies", enemy_id):
+		var opts: Dictionary = {}
+		var scale: float = float(_run.node_state.get("enemy_scale", {}).get(enemy_id, 0.0)) if _run.node_state.get("enemy_scale") is Dictionary else 0.0
+		if scale > 0.0:
+			opts["scale"] = scale
+		for b: Variant in EnemyFactory.create_group(enemy_id, act, _db, _streams, opts, _enemy_ctx):
+			if b is Node2D:
+				out.append(b)
+	if out.is_empty():
+		var single: Node2D = _make_enemy(enemy_id)
+		if single != null:
+			out.append(single)
+	return out
+
+
+## The stand-in enemy (no factory or an unknown id).
 func _make_enemy(enemy_id: String) -> Node2D:
 	var body: Node2D = null
-	if _factory != null:
-		body = _factory.call(&"create", enemy_id, act, _db, _streams) as Node2D
 	if body == null:
 		var stand_in: Node2D = STAND_IN_ENEMY.new()
 		var tier: String = str(_db.enemy(enemy_id).get("tier", "boss" if kind == "boss" else "normal"))
@@ -313,6 +559,8 @@ func _on_enemy_killed(_signal_body: Node, body: Node2D) -> void:
 	_overlay.untrack(body)
 	var xp: int = int(body.get(&"xp_value"))
 	var gold: int = int(body.get(&"gold_value"))
+	if bool(body.get(&"is_boss")):
+		RunState.flow.on_boss_killed(str(body.get(&"enemy_id")))
 	RunState.flow.on_enemy_killed(str(body.get(&"enemy_id")), xp, gold)
 	_coin_burst(body.global_position + Vector2(0, -16), gold)
 	if bool(body.get(&"is_boss")):
@@ -339,7 +587,11 @@ func _on_room_cleared() -> void:
 			if exit_door != null:
 				_player.global_position = exit_door.centre() + Vector2(0, 30))
 	var clear: Dictionary = _db.balance_value("rooms", "clear", {})
-	Bus.hit_stop_requested.emit(float(clear.get("hit_stop_s", 0.2)))
+	_feedback.hit_stop(float(clear.get("hit_stop_s", 0.2)))
+	if _hud != null and _hud.has_method(&"set_wave"):
+		_hud.call(&"set_wave", 0, 0)
+	if _hud != null and _hud.has_method(&"show_banner"):
+		_hud.call(&"show_banner", "Room cleared")
 	var adjust: Dictionary = RunState.flow.notify(&"on_room_cleared", {"kind": kind, "act": act, "room_id": room_id})
 	if _player_health != null and int(adjust.get("heal", 0)) > 0:
 		_player_health.heal(int(adjust["heal"]))
@@ -367,6 +619,11 @@ func _finish(result: Dictionary) -> void:
 	_finished = true
 	result["room_id"] = room_id
 	result["kind"] = kind
+	if _player_health != null:
+		result["hp"] = _player_health.hp
+	var mana: Variant = _player.get(&"mana") if _player != null else null
+	if mana is int:
+		result["mana"] = mana
 	if _args.has("autoclear"):
 		print("CombatRoom: complete_node %s" % str(result))
 		get_tree().quit()
@@ -378,7 +635,9 @@ func _on_player_died() -> void:
 		return
 	_finished = true
 	director.player_died()
-	RunState.flow.player_died()
+	# Let the death animation read before the run-end fade.
+	await get_tree().create_timer(_db.balance_float("rooms", "death_linger_s", 1.2)).timeout
+	RunState.flow.player_died(_last_hit_by)
 
 
 ## Coins arc out of a kill and fly to the player (cosmetic; the gold itself

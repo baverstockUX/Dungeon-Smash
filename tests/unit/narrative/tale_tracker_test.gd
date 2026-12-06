@@ -121,8 +121,9 @@ func test_tale_rules_read_planned_changes() -> void:
 	var rules := TaleRules.new(_db, "rat_court")
 	assert_float(rules.enemy_weight_mult("rat_swarm")).is_equal_approx(2.0, 0.0001)
 	assert_float(rules.enemy_weight_mult("cellar_grunt")).is_equal_approx(1.0, 0.0001)
-	# rat_king is not in this fixture's enemies.json, so the default boss stands.
-	assert_str(rules.boss_for_act(1, "cellar_warden")).is_equal("cellar_warden")
+	# planned_boss_overrides is a schema ref, so the fixture stubs rat_king in enemies.json.
+	assert_str(rules.boss_for_act(1, "cellar_warden")).is_equal("rat_king")
+	assert_str(rules.boss_for_act(2, "drowned_choirmaster")).is_equal("drowned_choirmaster")
 
 
 func test_debt_tale_starts_with_gold() -> void:

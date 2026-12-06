@@ -96,3 +96,41 @@ func test_closed_exit_blocks_and_open_exit_lets_through() -> void:
 	assert_bool(exit.is_open).is_false()
 	exit.set_open(true, false)
 	assert_bool(exit.is_open).is_true()
+
+
+func test_edge_pieces_dress_exposed_ends_faces_and_undersides() -> void:
+	var grid: Array = [
+		"##########",
+		"#........#",
+		"#..####..#",
+		"#........#",
+		"#...#....#",
+		"##########",
+	]
+	var layout: RoomLayout = RoomParser.parse({"id": "e", "kind": "fight", "grid": grid})
+	# Ledge: caps at both ends, plain top in between, ceiling pieces under it.
+	assert_that(RoomBuilder.solid_coords(layout, Vector2i(3, 2), true)).is_equal(RoomTileset.EDGE_TOP_LEFT)
+	assert_that(RoomBuilder.solid_coords(layout, Vector2i(6, 2), true)).is_equal(RoomTileset.EDGE_TOP_RIGHT)
+	assert_int(RoomBuilder.solid_coords(layout, Vector2i(4, 2), true).y).is_equal(RoomTileset.ROW_TOP)
+	# A one-wide bump on the floor is a single-width top.
+	assert_that(RoomBuilder.solid_coords(layout, Vector2i(4, 4), true)).is_equal(RoomTileset.EDGE_TOP_SINGLE)
+	# Outer walls: the open side is towards the room, the void outside counts as solid.
+	assert_that(RoomBuilder.solid_coords(layout, Vector2i(0, 3), true)).is_equal(RoomTileset.EDGE_FACE_RIGHT)
+	assert_that(RoomBuilder.solid_coords(layout, Vector2i(9, 3), true)).is_equal(RoomTileset.EDGE_FACE_LEFT)
+	# The ceiling row over open air.
+	assert_that(RoomBuilder.solid_coords(layout, Vector2i(4, 0), true)).is_equal(RoomTileset.EDGE_CEILING)
+	assert_that(RoomBuilder.solid_coords(layout, Vector2i(0, 0), true).y).is_equal(RoomTileset.ROW_FILL)
+	# Without the edge row the contract rows 0 and 1 are all that is used.
+	assert_int(RoomBuilder.solid_coords(layout, Vector2i(3, 2), false).y).is_equal(RoomTileset.ROW_TOP)
+	assert_int(RoomBuilder.solid_coords(layout, Vector2i(0, 3), false).y).is_equal(RoomTileset.ROW_FILL)
+
+
+func test_act1_art_atlas_exposes_the_edge_row_with_solid_collision() -> void:
+	var tiles := RoomTileset.new("act1", "M")
+	if not tiles.from_art:
+		return
+	assert_bool(tiles.has_edges).is_equal(tiles.texture.get_height() >= RoomTileset.CELL * 4)
+	if tiles.has_edges:
+		var src: TileSetAtlasSource = tiles.tileset.get_source(RoomTileset.SOURCE_ID)
+		assert_bool(src.has_tile(RoomTileset.EDGE_CEILING_RIGHT)).is_true()
+		assert_int(src.get_tile_data(RoomTileset.EDGE_FACE_LEFT, 0).get_collision_polygons_count(RoomTileset.PHYSICS_SOLID)).is_equal(1)

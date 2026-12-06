@@ -9,6 +9,8 @@
     "elite_support_budget": 6,
     "entry_delay_s": 1.0,
     "entry_bar_delay_s": 0.5,
+    "death_linger_s": 1.2,
+    "extra_grunt_id": "cellar_grunt",
     "wave_pause_s": 1.6,
     "spawn_stagger_s": 0.18,
     "straggler_arrow_s": 10.0,

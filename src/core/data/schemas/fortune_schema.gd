@@ -13,6 +13,8 @@ static func schema() -> Dictionary:
 				"max": {"type": "int", "min": 1, "max": 20},
 				"label": {"type": "string"},
 				"effects": {"type": "effects"},
+				"id": {"type": "id", "optional": true},
+				"desc": {"type": "string", "optional": true},
 			}}},
 			"pity": {"type": "dict", "fields": {
 				"after_bad_rolls": {"type": "int", "min": 0},

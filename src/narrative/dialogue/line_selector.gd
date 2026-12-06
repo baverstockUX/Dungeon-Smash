@@ -93,7 +93,7 @@ func eligible(speaker_id: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var cooldown: int = _cfg_int("repeat_cooldown_visits", 3)
 	for line: Dictionary in pool(speaker_id):
-		if bool(line.get("_chain", false)) or not _ce.evaluate_all(line.get("conditions", [])):
+		if bool(line.get("chain", false)) or not _ce.evaluate_all(line.get("conditions", [])):
 			continue
 		var id: String = str(line.get("id", ""))
 		if is_seen(speaker_id, id):

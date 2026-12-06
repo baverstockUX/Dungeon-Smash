@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "ui": {
-    "_comment": "HUD and Menus tuning (hud-and-menus.md Tuning Knobs) plus UI-owned settings defaults. Times in seconds.",
+    "_comment": "HUD and Menus tuning (hud-and-menus.md Tuning Knobs) Times in seconds. Settings defaults live in balance/settings.json.",
     "scene_fade_s": 0.25,
     "toast_s": 2.5,
     "toast_max_visible": 3,
@@ -41,13 +41,6 @@
       "rain_slant": 0.28,
       "glow_flicker_hz": 0.7,
       "logo_glow_hz": 0.45
-    },
-    "settings_defaults": {
-      "ui_scale_pct": 100,
-      "show_all_rolls": false,
-      "damage_numbers": true,
-      "reduce_flashing": false,
-      "roll_speed": "normal"
     }
   }
 }

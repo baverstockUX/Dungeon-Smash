@@ -53,7 +53,7 @@ func _init(db: GameDb, profile: ProfileData, flags: FlagStore, effects: EffectRe
 func items(vendor: String = "") -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for e: Dictionary in _db.pool(&"forge"):
-		if vendor.is_empty() or str(e.get("_vendor", "brenna")) == vendor:
+		if vendor.is_empty() or str(e.get("vendor", "brenna")) == vendor:
 			out.append(e)
 	return out
 
@@ -85,7 +85,7 @@ func state(id: String) -> StringName:
 		return HIDDEN
 	if level(id) >= int(e.get("max_level", 0)):
 		return PURCHASED
-	if str(e.get("_category", "")) == "renovation" and not renovations_open():
+	if str(e.get("category", "")) == "renovation" and not renovations_open():
 		return HIDDEN
 	return AVAILABLE if conditions_met(id) else LOCKED
 
@@ -99,18 +99,18 @@ func conditions_met(id: String) -> bool:
 func locked_reason(id: String) -> String:
 	var e: Dictionary = item(id)
 	var ce := _flags.evaluator()
-	for req: Variant in e.get("_requires_all", []):
+	for req: Variant in e.get("requires_all", []):
 		if level(str(req)) <= 0:
 			return "Needs %s" % str(item(str(req)).get("name", req))
-	var any_of: Array = e.get("_requires_any", [])
+	var any_of: Array = e.get("requires_any", [])
 	if not any_of.is_empty():
 		var ok: bool = false
 		for req: Variant in any_of:
 			ok = ok or level(str(req)) > 0
 		if not ok:
 			return "Needs one weapon forged"
-	var conds: Array = (e.get("_unlock", []) as Array).duplicate()
-	var per_level: Array = e.get("_unlock_levels", [])
+	var conds: Array = (e.get("unlock", []) as Array).duplicate()
+	var per_level: Array = e.get("unlock_levels", [])
 	var lv: int = level(id)
 	if lv < per_level.size() and per_level[lv] is Array:
 		conds.append_array(per_level[lv])
@@ -172,7 +172,7 @@ func renovations_open() -> bool:
 	var total: int = 0
 	var spent: int = 0
 	for e: Dictionary in _db.pool(&"forge"):
-		if str(e.get("_category", "")) != "forge":
+		if str(e.get("category", "")) != "forge":
 			continue
 		var costs: Array = e.get("cost_embers", [])
 		var lv: int = level(str(e["id"]))

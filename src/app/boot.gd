@@ -8,7 +8,8 @@ extends Node
 ## 2. Push balance-driven values into the shell (fade time, ember cap, input
 ##    thresholds, setting defaults).
 ## 3. Build the InputMap from controls.json.
-## 4. Load profile.json and run.json; show any recovery notice as a toast.
+## 4. Load profile.json and run.json, install the UI shell (toasts, fader),
+##    then show any recovery notice as a toast.
 ## 5. Apply settings (display, audio, rebinds), then go to "title" (or, in
 ##    debug builds, the scene named by [code]-- --route=<id>[/code]).
 
@@ -40,6 +41,10 @@ func _ready() -> void:
 	input.apply_controls(db.controls())
 
 	var report: Dictionary = SaveService.load_all()
+	# Toasts, fader and the debug screenshot hook live on the SceneRouter shell.
+	# Installed after the save loads (the Text size setting sizes the theme)
+	# and before any boot toast is raised, so recovery notices are kept.
+	UiShell.install(SceneRouter)
 	notices = report["messages"]
 	for message: String in notices:
 		Bus.toast_requested.emit(message)

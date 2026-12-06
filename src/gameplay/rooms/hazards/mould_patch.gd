@@ -104,10 +104,11 @@ func _contact(hb: Hurtbox) -> void:
 func _tick_poison(delta: float) -> void:
 	for id: int in _poisoned.keys():
 		var e: Dictionary = _poisoned[id]
-		var hb: Hurtbox = e["hb"]
-		if not is_instance_valid(hb):
+		# Check before typing: assigning a freed object to a typed variable errors.
+		if not is_instance_valid(e["hb"]):
 			_poisoned.erase(id)
 			continue
+		var hb: Hurtbox = e["hb"]
 		e["left"] = float(e["left"]) - delta
 		e["tick"] = float(e["tick"]) - delta
 		if float(e["tick"]) <= 0.0:

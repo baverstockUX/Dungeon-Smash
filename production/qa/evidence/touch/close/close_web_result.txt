@@ -1,0 +1,30 @@
+PASS: background_mara: opened by tapping (BackgroundPanel open)
+PASS: background_mara: close button shown and enabled
+PASS: background_mara: closed by the close button
+PASS: tale_board: opened by tapping (TalePanel open)
+PASS: tale_board: close button shown and enabled
+PASS: tale_board: closed by a tap outside
+PASS: forge_brenna: opened by tapping (ForgePanel open)
+PASS: forge_brenna: close button shown and enabled
+PASS: forge_brenna: closed by browser back
+PASS: pip: opened by tapping (PipPanel open)
+PASS: pip: close button shown and enabled
+PASS: pip: closed by the close button
+PASS: fortune: opened by tapping Ysolde
+PASS: fortune: close button shown and enabled before the throw
+PASS: fortune: close button disabled while the die tumbles
+PASS: fortune: a tap on the disabled close button does not close mid-throw
+PASS: fortune: close button enabled once the die lands
+PASS: fortune: closed by the close button after the throw
+PASS: pause: opened by its touch button
+PASS: pause: closed by the close button
+PASS: pause: closed by a tap outside
+PASS: pause: closed by browser back
+PASS: settings: opened from pause by tapping
+PASS: settings: closed by the close button, back on the pause menu
+PASS: tavern: no console errors (0)
+PASS: merchant: close button shown (MerchantScreen)
+PASS: merchant: the close button leaves the shop (MerchantScreen -> nothing)
+PASS: merchant: no console errors (0)
+ALL PASSED
+exit=0

@@ -6,7 +6,8 @@ extends Control
 ## [code]Profile.data[/code], applied (display, audio and bindings through
 ## [SettingsApplier], text size through [AccessibilityApplier]) and announced
 ## with [code]Bus.settings_changed[/code]. Cancel reverts the tab; Back (or
-## cancel) keeps everything, saves and closes. Controls opens the
+## cancel, the corner close button, a tap outside the panel or the phone's
+## back gesture) keeps everything, saves and closes. Controls opens the
 ## [RebindScreen]. Works at 640x360, at 150% text, with touch.
 ## [codeblock]
 ## var s: SettingsScreen = preload("res://src/ui/menus/settings_screen.tscn").instantiate()
@@ -84,14 +85,28 @@ func _commit(key: String) -> void:
 	match key:
 		"display_mode":
 			_applier.apply_display(all)
+		"pixel_perfect":
+			get_window().content_scale_stretch = AccessibilityApplier.content_stretch(v, AccessibilityApplier.project_stretch_mode())
 		"volume_master", "volume_music", "volume_sfx", "volume_ambience":
 			AudioDirector.set_volume_pct(_bus_for(key), int(v))
 			if key != "volume_master":
 				AudioDirector.play_sfx(&"ui_tick")
 		"text_scale_pct":
 			_access.apply(all)
+			# Rows size from the text: rebuild the tab after this input event.
+			_rebuild_tab.call_deferred(key)
 	_refresh_row(key)
 	Bus.settings_changed.emit(StringName(key))
+
+
+# Rebuilds the current tab and puts focus back on [param key]'s control.
+func _rebuild_tab(key: String) -> void:
+	if not is_inside_tree():
+		return
+	_show_tab(_tab)
+	var ctl: Control = _rows.get(key)
+	if ctl != null:
+		ctl.grab_focus()
 
 
 func _bus_for(key: String) -> StringName:
@@ -180,6 +195,10 @@ func _build() -> void:
 	foot.add_child(_cancel)
 	_back = _footer_button(tr("Back"), _on_back)
 	foot.add_child(_back)
+	# Corner close button and a tap outside the panel do what Back does
+	# (keep everything, save, close). Cancel and pause stay handled above.
+	var closer: ModalCloser = ModalCloser.attach(self, panel, _on_back)
+	closer.handle_cancel = false
 
 
 func _footer_button(text: String, cb: Callable) -> Button:
@@ -309,7 +328,11 @@ func _refresh_row(key: String) -> void:
 		(ctl as Button).text = "< %s >" % model.display(key)
 
 
+# Row height: the body line plus button padding (grows with Text size),
+# and on touch at least the 44 CSS px target.
 func _row_h() -> int:
+	var font: Font = THEME.default_font if THEME.default_font != null else ThemeDB.fallback_font
+	var h: int = maxi(20, ceili(font.get_height(THEME.get_font_size(&"font_size", &"Button"))) + 7)
 	if not _touch:
-		return 20
-	return maxi(20, UiFormat.touch_target(float(get_window().size.y) / 360.0, float(_ui.get("touch_min_target_css", 44))))
+		return h
+	return maxi(h, UiFormat.touch_target(float(get_window().size.y) / 360.0, float(_ui.get("touch_min_target_css", 44))))

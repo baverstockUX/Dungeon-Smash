@@ -103,18 +103,18 @@ func _show_save(hb: Hurtbox, r: RollResult, dmg: int) -> void:
 	var plus: String = "+" if r.modifier >= 0 else "-"
 	var verdict: String = "SAVED" if r.success else "FAILED"
 	label.text = "d20 %d %s %d vs DC %d  %s" % [r.natural, plus, absi(r.modifier), r.dc, verdict]
-	label.add_theme_font_size_override("font_size", 8)
-	label.add_theme_color_override("font_color", RoomPalette.LICHEN if r.success else RoomPalette.EMBER_RED)
-	label.add_theme_color_override("font_outline_color", RoomPalette.INK)
-	label.add_theme_constant_override("outline_size", 2)
+	if dmg == 0 and r.success:
+		label.text += "  no harm"
+	# Micro role at the player's Text size, outlined world text; the verdict
+	# colour is the semantic one made readable against its Ink outline.
+	UiThemeBuilder.style_world_label(label, &"micro",
+		UiPalette.semantic_text(&"success" if r.success else &"failure", UiPalette.INK, UiThemeBuilder.live_colourblind()))
 	label.z_index = 50
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.size = Vector2(140, 12)
 	get_parent().add_child(label)
-	label.global_position = hb.global_position + Vector2(-70, -64)
+	label.size = label.get_combined_minimum_size()
+	label.global_position = hb.global_position + Vector2(-roundf(label.size.x / 2.0), -64)
 	var t: Tween = label.create_tween()
 	t.tween_property(label, "global_position:y", label.global_position.y - 14, rules.shared("save_popup_s", 1.0)).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	t.parallel().tween_property(label, "modulate:a", 0.0, rules.shared("save_popup_s", 1.0) * 0.4).set_delay(rules.shared("save_popup_s", 1.0) * 0.6)
 	t.tween_callback(label.queue_free)
-	if dmg == 0 and r.success:
-		label.text += "  no harm"

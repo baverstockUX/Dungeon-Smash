@@ -30,6 +30,12 @@ func test_auto_ui_scale_desktop_is_100() -> void:
 	assert_int(UiFormat.auto_ui_scale_pct(2.0)).is_equal(100)
 
 
+func test_auto_ui_scale_uses_the_body_role() -> void:
+	# Body 13 px at S = 0.95 is 12.35 CSS px: no bump needed.
+	assert_int(UiFormat.auto_ui_scale_pct(0.95)).is_equal(100)
+	assert_int(UiFormat.auto_ui_scale_pct(0.9)).is_equal(125)
+
+
 func test_auto_ui_scale_tiny_screen_caps_at_150() -> void:
 	assert_int(UiFormat.auto_ui_scale_pct(0.5)).is_equal(150)
 

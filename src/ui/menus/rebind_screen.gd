@@ -32,7 +32,9 @@ var _reset_kb: Button
 var _reset_pad: Button
 var _back: Button
 var _dialog: ConfirmDialog
+var _closer: ModalCloser
 var _touch: bool = false
+var _head_cells: Array[Label] = []
 
 
 func _ready() -> void:
@@ -109,6 +111,8 @@ func _begin_capture(action: String, device: StringName, slot: int, button: Butto
 	_capture_left = float(_ui.get("rebind_timeout_s", 5.0))
 	_capture_label.text = _capture_prompt()
 	_capture.visible = true
+	if _closer != null:
+		_closer.rules.busy = true
 	_svc.release_all()
 
 
@@ -120,6 +124,8 @@ func _capture_prompt() -> String:
 func _end_capture(message: String) -> void:
 	_capture.visible = false
 	_capture_action = ""
+	if _closer != null:
+		_closer.rules.busy = false
 	_message.text = message
 	if _capture_button != null and is_instance_valid(_capture_button):
 		_capture_button.grab_focus()
@@ -220,9 +226,10 @@ func _build() -> void:
 	box.add_child(title)
 	var head := _row_box()
 	head.add_child(_cell(tr("Action"), true))
-	head.add_child(_cell(tr("Key")))
-	head.add_child(_cell(tr("Key")))
-	head.add_child(_cell(tr("Gamepad")))
+	for text: String in [tr("Key"), tr("Key"), tr("Gamepad")]:
+		var c: Label = _cell(text)
+		_head_cells.append(c)
+		head.add_child(c)
 	box.add_child(head)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -246,6 +253,10 @@ func _build() -> void:
 	_back = _footer(tr("Back"), _on_back)
 	for b: Button in [_reset_kb, _reset_pad, _back]:
 		foot.add_child(b)
+	# Corner close button and a tap outside do what Back does; while a key
+	# is being captured the button greys out (Esc still cancels the capture).
+	_closer = ModalCloser.attach(self, panel, _on_back)
+	_closer.handle_cancel = false
 	# Capture prompt.
 	var centre := CenterContainer.new()
 	centre.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -301,12 +312,30 @@ func _fill() -> void:
 
 
 func _refresh_slots() -> void:
+	var widest: float = 0.0
+	var font: Font = THEME.default_font if THEME.default_font != null else ThemeDB.fallback_font
+	var fs: int = THEME.get_font_size(&"font_size", &"ButtonSmall")
 	for row: Node in _list.get_children():
 		for c: Node in row.get_children():
 			if c.has_meta(&"slot"):
 				var slot: Array = c.get_meta(&"slot")
 				var text: String = model.slot_text(slot[0], slot[1], slot[2])
 				(c as Button).text = text if not text.is_empty() else "-"
+				widest = maxf(widest, font.get_string_size((c as Button).text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+	# Columns grow with the longest binding (Text size 150%: "D-pad right").
+	var col_w: float = slot_width(widest)
+	for row: Node in _list.get_children():
+		for c: Node in row.get_children():
+			if c.has_meta(&"slot"):
+				(c as Control).custom_minimum_size.x = col_w
+	for c: Label in _head_cells:
+		c.custom_minimum_size.x = col_w
+
+
+## Width of a binding column for a widest label of [param text_w] px:
+## at least 96, text plus 16 px of button padding, at most 150.
+static func slot_width(text_w: float) -> float:
+	return clampf(ceilf(text_w) + 16.0, 96.0, 150.0)
 
 
 func _slot_button(action: String, device: StringName, slot: int) -> Button:

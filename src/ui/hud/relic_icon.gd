@@ -63,7 +63,9 @@ func _draw() -> void:
 	else:
 		var font: Font = get_theme_default_font()
 		var letter: String = relic_name.left(1).to_upper()
-		var w: float = font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-		draw_string(font, Vector2(roundf(8 - w / 2.0), 12), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, frame.lightened(0.2))
+		var fs: int = UiThemeBuilder.role_size(&"micro")
+		var w: float = font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var base_y: float = 8.0 + (font.get_ascent(fs) - font.get_descent(fs)) / 2.0
+		draw_string(font, Vector2(8.0 - w / 2.0, base_y), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiPalette.readable_on(frame.lightened(0.2), UiPalette.SOOT))
 	if pulse_s > 0.0 and fmod(pulse_s, 0.5) > 0.25:
 		draw_rect(Rect2(0.5, 0.5, 15, 15), UiPalette.CANDLE, false, 1.0)

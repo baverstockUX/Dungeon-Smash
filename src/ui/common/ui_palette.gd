@@ -105,3 +105,69 @@ static func semantic(key: StringName, safe: bool = false) -> Color:
 ## Frame colour for a relic rarity id ("common", "uncommon", "rare", "boss").
 static func rarity(rarity_id: String, safe: bool = false) -> Color:
 	return semantic(StringName("rarity_" + rarity_id), safe)
+
+
+# ------------------------------------------------------------ text contrast
+
+## WCAG 2.1 AA minimum contrast for body text.
+const AA_BODY: float = 4.5
+## WCAG 2.1 AA minimum contrast for large text (18 px and up, or 14 px bold).
+const AA_LARGE: float = 3.0
+
+## Palette families from dark to light. [method readable_on] walks along a
+## colour's own family, so a fix keeps the hue the designer chose.
+static var ramps: Array[PackedColorArray] = [
+	PackedColorArray([INK, SOOT, UMBRA, DUSK, ASH, PEWTER, BONE, CANDLE]),
+	PackedColorArray([CHAR, DARK_OAK, OAK, TAN, HONEY, STRAW]),
+	PackedColorArray([WINE, BLOOD, EMBER_RED, FLAME, GOLD, SPARK]),
+	PackedColorArray([HEARTH_3, HEARTH_4, HEARTH_5, HEARTH_6]),
+	PackedColorArray([DEEP, SLATE, STEEL, DAMP, FROST, ICE]),
+	PackedColorArray([MOSS_DARK, MOSS, LICHEN]),
+	PackedColorArray([ARCANE_DEEP, ARCANE, ARCANE_LIGHT]),
+]
+
+
+## WCAG relative luminance of [param c] (alpha ignored).
+static func luminance(c: Color) -> float:
+	var ch: Array[float] = [c.r, c.g, c.b]
+	for i: int in 3:
+		ch[i] = ch[i] / 12.92 if ch[i] <= 0.03928 else pow((ch[i] + 0.055) / 1.055, 2.4)
+	return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2]
+
+
+## WCAG contrast ratio between [param a] and [param b], 1.0 to 21.0.
+static func contrast_ratio(a: Color, b: Color) -> float:
+	var la: float = luminance(a)
+	var lb: float = luminance(b)
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
+
+
+## A palette colour for text in [param fg]'s family that reaches
+## [param min_ratio] against [param bg]: [param fg] itself when it already
+## passes, else the nearest lighter (dark background) or darker (light
+## background) step of its ramp, else Candle or Ink, whichever contrasts more.
+## [codeblock]
+## UiPalette.readable_on(UiPalette.EMBER_RED, UiPalette.SOOT)  # FLAME
+## [/codeblock]
+static func readable_on(fg: Color, bg: Color, min_ratio: float = AA_BODY) -> Color:
+	if contrast_ratio(fg, bg) >= min_ratio:
+		return fg
+	var lighter: bool = luminance(bg) < 0.18
+	for ramp: PackedColorArray in ramps:
+		var i: int = ramp.find(fg)
+		if i < 0:
+			continue
+		var step: int = 1 if lighter else -1
+		var j: int = i + step
+		while j >= 0 and j < ramp.size():
+			if contrast_ratio(ramp[j], bg) >= min_ratio:
+				return ramp[j]
+			j += step
+		break
+	return CANDLE if contrast_ratio(CANDLE, bg) >= contrast_ratio(INK, bg) else INK
+
+
+## [method semantic] for text drawn on [param bg]: the same meaning, nudged
+## along its ramp until it passes WCAG AA for body text.
+static func semantic_text(key: StringName, bg: Color, safe: bool = false) -> Color:
+	return readable_on(semantic(key, safe), bg)

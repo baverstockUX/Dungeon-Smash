@@ -5,6 +5,13 @@ extends Node2D
 ## world_solid body blocks the opening. An exit door also carries a trigger
 ## (interactable layer) that reports the player walking through once open,
 ## and a bobbing arrow that points the way.
+##
+## Tap to leave (owner playtest 2026-12-06): once open, a tap or a click on
+## the exit (the opening and its arrow, grown to the 44 CSS px finger
+## minimum) walks the player out through it with their own motor, using
+## [WalkToTarget]; any movement input of the player's own cancels. If the
+## walk is blocked (a ledge the hop cannot clear) the exit is taken anyway:
+## the room is clear and the player asked to leave.
 
 ## The player walked through the open exit.
 signal player_exited
@@ -24,6 +31,9 @@ var _arrow: Polygon2D
 var _glow: Polygon2D
 var _time: float = 0.0
 var _side: int = 1
+var _walk: WalkToTarget = null
+var _walk_frame: PlayerInputFrame = null
+var _walker: Node2D = null
 
 
 ## Builds the door over [param cells] (the opening, all in one wall column).
@@ -126,4 +136,92 @@ func _process(delta: float) -> void:
 
 func _on_body_entered(body: Node2D) -> void:
 	if is_open and is_exit and body.is_in_group(&"player"):
+		_end_walk()
 		player_exited.emit()
+
+
+# ---------------------------------------------------------------- tap to leave
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (is_exit and is_open) or not TapTargeting.is_tap_press(event):
+		return
+	var local: InputEvent = make_input_local(event)
+	var p: Variant = local.get(&"position")
+	if p is Vector2 and tap_rect().has_point(p as Vector2):
+		get_viewport().set_input_as_handled()
+		use_tapped()
+
+
+## The open exit's tap target in this node's px: the opening and the arrow
+## beside it, padded and grown to the finger minimum on this screen.
+func tap_rect() -> Rect2:
+	var r: Rect2 = _rect
+	if _arrow != null:
+		r = r.merge(Rect2(_arrow.position - Vector2(10, 10), Vector2(20, 20)))
+	var zoom: float = maxf(get_viewport().get_canvas_transform().get_scale().x, 0.01) if is_inside_tree() else 1.0
+	var min_px: float = TapTargeting.min_target_px(TapTargeting.MIN_TARGET_CSS, TapTargeting.live_css_scale()) / zoom
+	return TapTargeting.ensure_min(r.grow(4.0), min_px)
+
+
+## The exit was tapped: walk the player out through it.
+func use_tapped() -> void:
+	if not (is_exit and is_open):
+		return
+	_glow.color.a = 0.8
+	create_tween().tween_property(_glow, "color:a", 0.35, 0.25)
+	AudioDirector.play_sfx(&"ui_tick")
+	var player: Node2D = get_tree().get_first_node_in_group(&"player") as Node2D if is_inside_tree() else null
+	if player == null:
+		return
+	if not (&"scripted_input" in player):
+		player_exited.emit()
+		return
+	if _walk == null:
+		_walk = WalkToTarget.new()
+		_walk_frame = PlayerInputFrame.new()
+	# Aim past the trigger so the walk never stops short of it.
+	var goal_x: float = to_global(_rect.get_center() + Vector2(12.0 * float(_side), 0.0)).x
+	_walk.start("exit", goal_x, player.global_position.x, 2.0)
+	_walker = player
+	_walk_frame.clear()
+	player.set(&"scripted_input", _walk_frame)
+	set_physics_process(true)
+
+
+## True while a tapped exit is walking the player out.
+func is_walking_out() -> bool:
+	return _walk != null and _walk.is_walking()
+
+
+func _physics_process(delta: float) -> void:
+	if _walk == null or not _walk.is_walking():
+		set_physics_process(false)
+		return
+	if not is_instance_valid(_walker):
+		_end_walk()
+		return
+	var manual: bool = absf(Input.get_axis(&"move_left", &"move_right")) > 0.0 \
+		or Input.is_action_pressed(&"jump") or Input.is_action_pressed(&"move_down")
+	var intent: Dictionary = _walk.step(_walker.global_position.x, delta, manual)
+	match _walk.state:
+		WalkToTarget.State.WALKING:
+			_walk_frame.move_x = float(intent["move_x"])
+			_walk_frame.jump_held = bool(intent["jump_held"])
+			_walk_frame.jump_pressed = _walk_frame.jump_pressed or bool(intent["jump"])
+		WalkToTarget.State.ARRIVED, WalkToTarget.State.FAILED:
+			_end_walk()
+			if is_open:
+				player_exited.emit()
+		_:
+			_end_walk()
+
+
+func _end_walk() -> void:
+	set_physics_process(false)
+	if _walk_frame != null:
+		_walk_frame.clear()
+	if is_instance_valid(_walker) and _walker.get(&"scripted_input") == _walk_frame:
+		_walker.set(&"scripted_input", null)
+	_walker = null
+	if _walk != null:
+		_walk.reset()

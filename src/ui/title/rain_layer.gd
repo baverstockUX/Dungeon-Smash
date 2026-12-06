@@ -56,10 +56,13 @@ func _draw() -> void:
 	var far := Color(UiPalette.FROST, 0.22)
 	var near := Color(UiPalette.ICE, 0.42)
 	for d: Dictionary in _d:
-		var x: float = floorf(float(d["x"])) + 0.5
-		var y: float = floorf(float(d["y"]))
+		# Sub-pixel, anti-aliased streaks: the screen draws the UI at full
+		# resolution (canvas_items stretch), so rain falls smoothly at 1080p
+		# instead of stepping a whole 640x360 pixel at a time.
+		var x: float = float(d["x"])
+		var y: float = float(d["y"])
 		var l: float = float(d["len"])
-		draw_line(Vector2(x, y), Vector2(x + roundf(l * slant), y - l), near if d["near"] else far, 1.0)
+		draw_line(Vector2(x, y), Vector2(x + l * slant, y - l), near if d["near"] else far, 0.75 if not d["near"] else 1.0, true)
 	for s: Dictionary in _splashes:
 		var x: float = floorf(float(s["x"]))
 		var y: float = floorf(float(s["y"]))

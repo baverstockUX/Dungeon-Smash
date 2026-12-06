@@ -76,7 +76,7 @@ static func apply_theme(root: Control) -> void:
 ## A minimal oak theme for when the shared theme is not available.
 static func fallback_theme() -> Theme:
 	var t := Theme.new()
-	t.default_font_size = 12
+	t.default_font_size = UiThemeBuilder.live_role_size(&"body")
 	t.set_stylebox(&"normal", &"Button", oak_box(DARK_OAK, HONEY))
 	t.set_stylebox(&"hover", &"Button", oak_box(OAK, CANDLE))
 	t.set_stylebox(&"pressed", &"Button", oak_box(CHAR, HONEY))
@@ -143,16 +143,39 @@ static func frame_box(fill: Color = SOOT, border: Color = DARK_OAK) -> StyleBoxF
 	return b
 
 
-## A Label with [param colour] and size.
-static func label(text: String, colour: Color = CANDLE, size: int = 12, outline: bool = false) -> Label:
+## The status strip's frame: a dark plate like [method frame_box] with slim
+## vertical margins, so one line of Micro text fits its 20 px row.
+static func strip_box() -> StyleBoxFlat:
+	var b: StyleBoxFlat = frame_box(SOOT, DARK_OAK)
+	b.content_margin_top = 1
+	b.content_margin_bottom = 1
+	return b
+
+
+## A Label in text role [param role] (&"micro", &"body", &"heading",
+## &"title", see [method UiThemeBuilder.role_size]) at the player's Text size.
+## [param colour] is nudged along its palette ramp until it passes WCAG AA on
+## [param on] (the colour behind the label: Soot for the dark panels and
+## backdrops, Straw for parchment). [param outline] adds the world-text Ink
+## outline and shadow, for labels drawn straight over scene art.
+## [codeblock]
+## var title: Label = NodeUiKit.label("Treasure", NodeUiKit.STRAW, &"heading", true)
+## [/codeblock]
+static func label(text: String, colour: Color = CANDLE, role: StringName = &"body", outline: bool = false, on: Color = SOOT) -> Label:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_color_override(&"font_color", colour)
-	l.add_theme_font_size_override(&"font_size", size)
 	if outline:
-		l.add_theme_color_override(&"font_outline_color", INK)
-		l.add_theme_constant_override(&"outline_size", 4)
+		UiThemeBuilder.style_world_label(l, role, UiPalette.readable_on(colour, on))
+	else:
+		l.add_theme_color_override(&"font_color", UiPalette.readable_on(colour, on))
+		l.add_theme_font_size_override(&"font_size", UiThemeBuilder.live_role_size(role))
 	return l
+
+
+## [param colour] made readable on [param on] (WCAG AA body text), for
+## colours set on labels after they are built.
+static func text_colour(colour: Color, on: Color = SOOT) -> Color:
+	return UiPalette.readable_on(colour, on)
 
 
 ## A Panel-backed container with [param style].

@@ -29,6 +29,7 @@ var _subtitle: Label
 var _row: Control
 var _kind: String = ""
 var _busy: bool = false
+var _closer: ModalCloser
 
 
 func _ready() -> void:
@@ -52,6 +53,9 @@ func _ready() -> void:
 	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_row.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(_row)
+	# A choice that must be made: no close button; cancel, back or a tap
+	# beside the cards pulses the cards instead.
+	_closer = ModalCloser.attach(_root, _row, Callable(), CloseRules.new(false, CloseRules.Outside.NUDGE))
 	visible = false
 
 
@@ -130,6 +134,14 @@ func open(choice: Dictionary, db: GameDb, run: RunData) -> void:
 			skip.set_footer("GOLD")
 			cards.append(skip)
 	_layout(cards)
+	var hits: Array[Control] = []
+	var live: Array[Control] = []
+	for c: ChoiceCard in cards:
+		hits.append(c)
+		if not c.disabled:
+			live.append(c)
+	_closer.hit_controls = hits
+	_closer.nudge_targets = live
 	visible = true
 	_veil.modulate.a = 0.0
 	create_tween().tween_property(_veil, "modulate:a", 1.0, 0.15)

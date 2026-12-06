@@ -21,6 +21,7 @@ var _cards: HBoxContainer
 var _result: VBoxContainer
 var _status: Label
 var _busy: bool = false
+var _closer: ModalCloser
 
 
 func _ready() -> void:
@@ -50,16 +51,17 @@ func _build() -> void:
 	backdrop.warm = true
 	backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
-	var title: Label = NodeUiKit.label("The Hearth", NodeUiKit.STRAW, 20, true)
+	var title: Label = NodeUiKit.label("The Hearth", NodeUiKit.STRAW, &"heading", true)
 	title.position = Vector2(16, 2)
 	add_child(title)
-	var sub: Label = NodeUiKit.label("A banked fire in a quiet corner of the cellar. Take one comfort before moving on.", NodeUiKit.BONE, 10)
+	var sub: Label = NodeUiKit.label("A banked fire in a quiet corner of the cellar. Take one comfort before moving on.", NodeUiKit.BONE, &"micro")
 	sub.position = Vector2(150, 10)
 	add_child(sub)
 
 	_fire = CampfireView.new()
 	_fire.position = Vector2(15, 30)
 	_fire.size = Vector2(610, 176)
+	_fire.tapped.connect(_on_fire_tapped)
 	add_child(_fire)
 	var frame: PanelContainer = NodeUiKit.panel(NodeUiKit.outline_box(NodeUiKit.OAK))
 	frame.position = Vector2(14, 29)
@@ -82,11 +84,11 @@ func _build() -> void:
 	_result.visible = false
 	add_child(_result)
 
-	var strip: PanelContainer = NodeUiKit.panel(NodeUiKit.frame_box(NodeUiKit.SOOT, NodeUiKit.DARK_OAK))
+	var strip: PanelContainer = NodeUiKit.panel(NodeUiKit.strip_box())
 	strip.position = Vector2(15, 334)
 	strip.size = Vector2(610, 20)
 	add_child(strip)
-	_status = NodeUiKit.label("", NodeUiKit.CANDLE, 10)
+	_status = NodeUiKit.label("", NodeUiKit.CANDLE, &"micro")
 	strip.add_child(_status)
 	_refresh_status()
 
@@ -104,6 +106,19 @@ func _show_options() -> void:
 			first = b
 	if first != null:
 		first.grab_focus.call_deferred()
+
+
+## A tap on the fire (owner playtest 2026-12-06): it flares and the first
+## comfort on offer takes focus. Which comfort to take stays the player's
+## choice, so the tap never picks one for them.
+func _on_fire_tapped() -> void:
+	AudioDirector.play_sfx(&"fire_crackle")
+	if _busy or not _cards.visible:
+		return
+	for c: Node in _cards.get_children():
+		if c is Button and not (c as Button).disabled:
+			(c as Button).grab_focus()
+			return
 
 
 func _make_card(o: Dictionary) -> Button:
@@ -125,16 +140,16 @@ func _make_card(o: Dictionary) -> Button:
 	col.add_theme_constant_override(&"separation", 1)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(col)
-	var name_l: Label = NodeUiKit.label(str(o["name"]), NodeUiKit.STRAW if available else NodeUiKit.ASH, 12, true)
+	var name_l: Label = NodeUiKit.label(str(o["name"]), NodeUiKit.STRAW if available else NodeUiKit.ASH, &"body", true)
 	name_l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(name_l)
-	var detail: Label = NodeUiKit.label(str(o["detail"]), NodeUiKit.BONE if available else NodeUiKit.ASH, 10)
+	var detail: Label = NodeUiKit.label(str(o["detail"]), NodeUiKit.BONE if available else NodeUiKit.ASH, &"micro", false, NodeUiKit.DARK_OAK if available else NodeUiKit.UMBRA)
 	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.custom_minimum_size = Vector2(CARD_SIZE.x - 12, 0)
 	detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(detail)
 	if not available:
-		var why: Label = NodeUiKit.label(str(o["reason"]), NodeUiKit.EMBER_RED, 10)
+		var why: Label = NodeUiKit.label(str(o["reason"]), NodeUiKit.EMBER_RED, &"micro", false, NodeUiKit.UMBRA)
 		why.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(why)
 	b.accessibility_name = "%s. %s%s" % [o["name"], o["detail"], "" if available else ". " + str(o["reason"])]
@@ -171,10 +186,10 @@ func _show_result(lines: Array) -> void:
 	for c: Node in _result.get_children():
 		c.queue_free()
 	var chosen: String = str(_hearth.state.get("chosen", ""))
-	var head: Label = NodeUiKit.label(_flavour(chosen), NodeUiKit.CANDLE, 12)
+	var head: Label = NodeUiKit.label(_flavour(chosen), NodeUiKit.CANDLE, &"body")
 	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_result.add_child(head)
-	var gains: Label = NodeUiKit.label("   ".join(PackedStringArray(lines)), NodeUiKit.LICHEN, 12, true)
+	var gains: Label = NodeUiKit.label("   ".join(PackedStringArray(lines)), NodeUiKit.LICHEN, &"body", true)
 	gains.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_result.add_child(gains)
 	var b := Button.new()
@@ -184,6 +199,16 @@ func _show_result(lines: Array) -> void:
 	b.pressed.connect(_finish)
 	_result.add_child(b)
 	b.grab_focus.call_deferred()
+	_offer_close()
+
+
+# The corner close button appears once the node is settled and does what
+# Continue does (finger-sized on a phone). Esc stays the pause key here.
+func _offer_close() -> void:
+	if _closer == null:
+		_closer = ModalCloser.attach(self, self, _finish, CloseRules.new(true, CloseRules.Outside.PASS))
+		_closer.handle_cancel = false
+	_closer.rules.closable = true
 
 
 func _flavour(chosen: String) -> String:

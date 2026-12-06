@@ -117,11 +117,7 @@ func _build_room() -> void:
 	add_child(layer)
 	caption = Label.new()
 	caption.position = Vector2(8, 6)
-	caption.add_theme_font_size_override(&"font_size", 10)
-	caption.add_theme_color_override(&"font_color", P.CANDLE)
-	caption.add_theme_color_override(&"font_shadow_color", P.INK)
-	caption.add_theme_constant_override(&"shadow_offset_x", 1)
-	caption.add_theme_constant_override(&"shadow_offset_y", 1)
+	UiThemeBuilder.style_world_label(caption, &"micro", P.CANDLE)
 	layer.add_child(caption)
 
 

@@ -38,12 +38,17 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var y: float = -8.0 * clampf(_t / life, 0.0, 1.0)
-	var col: Color = P.LICHEN if success else P.EMBER_RED
-	var font: Font = ThemeDB.fallback_font
-	var w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-	var x0: float = -(w + 14.0) * 0.5
-	draw_rect(Rect2(x0 - 2, y - 10, w + 18, 13), Color(P.SOOT, 0.85))
-	draw_rect(Rect2(x0, y - 8, 9, 9), P.INK)
-	draw_rect(Rect2(x0 + 1, y - 7, 7, 7), P.BONE)
-	draw_rect(Rect2(x0 + 3, y - 5, 3, 3), col)
-	draw_string(font, Vector2(x0 + 12, y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, col)
+	# Micro role text at the player's Text size; the verdict colour is the
+	# semantic success or failure colour made readable on the Soot plate.
+	var col: Color = UiPalette.semantic_text(&"success" if success else &"failure", P.SOOT, UiThemeBuilder.live_colourblind())
+	var fs: int = UiThemeBuilder.live_role_size(&"micro")
+	var w: float = UiThemeBuilder.text_width(text, fs)
+	var x0: float = roundf(-(w + 14.0) * 0.5)
+	var h: float = float(fs) + 6.0
+	var top: float = y - h + 3.0
+	draw_rect(Rect2(x0 - 3, top, w + 20, h), Color(P.SOOT, 0.9))
+	var icon_y: float = top + roundf((h - 9.0) * 0.5)
+	draw_rect(Rect2(x0, icon_y, 9, 9), P.INK)
+	draw_rect(Rect2(x0 + 1, icon_y + 1, 7, 7), P.BONE)
+	draw_rect(Rect2(x0 + 3, icon_y + 3, 3, 3), col)
+	UiThemeBuilder.draw_world_text(self, Vector2(x0 + 12, roundf(top + h * 0.5 + fs * 0.36)), text, fs, col)

@@ -2,7 +2,9 @@ class_name FortunePanel
 extends TavernPanel
 ## Ysolde's Fortune Roll (tavern-hub.md, Fortune Roll; d20-resolution.md R10
 ## and R11): the tumbling d20, the plate ("d20 (11) + pity 5 = 16"), the
-## row's name, tier and effect, one Luck reroll and "Let it stand".
+## row's name, tier and effect, one Luck reroll and "Let it stand". It
+## cannot be closed while the die tumbles; once it lands, leaving keeps the
+## throw (it shows at rest on return).
 ##
 ## The rules live in [FortuneSession]; this panel only presents them. A
 ## result already rolled this visit (a reload) is shown at rest.
@@ -112,6 +114,8 @@ func _show_waiting() -> void:
 
 func _start_tumble(face: int) -> void:
 	_reveal_pending = true
+	# The die is in the air: the close button greys out until it lands.
+	close_rules.busy = true
 	_set_buttons([])
 	_plate.text = ""
 	_row_name.text = "..."
@@ -125,6 +129,7 @@ func _on_landed(_face: int) -> void:
 	if not _reveal_pending:
 		return
 	_reveal_pending = false
+	close_rules.busy = false
 	_show_result(true)
 
 

@@ -29,11 +29,13 @@ static func touch_target(s: float, min_css: float = 44.0) -> int:
 	return ceili(snappedf(min_css / s, 0.0001))
 
 
-## Formula 1: the smallest UI scale step (percent) that keeps Body text at
-## 12 CSS px or more for CSS scale [param s]. Falls back to the largest step.
+## Formula 1: the smallest UI scale step (percent) that keeps Body text
+## (the Body role size) at 12 CSS px or more for CSS scale [param s]. Falls
+## back to the largest step.
 static func auto_ui_scale_pct(s: float) -> int:
+	var body: float = float(UiThemeBuilder.role_size(&"body"))
 	for pct: int in SCALE_STEPS:
-		if 12.0 * pct / 100.0 * s >= 12.0 - 0.0001:
+		if body * pct / 100.0 * s >= 12.0 - 0.0001:
 			return pct
 	return SCALE_STEPS[SCALE_STEPS.size() - 1]
 

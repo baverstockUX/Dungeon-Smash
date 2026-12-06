@@ -34,6 +34,8 @@ const SPECS: Array[Dictionary] = [
 		"options": [[100, "100%"], [125, "125%"], [150, "150%"]]},
 	{"key": "ui_scale_pct", "tab": &"display", "kind": &"choice", "label": "HUD scale",
 		"options": [[100, "100%"], [125, "125%"], [150, "150%"]]},
+	{"key": "pixel_perfect", "tab": &"display", "kind": &"choice", "label": "Pixel-perfect scaling",
+		"options": [["auto", "Auto"], [true, "On"], [false, "Off"]]},
 	{"key": "colourblind_palette", "tab": &"display", "kind": &"toggle", "label": "Colour-blind palette"},
 	{"key": "reduce_flashing", "tab": &"display", "kind": &"toggle", "label": "Reduce flashing"},
 	{"key": "volume_master", "tab": &"audio", "kind": &"slider", "label": "Master",

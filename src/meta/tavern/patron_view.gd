@@ -52,6 +52,9 @@ var _dir: float = 1.0
 var _pause_left: float = 0.0
 var _fresh: bool = false
 var _held: bool = false
+## Press feedback: a squash-and-stretch about the feet (1 at rest).
+var _press: float = 1.0
+var _press_tween: Tween
 
 
 func _ready() -> void:
@@ -83,6 +86,22 @@ func hold(value: bool) -> void:
 	_held = value
 
 
+## The figure's box in the parent's coordinates (the tap target's body).
+func body_rect() -> Rect2:
+	return Rect2(position + PixelFigures.offset(patron_id), Vector2(PixelFigures.W, PixelFigures.H))
+
+
+## The press feedback when the patron is tapped: a quick stretch about the
+## feet to [param peak] and back over [param seconds].
+func pulse(peak: float = 1.12, seconds: float = 0.18) -> void:
+	if _press_tween != null:
+		_press_tween.kill()
+	_press = 1.0
+	_press_tween = create_tween().set_trans(Tween.TRANS_QUAD)
+	_press_tween.tween_property(self, "_press", peak, seconds * 0.4).set_ease(Tween.EASE_OUT)
+	_press_tween.tween_property(self, "_press", 1.0, seconds * 0.6).set_ease(Tween.EASE_IN)
+
+
 ## Turns to face [param x].
 func face_x(x: float) -> void:
 	if _sprite != null and absf(x - global_position.x) > 2.0:
@@ -99,7 +118,8 @@ func _process(delta: float) -> void:
 		_action_t = maxf(0.0, _action_t - delta)
 		squash = sin((1.0 - _action_t / 0.3) * PI) * 2.0
 	_sprite.position = Vector2(0, roundf(bob + squash))
-	_sprite.scale = Vector2(1.0, 1.0)
+	# A pop about the feet (the sprite's origin), a little taller than wide.
+	_sprite.scale = Vector2(1.0 + (_press - 1.0) * 0.6, _press)
 	if _candle.visible:
 		_candle.position.y = -70 + roundf(sin(_t * 3.0) * 1.0)
 		_candle.queue_redraw()

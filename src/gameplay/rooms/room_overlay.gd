@@ -22,15 +22,11 @@ var _camera: Camera2D
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_banner = _label(16, RoomPalette.CANDLE)
-	_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_banner.position = Vector2(-120, 26)
-	_banner.size = Vector2(240, 24)
+	_banner = _label(&"heading", RoomPalette.CANDLE)
+	_anchor(_banner, Control.PRESET_CENTER_TOP, Rect2(-120, 26, 240, 24))
 	_banner.modulate.a = 0.0
-	_status = _label(12, RoomPalette.STRAW)
-	_status.set_anchors_preset(Control.PRESET_CENTER)
-	_status.position = Vector2(-200, -10)
-	_status.size = Vector2(400, 20)
+	_status = _label(&"body", RoomPalette.STRAW)
+	_anchor(_status, Control.PRESET_CENTER, Rect2(-200, -10, 400, 20))
 	_status.modulate.a = 0.0
 
 
@@ -74,8 +70,7 @@ func untrack(target: Node2D) -> void:
 func show_boss(display_name: String, health: Health) -> void:
 	if _boss_panel == null:
 		_boss_panel = Control.new()
-		_boss_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-		_boss_panel.position = Vector2(-160, -34)
+		_anchor(_boss_panel, Control.PRESET_CENTER_BOTTOM, Rect2(-160, -34, 320, 26))
 		add_child(_boss_panel)
 		var back := ColorRect.new()
 		back.color = RoomPalette.INK
@@ -87,7 +82,7 @@ func show_boss(display_name: String, health: Health) -> void:
 		_boss_fill.size = Vector2(316, 4)
 		_boss_fill.position = Vector2(2, 18)
 		_boss_panel.add_child(_boss_fill)
-		_boss_name = _label(10, RoomPalette.BONE)
+		_boss_name = _label(&"micro", RoomPalette.BONE)
 		_boss_panel.add_child(_boss_name)
 		_boss_name.position = Vector2(0, 0)
 		_boss_name.size = Vector2(320, 14)
@@ -141,13 +136,27 @@ func _draw() -> void:
 		draw_colored_polygon(inner, c)
 
 
-func _label(font_size: int, colour: Color) -> Label:
+## Anchors [param c] by [param preset] and places it at [param r] relative to
+## the anchor point (offsets, not position), so it stays put however big the
+## overlay is when this runs (it can still be zero sized in _ready).
+static func _anchor(c: Control, preset: Control.LayoutPreset, r: Rect2) -> void:
+	c.set_anchors_preset(preset)
+	c.offset_left = r.position.x
+	c.offset_top = r.position.y
+	c.offset_right = r.end.x
+	c.offset_bottom = r.end.y
+
+
+## A centred world-text label in text role [param role] (UiThemeBuilder
+## role sizes, at the player's Text size) with the Ink outline and shadow.
+## It grows both ways from its centre, so longer text stays centred.
+func _label(role: StringName, colour: Color) -> Label:
 	var l := Label.new()
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_color", colour)
-	l.add_theme_color_override("font_outline_color", RoomPalette.INK)
-	l.add_theme_constant_override("outline_size", 4)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	l.grow_vertical = Control.GROW_DIRECTION_BOTH
+	UiThemeBuilder.style_world_label(l, role, colour)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(l)
 	return l

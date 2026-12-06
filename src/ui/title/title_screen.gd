@@ -4,24 +4,24 @@ extends Control
 ##
 ## The tavern at night (assets/art/backgrounds/title/far.png) with pixel-art
 ## rain in three depths, splashes, eave drips, mist and rare distant
-## lightning ([RainLayer]) and flickering window glow, the Last Orders logo in the empty sky with
-## a candle glow behind it, and an oak menu: New night (to the tavern; refused
-## in debug builds while data has errors), Continue the night (only with a
-## saved run; shows where it stopped), Settings, Quit (hidden on the web).
-## Keyboard, gamepad, mouse and touch all work; focus starts on Continue when
-## there is a run, else New night.
+## lightning ([RainLayer]), chimney smoke that rises, swells and leans with
+## the rain's wind ([SmokeLayer]), windows, lamps and their wet-road
+## reflections flickering like firelight with someone now and then walking
+## past downstairs ([TitleLightsLayer]), the Last Orders logo in a tavern
+## sign face (New Rocker) in the empty sky with a candle glow behind it, and
+## an oak menu: New night (to the tavern; refused in debug builds while data
+## has errors), Continue the night (only with a saved run; shows where it
+## stopped), Settings, Quit (hidden on the web). Keyboard, gamepad, mouse
+## and touch all work; focus starts on Continue when there is a run, else
+## New night. Reduce motion and Reduce flashing apply live to the rain, the
+## smoke and the lights.
 
 const ART_PATH: String = "res://assets/art/backgrounds/title/far.png"
 const SETTINGS_SCENE: String = "res://src/ui/menus/settings_screen.tscn"
-## Lit windows and lamps in the title art (art pixels): x, y, radius.
-const LIGHTS: Array[Vector3] = [
-	Vector3(126, 159, 14), Vector3(230, 180, 12), Vector3(283, 178, 12), Vector3(355, 188, 12),
-	Vector3(396, 187, 10), Vector3(136, 243, 20), Vector3(167, 240, 12), Vector3(270, 248, 20),
-	Vector3(340, 248, 20), Vector3(195, 228, 10), Vector3(442, 274, 16),
-]
 
 @onready var _art: TextureRect = %Art
-@onready var _glow_layer: Node2D = %Glows
+@onready var _smoke: SmokeLayer = %Smoke
+@onready var _lights: TitleLightsLayer = %Lights
 @onready var _rain: RainLayer = %Rain
 @onready var _logo: Label = %Logo
 @onready var _logo_glow: Sprite2D = %LogoGlow
@@ -35,8 +35,8 @@ const LIGHTS: Array[Vector3] = [
 @onready var _overlay: CanvasLayer = %Overlay
 
 var _ui: Dictionary = {}
-var _glows: Array[Sprite2D] = []
-var _t: float = 0.0
+var _logo_flicker: FireFlicker
+var _logo_glow_alpha: Vector2 = Vector2(0.55, 0.5)
 
 
 func _ready() -> void:
@@ -48,13 +48,19 @@ func _ready() -> void:
 	var title_cfg: Variant = _ui.get("title", {})
 	var cfg: Dictionary = title_cfg if title_cfg is Dictionary else {}
 	var settings: Dictionary = Profile.data.effective_settings() if Profile.data != null else {}
-	_rain.configure(cfg, reduced_motion(settings), flashes_allowed(settings), Rng.streams.cosmetic() if Rng.streams != null else null)
+	var rng: RandomNumberGenerator = Rng.streams.cosmetic() if Rng.streams != null else null
+	_rain.configure(cfg, reduced_motion(settings), flashes_allowed(settings), rng)
 	_rain.sky_art = _art
 	_rain.lightning_struck.connect(_on_lightning)
 	Bus.settings_changed.connect(_on_settings_changed)
 	if ResourceLoader.exists(ART_PATH):
 		_art.texture = load(ART_PATH)
-	_build_glows()
+	var smoke_cfg: Variant = cfg.get("smoke", {})
+	_smoke.rain = _rain
+	_smoke.configure(smoke_cfg if smoke_cfg is Dictionary else {}, reduced_motion(settings), rng, _art.texture)
+	var lights_cfg: Variant = cfg.get("lights", {})
+	_lights.configure(lights_cfg if lights_cfg is Dictionary else {}, reduced_motion(settings), not flashes_allowed(settings), rng, _art.texture)
+	_build_logo_glow(cfg, reduced_motion(settings))
 	_new_night.pressed.connect(_on_new_night)
 	_continue.pressed.connect(_on_continue)
 	_settings.pressed.connect(_on_settings)
@@ -79,34 +85,19 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_t += delta
-	var cfg: Variant = _ui.get("title", {})
-	var hz: float = float((cfg as Dictionary).get("glow_flicker_hz", 0.7)) if cfg is Dictionary else 0.7
-	for i: int in _glows.size():
-		var phase: float = i * 1.7
-		var flicker: float = 0.5 * sin(_t * TAU * hz + phase) + 0.25 * sin(_t * TAU * hz * 2.3 + phase * 0.5)
-		_glows[i].modulate.a = clampf(0.55 + 0.18 * flicker, 0.0, 1.0)
-	var logo_hz: float = float((cfg as Dictionary).get("logo_glow_hz", 0.45)) if cfg is Dictionary else 0.45
-	_logo_glow.modulate.a = 0.55 + 0.15 * sin(_t * TAU * logo_hz) + 0.05 * sin(_t * TAU * logo_hz * 3.1)
+	# The candle behind the sign: a slow, soft flicker.
+	_logo_glow.modulate.a = clampf(_logo_glow_alpha.x + _logo_glow_alpha.y * (_logo_flicker.step(delta) - 1.0), 0.0, 1.0)
 
 
-func _build_glows() -> void:
-	var tex: GradientTexture2D = glow_texture(64)
+func _build_logo_glow(cfg: Dictionary, reduced: bool) -> void:
+	var lg: Variant = cfg.get("logo_glow", {})
+	var c: Dictionary = lg if lg is Dictionary else {}
+	var rate: float = float(c.get("rate_hz", 0.5)) * (float(c.get("reduced_rate_scale", 0.5)) if reduced else 1.0)
+	_logo_flicker = FireFlicker.new(77, rate, float(c.get("smoothing_s", 0.35)), float(c.get("depth", 0.3)))
+	_logo_glow_alpha = Vector2(float(c.get("alpha", 0.55)), float(c.get("alpha_per_level", 0.6)))
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	for l: Vector3 in LIGHTS:
-		var s := Sprite2D.new()
-		s.texture = tex
-		s.material = add
-		s.position = Vector2(l.x, l.y)
-		s.scale = Vector2.ONE * (l.z * 2.0 / 64.0)
-		s.modulate = Color(UiPalette.HEARTH_4, 0.6)
-		# Soft light, not pixel art: filter it so the falloff is smooth at
-		# full resolution instead of 64 blocky steps.
-		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		_glow_layer.add_child(s)
-		_glows.append(s)
-	_logo_glow.texture = glow_texture(256)
+	_logo_glow.texture = TitleLightsLayer.glow_texture(256)
 	_logo_glow.scale = Vector2(1.5, 0.5)
 	_logo_glow.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_logo_glow.material = add
@@ -118,12 +109,16 @@ static func reduced_motion(settings: Dictionary) -> bool:
 	return AccessibilityApplier.motion_reduced(settings)
 
 
-## Reduce motion or Reduce flashing toggled in Settings: the rain follows
-## at once, behind the open settings screen.
+## Reduce motion or Reduce flashing toggled in Settings: the rain, the
+## smoke and the lights follow at once, behind the open settings screen.
 func _on_settings_changed(key: StringName) -> void:
 	if key != &"reduce_motion" and key != &"reduce_flashing":
 		return
 	var settings: Dictionary = Profile.data.effective_settings() if Profile.data != null else {}
+	_smoke.set_reduced_motion(reduced_motion(settings))
+	_lights.set_flags(reduced_motion(settings), not flashes_allowed(settings))
+	var cfg: Variant = _ui.get("title", {})
+	_build_logo_glow(cfg if cfg is Dictionary else {}, reduced_motion(settings))
 	# Each setter rebuilds the rain, so only a real change is passed on.
 	if _rain.reduced_motion != reduced_motion(settings):
 		_rain.reduced_motion = reduced_motion(settings)
@@ -141,22 +136,6 @@ static func flashes_allowed(settings: Dictionary) -> bool:
 func _on_lightning() -> void:
 	var delay_s: float = Rng.streams.cosmetic().randf_range(1.2, 2.6) if Rng.streams != null else 1.8
 	get_tree().create_timer(delay_s).timeout.connect(func() -> void: AudioDirector.play_sfx(&"thunder"))
-
-
-## A soft round light texture (runtime lights may be soft: art bible 4.6 rule 5).
-static func glow_texture(size: int) -> GradientTexture2D:
-	var g := Gradient.new()
-	g.set_color(0, Color(1, 1, 1, 0.9))
-	g.set_color(1, Color(1, 1, 1, 0.0))
-	g.add_point(0.35, Color(1, 1, 1, 0.35))
-	var t := GradientTexture2D.new()
-	t.gradient = g
-	t.width = size
-	t.height = size
-	t.fill = GradientTexture2D.FILL_RADIAL
-	t.fill_from = Vector2(0.5, 0.5)
-	t.fill_to = Vector2(1.0, 0.5)
-	return t
 
 
 func _intro() -> void:

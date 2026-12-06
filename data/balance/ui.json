@@ -51,8 +51,50 @@
       "rain_reduced_speed_scale": 0.55,
       "rain_drip_spacing_px": 9,
       "lightning_s": [22, 55],
-      "glow_flicker_hz": 0.7,
-      "logo_glow_hz": 0.45
+      "smoke": {
+        "_comment": "Chimney smoke (SmokePlume, art px and seconds). A puff leaves each pot every puff_s (+-25%) at rise_px_s, slows to rise_keep of that by the end of its life_s, swells by swell_px_s from radius_px, takes the rain's wind (wind_px_s per unit of slant) over catch_s and drifts up to sway_px_s sideways. Reduced motion plays it at reduced_speed_scale of real time with reduced_sway_scale of the drift. tick_hz: plume updates per second (script cost).",
+        "tick_hz": 30,
+        "puff_s": 0.3,
+        "life_s": 6.5,
+        "rise_px_s": 12.0,
+        "rise_keep": 0.4,
+        "radius_px": [2.0, 3.0],
+        "swell_px_s": 0.85,
+        "wind_px_s": 34.0,
+        "catch_s": 1.3,
+        "sway_px_s": 2.2,
+        "reduced_speed_scale": 0.5,
+        "reduced_sway_scale": 0.4
+      },
+      "lights": {
+        "_comment": "Window and lamp flicker (TitleLights) in Hearthlight palette steps. Per kind: FireFlicker rate_hz, smoothing_s and depth, swing_steps at full swing, a soft dip of up to dip_steps every dip_s. grain_steps and grain_rise_px_s: the noise climbing through the glass. ripple_*: the wet-road reflections. Halo alpha glow_alpha + glow_alpha_per_step per step. A walker crosses a downstairs window every walk_s at walk_px_s (a dark H1 shape behind the glass). Reduced motion: rate and swing scaled, no dips, no walkers, the glass noise and ripple at reduced_pace_scale. Reduce flashing: smoothing times gentle_smoothing_scale, dips gentle_dip_scale. tick_hz: light updates per second (script cost).",
+        "tick_hz": 30,
+        "window": {"rate_hz": 1.2, "smoothing_s": 0.16, "depth": 0.2, "swing_steps": 1.2, "dip_s": [5.0, 13.0], "dip_steps": 2.0},
+        "lamp": {"rate_hz": 1.9, "smoothing_s": 0.11, "depth": 0.2, "swing_steps": 1.3, "dip_s": [3.0, 9.0], "dip_steps": 1.6},
+        "grain_steps": 0.6,
+        "grain_rise_px_s": 5.0,
+        "ripple_px": 1.0,
+        "ripple_hz": 0.35,
+        "ripple_steps": 0.6,
+        "glow_alpha": 0.5,
+        "glow_alpha_per_step": 0.16,
+        "walk_s": [10.0, 25.0],
+        "walk_px_s": 9.0,
+        "reduced_rate_scale": 0.5,
+        "reduced_swing_scale": 0.5,
+        "reduced_pace_scale": 0.4,
+        "gentle_smoothing_scale": 4.0,
+        "gentle_dip_scale": 0.6
+      },
+      "logo_glow": {
+        "_comment": "The candle glow behind the logo: a slow FireFlicker; alpha + alpha_per_level * (level - 1).",
+        "rate_hz": 0.5,
+        "smoothing_s": 0.35,
+        "depth": 0.3,
+        "alpha": 0.55,
+        "alpha_per_level": 0.6,
+        "reduced_rate_scale": 0.5
+      }
     }
   }
 }

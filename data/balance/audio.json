@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "_comment": "Music mix (AudioDirector, PositionalMusic). scene_music: a cue per scene id ({act} is the run's act), \"\" for silence (the scene plays its own music), \"keep\" to leave the music as it is.",
+  "audio": {
+    "crossfade_s": 1.6,
+    "fade_out_s": 1.4,
+    "scene_music": {
+      "title": "music_title",
+      "tavern": "",
+      "run_map": "music_act{act}",
+      "combat_room": "music_act{act}",
+      "boss_room": "music_boss_act{act}",
+      "event": "music_act{act}",
+      "merchant": "music_act{act}",
+      "hearth": "music_act{act}",
+      "treasure": "music_act{act}",
+      "run_results": "keep",
+      "ending": "keep"
+    },
+    "duck": {
+      "dialogue_db": -5.0,
+      "attack_s": 0.25,
+      "release_s": 0.7
+    },
+    "lute": {
+      "cue": "music_tavern",
+      "fade_in_s": 2.5,
+      "near_px": 56,
+      "rolloff": 1.0,
+      "floor_db": -17.0,
+      "smoothing_s": 0.3,
+      "panning_strength": 1.0,
+      "makeup_db": 5.9,
+      "exit_fade_s": 0.25,
+      "beat_s": 0.3413,
+      "nod_every_s": [
+        10,
+        16
+      ]
+    }
+  }
+}

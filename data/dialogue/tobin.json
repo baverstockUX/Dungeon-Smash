@@ -466,6 +466,50 @@
           ],
           "once": false,
           "effects": []
+        },
+        {
+          "id": "tobin_lute_hand",
+          "text": "(fingers stilling on the strings) Sixty years this lute has carried the tune on its own. Tonight I nearly sang along. Nearly. Give me another hand and I'll manage the chorus.",
+          "priority": 3,
+          "conditions": [
+            {
+              "flag": "hands_won",
+              "op": ">=",
+              "value": 1
+            }
+          ],
+          "once": true,
+          "effects": []
+        },
+        {
+          "id": "tobin_idle_lute",
+          "text": "(whispering over the strings) The Croupier took my voice. He never thought to ask for my hands. Sit a while. The tune is free; it's the words I can't afford.",
+          "priority": 1,
+          "conditions": [],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "tobin_idle_one_song",
+          "text": "Requests? I know one song. I've played it every night for sixty years and I still haven't found its last bar.",
+          "priority": 1,
+          "conditions": [],
+          "once": false,
+          "effects": []
+        },
+        {
+          "id": "tobin_idle_closer",
+          "text": "Come closer if you can't hear it. A lute was only ever meant to carry a tune under a voice, and the voice is on loan.",
+          "priority": 1,
+          "conditions": [
+            {
+              "flag": "hands_won",
+              "op": "==",
+              "value": 0
+            }
+          ],
+          "once": false,
+          "effects": []
         }
       ]
     }

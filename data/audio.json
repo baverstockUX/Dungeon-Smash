@@ -1,4 +1,14 @@
 {
   "schema_version": 1,
-  "cues": []
+  "_comment": "Music cues. Loop points live in each .ogg's .import (loop, loop_offset); see tools/audio/music_loops.py. Acts 2 and 3 and the boss cues reuse the cellar track until their own music exists.",
+  "cues": [
+    {"id": "music_title", "stream": "res://assets/audio/music/title.ogg", "bus": "Music", "volume_db": -1.0, "loop": true},
+    {"id": "music_tavern", "stream": "res://assets/audio/music/tavern_lute.ogg", "bus": "Music", "volume_db": 0.0, "loop": true},
+    {"id": "music_act1", "stream": "res://assets/audio/music/cellar.ogg", "bus": "Music", "volume_db": -1.5, "loop": true},
+    {"id": "music_boss_act1", "stream": "res://assets/audio/music/cellar.ogg", "bus": "Music", "volume_db": -1.5, "loop": true},
+    {"id": "music_act2", "stream": "res://assets/audio/music/cellar.ogg", "bus": "Music", "volume_db": -1.5, "loop": true},
+    {"id": "music_boss_act2", "stream": "res://assets/audio/music/cellar.ogg", "bus": "Music", "volume_db": -1.5, "loop": true},
+    {"id": "music_act3", "stream": "res://assets/audio/music/cellar.ogg", "bus": "Music", "volume_db": -1.5, "loop": true},
+    {"id": "music_boss_act3", "stream": "res://assets/audio/music/cellar.ogg", "bus": "Music", "volume_db": -1.5, "loop": true}
+  ]
 }

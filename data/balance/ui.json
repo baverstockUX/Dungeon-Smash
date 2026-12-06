@@ -44,9 +44,12 @@
       {"max": 99, "name": "Heroic"}
     ],
     "title": {
-      "rain_drops": 140,
+      "rain_drops": 480,
       "rain_speed_px_s": 260,
-      "rain_slant": 0.28,
+      "rain_slant": 0.24,
+      "rain_reduced_scale": 0.4,
+      "rain_drip_spacing_px": 9,
+      "lightning_s": [22, 55],
       "glow_flicker_hz": 0.7,
       "logo_glow_hz": 0.45
     }

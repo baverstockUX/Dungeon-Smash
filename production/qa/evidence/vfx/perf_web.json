@@ -1,0 +1,19 @@
+{
+  "_comment": "Headless Chromium, SwiftShader WebGL 2 (software), 1280 x 720, release web export, 2026-12-06. Mean frame ms from requestAnimationFrame over 8 s. Software rendering: relative numbers only.",
+  "before": [
+    {"title_ms": 44.05, "tavern_ms": 185.98},
+    {"title_ms": 45.81, "tavern_ms": 187.2},
+    {"title_ms": 44.05, "tavern_ms": 180.36}
+  ],
+  "after": [
+    {"title_ms": 43.28, "tavern_ms": 174.63},
+    {"title_ms": 45.81, "tavern_ms": 191.26},
+    {"title_ms": 47.07, "tavern_ms": 171.62}
+  ],
+  "native_llvmpipe_1920x1080": {
+    "_comment": "Godot 4.7.2 opengl3 on Mesa llvmpipe (software), art alone vs art plus effect, 300 frames, vsync off.",
+    "title_art_ms": 15.41, "title_with_rain_ms": 24.64,
+    "tavern_art_ms": 16.07, "tavern_with_fires_ms": 17.20
+  },
+  "script_cpu_native_us_per_frame": {"rain_480_drops": 86, "three_fires": 47}
+}
